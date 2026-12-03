@@ -2,6 +2,7 @@ import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 图片嵌入按钮
 class ImageEmbedButton extends QuillEmbed {
@@ -12,7 +13,7 @@ class ImageEmbedButton extends QuillEmbed {
   Widget buttonWidget(BuildContext context) => const Icon(Icons.image);
 
   @override
-  String dialogTitle(BuildContext context) => '插入图片';
+  String dialogTitle(BuildContext context) => trZh('插入图片');
 
   @override
   Widget buildFormContent(
@@ -23,11 +24,11 @@ class ImageEmbedButton extends QuillEmbed {
       key: formKey,
       child: CustomTextField.formBuilder(
         name: 'image_url',
-        labelText: '图片地址',
-        hintText: '请输入可访问的图片 URL',
+        labelText: trZh('图片地址'),
+        hintText: trZh('请输入可访问的图片 URL'),
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return '图片地址不能为空';
+            return trZh('图片地址不能为空');
           }
           return null;
         },

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 自定义列表嵌入组件
 class QuillCustomList extends quill.EmbedBuilder {
@@ -36,7 +37,7 @@ class QuillCustomList extends quill.EmbedBuilder {
         ),
         child: Center(
           child: Text(
-            '暂无列表项',
+            trZh('暂无列表项'),
             style: TextStyle(color: Theme.of(context).hintColor),
           ),
         ),

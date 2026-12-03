@@ -10,6 +10,7 @@ import 'package:JsxposedX/features/home/presentation/providers/repository_query_
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class ScriptDetailPage extends HookConsumerWidget {
   final int id;
@@ -28,7 +29,7 @@ class ScriptDetailPage extends HookConsumerWidget {
                 command: MuxueCommand(
                   id: id,
                   description: context.isChinese
-                      ? "复制全文打开沐雪 AI"
+                      ? trZh("复制全文打开沐雪 AI")
                       : "Copy the full text to open Muxue AI",
                   type: MuxueCommandType.post,
                 ),

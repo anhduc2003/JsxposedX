@@ -4,6 +4,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 列表项类型
 /// 1 = 弹窗显示内容, 2 = 跳转URL
@@ -22,10 +23,10 @@ class ListEmbedButton extends QuillEmbed {
   String get embedKey => 'list';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('列表');
+  Widget buttonWidget(BuildContext context) => Text(trZh('列表'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置列表';
+  String dialogTitle(BuildContext context) => trZh('配置列表');
 
   @override
   bool get needsValidation => true;
@@ -55,11 +56,11 @@ class ListEmbedButton extends QuillEmbed {
                     return DropdownMenu<String>(
                       initialSelection: scrollDirection.value,
                       expandedInsets: EdgeInsets.zero,
-                      hintText: '滚动方向',
+                      hintText: trZh('滚动方向'),
                       requestFocusOnTap: false,
-                      dropdownMenuEntries: const [
-                        DropdownMenuEntry(value: 'vertical', label: '纵向'),
-                        DropdownMenuEntry(value: 'horizontal', label: '横向'),
+                      dropdownMenuEntries: [
+                        DropdownMenuEntry(value: 'vertical', label: trZh('纵向')),
+                        DropdownMenuEntry(value: 'horizontal', label: trZh('横向')),
                       ],
                       onSelected: (value) {
                         final newValue = value ?? 'vertical';
@@ -75,11 +76,11 @@ class ListEmbedButton extends QuillEmbed {
                     Expanded(
                       child: CustomTextField.formBuilder(
                         name: 'width',
-                        labelText: '宽度',
+                        labelText: trZh('宽度'),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         validator: (value) {
-                          if (value == null || value.isEmpty) return '必填';
+                          if (value == null || value.isEmpty) return trZh('必填');
                           return null;
                         },
                       ),
@@ -88,11 +89,11 @@ class ListEmbedButton extends QuillEmbed {
                     Expanded(
                       child: CustomTextField.formBuilder(
                         name: 'height',
-                        labelText: '高度',
+                        labelText: trZh('高度'),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         validator: (value) {
-                          if (value == null || value.isEmpty) return '必填';
+                          if (value == null || value.isEmpty) return trZh('必填');
                           return null;
                         },
                       ),
@@ -101,7 +102,7 @@ class ListEmbedButton extends QuillEmbed {
                     Expanded(
                       child: CustomTextField.formBuilder(
                         name: 'gap',
-                        labelText: '间距',
+                        labelText: trZh('间距'),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       ),
@@ -113,7 +114,7 @@ class ListEmbedButton extends QuillEmbed {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('列表项', style: Theme.of(context).textTheme.titleMedium),
+                    Text(trZh('列表项'), style: Theme.of(context).textTheme.titleMedium),
                     IconButton(
                       icon: const Icon(Icons.add_circle_outline),
                       onPressed: () {
@@ -179,7 +180,7 @@ class ListEmbedButton extends QuillEmbed {
                     return DropdownMenu<int>(
                       initialSelection: currentType,
                       expandedInsets: EdgeInsets.zero,
-                      hintText: '类型',
+                      hintText: trZh('类型'),
                       requestFocusOnTap: false,
                       dropdownMenuEntries: ListItemType.values
                           .map((e) => DropdownMenuEntry(value: e.value, label: e.label))
@@ -214,9 +215,9 @@ class ListEmbedButton extends QuillEmbed {
           // 标题
           CustomTextField.formBuilder(
             name: 'item_title_$index',
-            labelText: '标题',
+            labelText: trZh('标题'),
             validator: (value) {
-              if (value == null || value.isEmpty) return '标题不能为空';
+              if (value == null || value.isEmpty) return trZh('标题不能为空');
               return null;
             },
           ),
@@ -224,20 +225,20 @@ class ListEmbedButton extends QuillEmbed {
           // 副标题
           CustomTextField.formBuilder(
             name: 'item_subtitle_$index',
-            labelText: '副标题 (可选)',
+            labelText: trZh('副标题 (可选)'),
           ),
           const SizedBox(height: 8),
           // 根据类型显示不同字段
           if (currentType == ListItemType.dialog.value)
             CustomTextField.formBuilder(
               name: 'item_content_$index',
-              labelText: '弹窗内容',
+              labelText: trZh('弹窗内容'),
               maxLines: 3,
             )
           else
             CustomTextField.formBuilder(
               name: 'item_url_$index',
-              labelText: '跳转链接',
+              labelText: trZh('跳转链接'),
               keyboardType: TextInputType.url,
             ),
         ],

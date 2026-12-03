@@ -33,6 +33,7 @@ import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:xterm/xterm.dart';
 import 'package:JsxposedX/l10n/app_locale.dart';
 import 'package:JsxposedX/common/widgets/language_picker.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// PC 端主页面（壳子）
 ///
@@ -567,7 +568,7 @@ const String _promoTargetRangeUrl =
 const String _promoProjectUrl = 'https://jsxposed.org';
 const String _promoRepositoryUrl = 'https://github.com/dugongzi/JsxposedX';
 
-const List<_PromoLink> _promoCreatorLinks = [
+final List<_PromoLink> _promoCreatorLinks = [
   _PromoLink(
     title: 'Facebook',
     url: 'https://www.facebook.com/share/16nAHDLhAp/?mibextid=wwXIfr',
@@ -579,12 +580,12 @@ const List<_PromoLink> _promoCreatorLinks = [
     iconUrl: AssetsConstants.tiktok,
   ),
   _PromoLink(
-    title: '抖音',
+    title: trZh('抖音'),
     url: 'https://v.douyin.com/hgm3ny4eehs/',
     iconUrl: AssetsConstants.tiktok,
   ),
   _PromoLink(
-    title: '哔哩哔哩',
+    title: trZh('哔哩哔哩'),
     url: 'https://b23.tv/wIvEf06',
     iconUrl: AssetsConstants.blbl,
   ),

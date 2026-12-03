@@ -4,6 +4,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 进度条颜色主题
 enum ProgressTheme {
@@ -26,10 +27,10 @@ class ProgressEmbedButton extends QuillEmbed {
   String get embedKey => 'progress';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('进度');
+  Widget buttonWidget(BuildContext context) => Text(trZh('进度'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置进度条';
+  String dialogTitle(BuildContext context) => trZh('配置进度条');
 
   @override
   bool get needsValidation => true;
@@ -51,9 +52,9 @@ class ProgressEmbedButton extends QuillEmbed {
             children: [
               CustomTextField.formBuilder(
                 name: 'title',
-                labelText: '标题 (如: 任务进度)',
+                labelText: trZh('标题 (如: 任务进度)'),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return '标题不能为空';
+                  if (value == null || value.isEmpty) return trZh('标题不能为空');
                   return null;
                 },
               ),
@@ -79,7 +80,7 @@ class ProgressEmbedButton extends QuillEmbed {
               ),
               const SizedBox(height: 12),
               // 颜色主题
-              Text('颜色主题', style: Theme.of(context).textTheme.titleSmall),
+              Text(trZh('颜色主题'), style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               FormBuilderField<String>(
                 name: 'theme',
@@ -118,7 +119,7 @@ class ProgressEmbedButton extends QuillEmbed {
               const SizedBox(height: 12),
               CustomTextField.formBuilder(
                 name: 'subtitle',
-                labelText: '副标题 (可选, 如: 3/10 已完成)',
+                labelText: trZh('副标题 (可选, 如: 3/10 已完成)'),
               ),
             ],
           ),

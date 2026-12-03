@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 首页 Tab
 class HomeTab extends HookConsumerWidget {
@@ -109,7 +110,7 @@ class HomeTab extends HookConsumerWidget {
                                 ),
                                 child: Text(
                                   context.isChinese
-                                      ? "下载Magisk模块"
+                                      ? trZh("下载Magisk模块")
                                       : "Download module for Magisk",
                                 ),
                               ),

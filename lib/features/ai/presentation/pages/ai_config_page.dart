@@ -8,6 +8,7 @@ import 'package:JsxposedX/core/enums/ai_api_type.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/core/models/ai_config.dart';
 import 'package:JsxposedX/core/utils/url_helper.dart';
+import 'package:JsxposedX/features/ai/domain/constants/ai_provider_presets.dart';
 import 'package:JsxposedX/features/ai/domain/constants/builtin_ai_config.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_model.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_system_models.dart';
@@ -25,45 +26,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 const String _tutorialUrl =
     'https://www.yuque.com/ababa-haoqq/hake3e/npt913l7r1goxsoi?singleDoc';
-
-/// 服务商预设：选中后自动填充服务地址与接口类型，避免手填出错。
-class _ProviderPreset {
-  const _ProviderPreset({
-    required this.label,
-    required this.apiUrl,
-    required this.apiType,
-  });
-
-  final String label;
-  final String apiUrl;
-  final AiApiType apiType;
-}
-
-const List<_ProviderPreset> _providerPresets = [
-  _ProviderPreset(
-    label: 'OpenAI',
-    apiUrl: 'https://api.openai.com/v1',
-    apiType: AiApiType.openai,
-  ),
-  _ProviderPreset(
-    label: 'DeepSeek',
-    apiUrl: 'https://api.deepseek.com/v1',
-    apiType: AiApiType.openai,
-  ),
-  _ProviderPreset(
-    label: 'Moonshot',
-    apiUrl: 'https://api.moonshot.cn/v1',
-    apiType: AiApiType.openai,
-  ),
-  _ProviderPreset(
-    label: 'Anthropic',
-    apiUrl: 'https://api.anthropic.com/v1',
-    apiType: AiApiType.anthropic,
-  ),
-];
 
 /// 连通状态：编辑页底部常驻展示，取代与保存割裂的独立测试按钮。
 enum _ConnState { idle, testing, ok, failed }
@@ -89,9 +55,9 @@ String _apiTypeLabel(BuildContext context, AiApiType type) {
 String _approvalModeLabel(BuildContext context, AiToolApprovalMode mode) {
   if (context.isZh) {
     return switch (mode) {
-      AiToolApprovalMode.never => '从不允许',
-      AiToolApprovalMode.riskyOnly => '仅危险操作确认',
-      AiToolApprovalMode.always => '始终确认',
+      AiToolApprovalMode.never => trZh('从不允许'),
+      AiToolApprovalMode.riskyOnly => trZh('仅危险操作确认'),
+      AiToolApprovalMode.always => trZh('始终确认'),
     };
   }
   return switch (mode) {
@@ -524,6 +490,7 @@ class AiConfigEditPage extends HookConsumerWidget {
 
     final availableModels = useState<List<AiModel>>(const []);
     final modelsLoading = useState(false);
+    final suggestedModels = useState<List<String>>(const []);
     final conn = useState<_ConnStatus>(const _ConnStatus(_ConnState.idle));
     final advancedOpen = useState(false);
     final saving = useState(false);
@@ -600,6 +567,8 @@ class AiConfigEditPage extends HookConsumerWidget {
     useEffect(() {
       conn.value = const _ConnStatus(_ConnState.idle);
       availableModels.value = const [];
+      suggestedModels.value =
+          matchAiProviderPreset(baseConfig.apiUrl)?.models ?? const [];
       modelsSourceKey.value = [
         baseConfig.apiUrl.trim(),
         baseConfig.apiKey.trim(),
@@ -896,7 +865,13 @@ class AiConfigEditPage extends HookConsumerWidget {
               _builtinCard(context, builtinSpec, builtinKeyController)
             else ...[
               if (isNew) ...[
-                _presetSection(context, formKey, conn),
+                _presetSection(
+                  context,
+                  formKey,
+                  conn,
+                  suggestedModels,
+                  availableModels,
+                ),
                 SizedBox(height: 16.h),
               ],
               _connectionSection(context, isNew),
@@ -907,6 +882,7 @@ class AiConfigEditPage extends HookConsumerWidget {
                 availableModels,
                 modelsLoading,
                 loadModels,
+                suggestedModels,
               ),
               SizedBox(height: 16.h),
               _advancedSection(context, advancedOpen),
@@ -971,6 +947,8 @@ class AiConfigEditPage extends HookConsumerWidget {
     BuildContext context,
     GlobalKey<FormBuilderState> formKey,
     ValueNotifier<_ConnStatus> conn,
+    ValueNotifier<List<String>> suggestedModels,
+    ValueNotifier<List<AiModel>> availableModels,
   ) {
     final scheme = context.colorScheme;
     return _sectionCard(
@@ -979,29 +957,48 @@ class AiConfigEditPage extends HookConsumerWidget {
       icon: Icons.bolt_outlined,
       children: [
         Text(
-          context.tr('选择服务商可自动填写服务地址与接口类型', 'Pick a provider to prefill the URL and API type'),
+          context.tr(
+            '选择服务商可自动填写服务地址、接口类型与常用模型',
+            'Pick a provider to prefill the URL, API type and common models',
+          ),
           style: TextStyle(fontSize: 12.sp, color: scheme.onSurfaceVariant),
         ),
         SizedBox(height: 10.h),
         Wrap(
           spacing: 8.w,
           runSpacing: 8.h,
-          children: _providerPresets
+          children: aiProviderPresets
               .map((preset) {
                 return ActionChip(
                   avatar: AiBrandIcon(
                     brand: AiBrand.resolve(
                       apiUrl: preset.apiUrl,
+                      modelName: preset.models.isEmpty
+                          ? null
+                          : preset.models.first,
                       name: preset.label,
                     ),
                     size: 18,
                   ),
                   label: Text(preset.label),
                   onPressed: () {
-                    formKey.currentState?.patchValue({
+                    final formState = formKey.currentState;
+                    final currentName =
+                        formState?.fields['name']?.value?.toString().trim() ?? '';
+                    formState?.patchValue({
                       'api': preset.apiUrl,
                       'api_type': preset.apiType.name,
+                      if (currentName.isEmpty) 'name': preset.label,
                     });
+                    suggestedModels.value = preset.models;
+                    availableModels.value = const [];
+                    // 新配置直接带上首个建议模型，省去用户再选一次。
+                    final modelField = formState?.fields['module_name'];
+                    final currentModel =
+                        modelField?.value?.toString().trim() ?? '';
+                    if (currentModel.isEmpty && preset.models.isNotEmpty) {
+                      modelField?.didChange(preset.models.first);
+                    }
                     conn.value = const _ConnStatus(_ConnState.idle);
                   },
                 );
@@ -1088,6 +1085,7 @@ class AiConfigEditPage extends HookConsumerWidget {
     ValueNotifier<List<AiModel>> availableModels,
     ValueNotifier<bool> modelsLoading,
     Future<void> Function() loadModels,
+    ValueNotifier<List<String>> suggestedModels,
   ) {
     return _sectionCard(
       context,
@@ -1107,7 +1105,19 @@ class AiConfigEditPage extends HookConsumerWidget {
       children: [
         _ModelPickerField(
           models: availableModels,
+          suggestions: suggestedModels,
           savedModelId: baseConfig.moduleName.trim(),
+        ),
+        SizedBox(height: 8.h),
+        Text(
+          context.tr(
+            '可直接输入模型名，或点「获取模型」拉取服务端目录',
+            'Type a model name, or tap Load to fetch the provider catalog',
+          ),
+          style: TextStyle(
+            fontSize: 11.sp,
+            color: context.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -1482,9 +1492,14 @@ InputDecoration _fieldDecoration(
 
 /// 可搜索的模型选择器：模型数量可能上百，普通下拉不可用。
 class _ModelPickerField extends HookWidget {
-  const _ModelPickerField({required this.models, required this.savedModelId});
+  const _ModelPickerField({
+    required this.models,
+    required this.savedModelId,
+    this.suggestions,
+  });
 
   final ValueNotifier<List<AiModel>> models;
+  final ValueNotifier<List<String>>? suggestions;
   final String savedModelId;
 
   @override
@@ -1512,19 +1527,19 @@ class _ModelPickerField extends HookWidget {
             : Colors.grey.withValues(alpha: 0.3);
 
         Future<void> openPicker() async {
-          final ids = models.value.map((model) => model.id).toList();
-          if (ids.isEmpty) {
-            ToastMessage.show(
-              context.tr('请先获取模型列表', 'Load the model list first'),
-            );
-            return;
-          }
+          final ids = mergeModelSuggestions(
+            models.value.map((model) => model.id),
+            suggestions?.value ?? const <String>[],
+          );
           final picked = await showModalBottomSheet<String>(
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (context) =>
-                _ModelSearchSheet(modelIds: ids, selected: current),
+            builder: (context) => _ModelSearchSheet(
+              modelIds: ids,
+              selected: current,
+              suggestedIds: suggestions?.value ?? const <String>[],
+            ),
           );
           if (picked == null) return;
           selected.value = picked;
@@ -1594,10 +1609,15 @@ class _ModelPickerField extends HookWidget {
 
 /// 带搜索框的模型列表弹层。
 class _ModelSearchSheet extends StatefulWidget {
-  const _ModelSearchSheet({required this.modelIds, required this.selected});
+  const _ModelSearchSheet({
+    required this.modelIds,
+    required this.selected,
+    this.suggestedIds = const <String>[],
+  });
 
   final List<String> modelIds;
   final String? selected;
+  final List<String> suggestedIds;
 
   @override
   State<_ModelSearchSheet> createState() => _ModelSearchSheetState();
@@ -1692,23 +1712,44 @@ class _ModelSearchSheetState extends State<_ModelSearchSheet> {
           Expanded(
             child: _filtered.isEmpty
                 ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.search_off_rounded,
-                          size: 40.sp,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
-                        ),
-                        SizedBox(height: 10.h),
-                        Text(
-                          context.tr('没有匹配的模型', 'No matching model'),
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: scheme.onSurfaceVariant,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 40.sp,
+                            color: scheme.onSurfaceVariant.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
-                        ),
-                      ],
+                          SizedBox(height: 10.h),
+                          Text(
+                            context.tr('没有匹配的模型', 'No matching model'),
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (_controller.text.trim().isNotEmpty) ...[
+                            SizedBox(height: 14.h),
+                            FilledButton.tonalIcon(
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pop(_controller.text.trim()),
+                              icon: const Icon(Icons.check_rounded, size: 18),
+                              label: Text(
+                                context.tr(
+                                  '使用「${_controller.text.trim()}」',
+                                  'Use "${_controller.text.trim()}"',
+                                  vi: 'Dùng "${_controller.text.trim()}"',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   )
                 : ListView.builder(
@@ -1748,6 +1789,29 @@ class _ModelSearchSheetState extends State<_ModelSearchSheet> {
                                   ),
                                 ),
                               ),
+                              if (widget.suggestedIds.contains(id) &&
+                                  !isSelected) ...[
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 6.w,
+                                    vertical: 2.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: scheme.primary.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6.r),
+                                  ),
+                                  child: Text(
+                                    context.tr('建议', 'Suggested'),
+                                    style: TextStyle(
+                                      fontSize: 10.sp,
+                                      color: scheme.primary,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                              ],
                               if (isSelected)
                                 Icon(
                                   Icons.check_circle_rounded,

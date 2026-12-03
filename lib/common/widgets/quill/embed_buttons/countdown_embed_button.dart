@@ -7,6 +7,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 倒计时嵌入按钮
 class CountdownEmbedButton extends QuillEmbed {
@@ -14,10 +15,10 @@ class CountdownEmbedButton extends QuillEmbed {
   String get embedKey => 'countdown';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('倒计时');
+  Widget buttonWidget(BuildContext context) => Text(trZh('倒计时'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置倒计时';
+  String dialogTitle(BuildContext context) => trZh('配置倒计时');
 
   @override
   Widget build(BuildContext context, quill.QuillController controller) {
@@ -69,9 +70,9 @@ class CountdownEmbedButton extends QuillEmbed {
             children: [
               CustomTextField.formBuilder(
                 name: 'title',
-                labelText: '标题 (如: 活动截止)',
+                labelText: trZh('标题 (如: 活动截止)'),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return '标题不能为空';
+                  if (value == null || value.isEmpty) return trZh('标题不能为空');
                   return null;
                 },
               ),
@@ -79,7 +80,7 @@ class CountdownEmbedButton extends QuillEmbed {
               FormBuilderField<DateTime>(
                 name: 'target_date',
                 validator: (value) {
-                  if (value == null) return '请选择日期';
+                  if (value == null) return trZh('请选择日期');
                   return null;
                 },
                 builder: (field) {
@@ -118,7 +119,7 @@ class CountdownEmbedButton extends QuillEmbed {
                                       onPressed: () => SmartDialog.dismiss(
                                         tag: 'date_picker',
                                       ),
-                                      child: const Text('取消'),
+                                      child: Text(trZh('取消')),
                                     ),
                                     const SizedBox(width: 8),
                                     TextButton(
@@ -127,7 +128,7 @@ class CountdownEmbedButton extends QuillEmbed {
                                         field.didChange(tempDate);
                                         SmartDialog.dismiss(tag: 'date_picker');
                                       },
-                                      child: const Text('确定'),
+                                      child: Text(trZh('确定')),
                                     ),
                                   ],
                                 ),
@@ -139,7 +140,7 @@ class CountdownEmbedButton extends QuillEmbed {
                     },
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: '目标日期',
+                        labelText: trZh('目标日期'),
                         errorText: field.errorText,
                         suffixIcon: Icon(
                           Icons.calendar_today,
@@ -149,7 +150,7 @@ class CountdownEmbedButton extends QuillEmbed {
                       child: Text(
                         selectedDate.value != null
                             ? '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}'
-                            : '点击选择日期',
+                            : trZh('点击选择日期'),
                       ),
                     ),
                   );
@@ -175,7 +176,7 @@ class CountdownEmbedButton extends QuillEmbed {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                '选择时间',
+                                trZh('选择时间'),
                                 style: hookContext.theme.textTheme.titleMedium,
                               ),
                               const SizedBox(height: 16),
@@ -274,7 +275,7 @@ class CountdownEmbedButton extends QuillEmbed {
                                     onPressed: () => SmartDialog.dismiss(
                                       tag: 'time_picker',
                                     ),
-                                    child: const Text('取消'),
+                                    child: Text(trZh('取消')),
                                   ),
                                   const SizedBox(width: 8),
                                   TextButton(
@@ -283,7 +284,7 @@ class CountdownEmbedButton extends QuillEmbed {
                                       field.didChange(tempTime);
                                       SmartDialog.dismiss(tag: 'time_picker');
                                     },
-                                    child: const Text('确定'),
+                                    child: Text(trZh('确定')),
                                   ),
                                 ],
                               ),
@@ -294,7 +295,7 @@ class CountdownEmbedButton extends QuillEmbed {
                     },
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: '目标时间 (可选)',
+                        labelText: trZh('目标时间 (可选)'),
                         suffixIcon: Icon(
                           Icons.access_time,
                           color: hookContext.theme.colorScheme.primary,
@@ -303,7 +304,7 @@ class CountdownEmbedButton extends QuillEmbed {
                       child: Text(
                         selectedTime.value != null
                             ? '${selectedTime.value!.hour.toString().padLeft(2, '0')}:${selectedTime.value!.minute.toString().padLeft(2, '0')}'
-                            : '点击选择时间',
+                            : trZh('点击选择时间'),
                       ),
                     ),
                   );
@@ -312,7 +313,7 @@ class CountdownEmbedButton extends QuillEmbed {
               const SizedBox(height: 12),
               CustomTextField.formBuilder(
                 name: 'expired_text',
-                labelText: '到期提示语 (如: 活动已结束)',
+                labelText: trZh('到期提示语 (如: 活动已结束)'),
               ),
             ],
           ),

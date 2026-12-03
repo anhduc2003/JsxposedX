@@ -573,9 +573,9 @@ class _MenuContent extends HookConsumerWidget {
   ) {
     if (context.isZh) {
       return switch (mode) {
-        AiToolApprovalMode.never => '不审批',
-        AiToolApprovalMode.riskyOnly => '仅危险',
-        AiToolApprovalMode.always => '始终审批',
+        AiToolApprovalMode.never => trZh('不审批'),
+        AiToolApprovalMode.riskyOnly => trZh('仅危险'),
+        AiToolApprovalMode.always => trZh('始终审批'),
       };
     }
     return switch (mode) {
@@ -645,7 +645,7 @@ class _MenuContent extends HookConsumerWidget {
         Icon(icon, size: 18.sp, color: context.colorScheme.primary),
         SizedBox(width: 8.w),
         Text(
-          context.isZh ? zh : en,
+          context.tr(zh, en),
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
@@ -994,7 +994,7 @@ class _ToolList extends HookConsumerWidget {
                         if (context.mounted) {
                           ToastMessage.show(
                             isZh
-                                ? '${tool.name} ${isEnabled ? "已禁用" : "已启用"}'
+                                ? '${tool.name} ${isEnabled ? trZh("已禁用") : trZh("已启用")}'
                                 : '${tool.name} ${isEnabled ? "disabled" : "enabled"}',
                           );
                         }
@@ -1021,7 +1021,7 @@ class _ToolList extends HookConsumerWidget {
                         if (context.mounted) {
                           ToastMessage.show(
                             isZh
-                                ? '${tool.name} ${isRisky ? "标记为安全" : "标记为危险"}'
+                                ? '${tool.name} ${isRisky ? trZh("标记为安全") : trZh("标记为危险")}'
                                 : '${tool.name} ${isRisky ? "marked safe" : "marked risky"}',
                           );
                         }

@@ -3,6 +3,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 提示卡片类型
 enum CalloutType {
@@ -24,10 +25,10 @@ class CalloutEmbedButton extends QuillEmbed {
   String get embedKey => 'callout';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('提示');
+  Widget buttonWidget(BuildContext context) => Text(trZh('提示'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置提示卡片';
+  String dialogTitle(BuildContext context) => trZh('配置提示卡片');
 
   @override
   bool get needsValidation => true;
@@ -47,7 +48,7 @@ class CalloutEmbedButton extends QuillEmbed {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 类型选择
-              Text('类型', style: Theme.of(context).textTheme.titleSmall),
+              Text(trZh('类型'), style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               FormBuilderField<String>(
                 name: 'type',
@@ -82,15 +83,15 @@ class CalloutEmbedButton extends QuillEmbed {
               const SizedBox(height: 16),
               CustomTextField.formBuilder(
                 name: 'title',
-                labelText: '标题 (可选)',
+                labelText: trZh('标题 (可选)'),
               ),
               const SizedBox(height: 12),
               CustomTextField.formBuilder(
                 name: 'content',
-                labelText: '内容',
+                labelText: trZh('内容'),
                 maxLines: 4,
                 validator: (value) {
-                  if (value == null || value.isEmpty) return '内容不能为空';
+                  if (value == null || value.isEmpty) return trZh('内容不能为空');
                   return null;
                 },
               ),

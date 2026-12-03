@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:JsxposedX/common/widgets/cache_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class QuillCustomCarousel extends quill.EmbedBuilder {
   @override
@@ -25,9 +26,9 @@ class QuillCustomCarousel extends quill.EmbedBuilder {
     final itemHeight = height > 600 ? 600.0 : height;
 
     if (itemCount == 0) {
-      return const SizedBox(
+      return SizedBox(
         height: 200,
-        child: Center(child: Text('暂无图片')),
+        child: Center(child: Text(trZh('暂无图片'))),
       );
     }
 

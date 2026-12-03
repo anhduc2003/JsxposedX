@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 剧透盒嵌入按钮
 class SpoilerEmbedButton extends QuillEmbed {
@@ -9,10 +10,10 @@ class SpoilerEmbedButton extends QuillEmbed {
   String get embedKey => 'spoiler';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('剧透');
+  Widget buttonWidget(BuildContext context) => Text(trZh('剧透'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置剧透盒';
+  String dialogTitle(BuildContext context) => trZh('配置剧透盒');
 
   @override
   bool get needsValidation => true;
@@ -29,26 +30,26 @@ class SpoilerEmbedButton extends QuillEmbed {
         children: [
           CustomTextField.formBuilder(
             name: 'title',
-            labelText: '标题 (如: 剧透警告)',
+            labelText: trZh('标题 (如: 剧透警告)'),
             validator: (value) {
-              if (value == null || value.isEmpty) return '标题不能为空';
+              if (value == null || value.isEmpty) return trZh('标题不能为空');
               return null;
             },
           ),
           const SizedBox(height: 12),
           CustomTextField.formBuilder(
             name: 'content',
-            labelText: '隐藏内容',
+            labelText: trZh('隐藏内容'),
             maxLines: 5,
             validator: (value) {
-              if (value == null || value.isEmpty) return '内容不能为空';
+              if (value == null || value.isEmpty) return trZh('内容不能为空');
               return null;
             },
           ),
           const SizedBox(height: 12),
           CustomTextField.formBuilder(
             name: 'hint',
-            labelText: '提示语 (如: 点击查看)',
+            labelText: trZh('提示语 (如: 点击查看)'),
           ),
         ],
       ),

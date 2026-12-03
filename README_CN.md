@@ -1,6 +1,7 @@
 # JsxposedX
 
 - 英文文档：[`README_EN.md`](README_EN.md)
+- 越南语文档：[`README_VI.md`](README_VI.md)
 - 默认 README：[`README.md`](README.md)
 - 发布版本：[`Download`](https://jsxposed.org)
 

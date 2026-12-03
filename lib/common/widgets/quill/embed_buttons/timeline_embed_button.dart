@@ -4,6 +4,7 @@ import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 
 /// 时间线嵌入按钮
@@ -12,10 +13,10 @@ class TimelineEmbedButton extends QuillEmbed {
   String get embedKey => 'timeline';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('时间线');
+  Widget buttonWidget(BuildContext context) => Text(trZh('时间线'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置时间线';
+  String dialogTitle(BuildContext context) => trZh('配置时间线');
 
   @override
   Widget buildFormContent(
@@ -34,7 +35,7 @@ class TimelineEmbedButton extends QuillEmbed {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('时间线节点', style: context.theme.textTheme.titleSmall),
+                Text(trZh('时间线节点'), style: context.theme.textTheme.titleSmall),
               const SizedBox(height: 8),
               ...items.value.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -58,8 +59,8 @@ class TimelineEmbedButton extends QuillEmbed {
                             Expanded(
                               child: CustomTextField.formBuilder(
                                 name: 'time_$index',
-                                labelText: '时间',
-                                hintText: '如: 2024年1月',
+                                labelText: trZh('时间'),
+                                hintText: trZh('如: 2024年1月'),
                               ),
                             ),
                             if (items.value.length > 1)
@@ -74,12 +75,12 @@ class TimelineEmbedButton extends QuillEmbed {
                         const SizedBox(height: 8),
                         CustomTextField.formBuilder(
                           name: 'title_$index',
-                          labelText: '标题',
+                          labelText: trZh('标题'),
                         ),
                         const SizedBox(height: 8),
                         CustomTextField.formBuilder(
                           name: 'desc_$index',
-                          labelText: '描述 (可选)',
+                          labelText: trZh('描述 (可选)'),
                         ),
                       ],
                     ),
@@ -92,7 +93,7 @@ class TimelineEmbedButton extends QuillEmbed {
                     ..add({'time': '', 'title': '', 'desc': ''});
                 },
                 icon: const Icon(Icons.add),
-                label: const Text('添加节点'),
+                label: Text(trZh('添加节点')),
               ),
               // 隐藏字段存储节点数量
               FormBuilderField<int>(

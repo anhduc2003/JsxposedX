@@ -1,8 +1,9 @@
-﻿import 'package:JsxposedX/common/widgets/custom_text_field.dart';
+import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 轮播嵌入按钮
 class CarouselEmbedButton extends QuillEmbed {
@@ -10,10 +11,10 @@ class CarouselEmbedButton extends QuillEmbed {
   String get embedKey => 'custom_carousel';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('轮播');
+  Widget buttonWidget(BuildContext context) => Text(trZh('轮播'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置轮播';
+  String dialogTitle(BuildContext context) => trZh('配置轮播');
 
   @override
   Widget buildFormContent(
@@ -26,30 +27,30 @@ class CarouselEmbedButton extends QuillEmbed {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('最多支持 3 张图片 URL'),
+            Text(trZh('最多支持 3 张图片 URL')),
             const SizedBox(height: 8),
             CustomTextField.formBuilder(
               name: 'image_url_1',
-              labelText: '图片 1',
-              hintText: '请输入图片 1 的 URL',
+              labelText: trZh('图片 1'),
+              hintText: trZh('请输入图片 1 的 URL'),
             ),
             const SizedBox(height: 8),
             CustomTextField.formBuilder(
               name: 'image_url_2',
-              labelText: '图片 2',
-              hintText: '请输入图片 2 的 URL',
+              labelText: trZh('图片 2'),
+              hintText: trZh('请输入图片 2 的 URL'),
             ),
             const SizedBox(height: 8),
             CustomTextField.formBuilder(
               name: 'image_url_3',
-              labelText: '图片 3',
-              hintText: '请输入图片 3 的 URL',
+              labelText: trZh('图片 3'),
+              hintText: trZh('请输入图片 3 的 URL'),
             ),
             const SizedBox(height: 8),
             FormBuilderDropdown<double>(
               name: 'aspect_radio',
               initialValue: 16 / 9,
-              decoration: const InputDecoration(labelText: '比例'),
+              decoration: InputDecoration(labelText: trZh('比例')),
               items: const [
                 DropdownMenuItem(value: 16 / 9, child: Text('16/9')),
                 DropdownMenuItem(value: 4 / 3, child: Text('4/3')),
@@ -59,21 +60,21 @@ class CarouselEmbedButton extends QuillEmbed {
             FormBuilderDropdown<String>(
               name: 'scroll_direction',
               initialValue: 'horizontal',
-              decoration: const InputDecoration(labelText: '滚动方向'),
-              items: const [
-                DropdownMenuItem(value: 'horizontal', child: Text('横向')),
-                DropdownMenuItem(value: 'vertical', child: Text('纵向')),
+              decoration: InputDecoration(labelText: trZh('滚动方向')),
+              items: [
+                DropdownMenuItem(value: 'horizontal', child: Text(trZh('横向'))),
+                DropdownMenuItem(value: 'vertical', child: Text(trZh('纵向'))),
               ],
             ),
             const SizedBox(height: 8),
             CustomTextField.formBuilder(
               name: 'height',
-              labelText: '输入高度',
+              labelText: trZh('输入高度'),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return '高度不能为空';
+                  return trZh('高度不能为空');
                 }
                 return null;
               },

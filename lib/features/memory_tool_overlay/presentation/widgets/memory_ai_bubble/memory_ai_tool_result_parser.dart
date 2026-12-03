@@ -1,3 +1,5 @@
+import 'package:JsxposedX/l10n/app_text.dart';
+
 enum MemoryAiToolRowType {
   raw,
   searchResult,
@@ -378,21 +380,21 @@ class MemoryAiToolResultParser {
       'no active search session',
     );
     if (noActiveSearchIndex >= 0) {
-      return '当前没有活动搜索会话。';
+      return trZh('当前没有活动搜索会话。');
     }
 
     final noActivePointerIndex = normalized.toLowerCase().indexOf(
       'no active pointer scan session',
     );
     if (noActivePointerIndex >= 0) {
-      return '当前没有活动指针扫描会话。';
+      return trZh('当前没有活动指针扫描会话。');
     }
 
     final noActiveAutoChaseIndex = normalized.toLowerCase().indexOf(
       'no active pointer auto chase',
     );
     if (noActiveAutoChaseIndex >= 0) {
-      return '当前没有活动自动追链任务。';
+      return trZh('当前没有活动自动追链任务。');
     }
 
     final causeIndex = normalized.indexOf('Cause:');
@@ -409,10 +411,10 @@ class MemoryAiToolResultParser {
 
   static String _stripSuggestionTail(String summary) {
     final candidates = <String>[
-      '建议',
-      '可继续',
-      '可以继续',
-      '下一步',
+      trZh('建议'),
+      trZh('可继续'),
+      trZh('可以继续'),
+      trZh('下一步'),
       'You can ',
       'Next step',
     ];

@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 const String _forumHost = 'muxueai.pro';
 const String _forumUrl = 'https://muxueai.pro';
@@ -38,7 +39,7 @@ const String _targetRangeUrl =
 const String _projectUrl = 'https://jsxposed.org';
 const String _repositoryUrl = 'https://github.com/dugongzi/JsxposedX';
 
-const List<_ExternalLinkItem> _creatorLinks = [
+final List<_ExternalLinkItem> _creatorLinks = [
   _ExternalLinkItem(
     title: 'Facebook',
     url: _facebookUrl,
@@ -52,13 +53,13 @@ const List<_ExternalLinkItem> _creatorLinks = [
     color: Color(0xFF111111),
   ),
   _ExternalLinkItem(
-    title: '抖音',
+    title: trZh('抖音'),
     url: _douyinUrl,
     imageAsset: AssetsConstants.tiktok,
     color: Color(0xFF161823),
   ),
   _ExternalLinkItem(
-    title: '哔哩哔哩',
+    title: trZh('哔哩哔哩'),
     url: _bilibiliUrl,
     imageAsset: AssetsConstants.blbl,
     color: Color(0xFFFB7299),
@@ -179,7 +180,7 @@ class SettingsTab extends HookConsumerWidget {
               const SettingsDivider(),
               SettingsTile(
                 icon: Icons.public_rounded,
-                title: context.isChinese ? "官网" : "Site",
+                title: context.isChinese ? trZh("官网") : "Site",
                 subtitle: context.tr('获取最新教程', 'tutorials'),
                 onTap: () => UrlHelper.openUrlInBrowser(url: _projectUrl),
               ),

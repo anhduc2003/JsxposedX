@@ -1,8 +1,9 @@
-﻿import 'package:JsxposedX/core/constants/app_constants.dart';
+import 'package:JsxposedX/core/constants/app_constants.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/core/routes/routes/home_route.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class RefError extends StatelessWidget {
   final VoidCallback onRetry;
@@ -26,7 +27,7 @@ class RefError extends StatelessWidget {
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
           const SizedBox(height: AppConstants.spacingMD),
-          Text("邮箱:muxuepro@gmail.com"),
+          Text(trZh("邮箱:muxuepro@gmail.com")),
           Text(message ?? context.l10n.loadFailedMessage),
           if (error != null) ...[
             const SizedBox(height: AppConstants.spacingSM),

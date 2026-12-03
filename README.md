@@ -3,6 +3,7 @@
 - Frida module: [`jsxposedx-frida`](https://github.com/dugongzi/jsxposedx-frida)
 - English: [`README_EN.md`](README_EN.md)
 - 中文：[`README_CN.md`](README_CN.md)
+- Tiếng Việt: [`README_VI.md`](README_VI.md)
 - Release：[`Download`](https://jsxposed.org)
 - 沐雪AI中转站[`前往`](https://api.muxueai.pro)
 JsxposedX is a Flutter Android application for Xposed/LSPosed and Frida workflows.

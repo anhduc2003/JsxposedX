@@ -4,6 +4,7 @@ import 'package:JsxposedX/features/xposed/domain/models/block_node.dart';
 import 'package:JsxposedX/features/xposed/domain/models/block_registry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 积木面板上下文，用于推荐相关积木
 enum PaletteContext {
@@ -50,14 +51,14 @@ class _BlockPaletteSheetState extends State<BlockPaletteSheet> {
   final _searchCtrl = TextEditingController();
   String _query = '';
 
-  static const _catLabels = {
+  static final _catLabels = {
     BlockCategory.hook: 'Hook',
-    BlockCategory.logging: '日志',
-    BlockCategory.fields: '字段',
-    BlockCategory.params: '参数',
-    BlockCategory.calls: '调用',
-    BlockCategory.flow: '流程',
-    BlockCategory.extensions: '扩展',
+    BlockCategory.logging: trZh('日志'),
+    BlockCategory.fields: trZh('字段'),
+    BlockCategory.params: trZh('参数'),
+    BlockCategory.calls: trZh('调用'),
+    BlockCategory.flow: trZh('流程'),
+    BlockCategory.extensions: trZh('扩展'),
   };
 
   @override

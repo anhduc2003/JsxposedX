@@ -4,6 +4,7 @@ import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 
 /// 折叠面板嵌入按钮
@@ -12,10 +13,10 @@ class AccordionEmbedButton extends QuillEmbed {
   String get embedKey => 'accordion';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('折叠');
+  Widget buttonWidget(BuildContext context) => Text(trZh('折叠'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置折叠面板';
+  String dialogTitle(BuildContext context) => trZh('配置折叠面板');
 
   @override
   Widget buildFormContent(
@@ -34,7 +35,7 @@ class AccordionEmbedButton extends QuillEmbed {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('折叠项', style: context.theme.textTheme.titleSmall),
+                Text(trZh('折叠项'), style: context.theme.textTheme.titleSmall),
               const SizedBox(height: 8),
               ...items.value.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -58,7 +59,7 @@ class AccordionEmbedButton extends QuillEmbed {
                             Expanded(
                               child: CustomTextField.formBuilder(
                                 name: 'title_$index',
-                                labelText: '标题',
+                                labelText: trZh('标题'),
                               ),
                             ),
                             if (items.value.length > 1)
@@ -73,7 +74,7 @@ class AccordionEmbedButton extends QuillEmbed {
                         const SizedBox(height: 8),
                         CustomTextField.formBuilder(
                           name: 'content_$index',
-                          labelText: '内容',
+                          labelText: trZh('内容'),
                           maxLines: 3,
                         ),
                       ],
@@ -87,7 +88,7 @@ class AccordionEmbedButton extends QuillEmbed {
                     ..add({'title': '', 'content': ''});
                 },
                 icon: const Icon(Icons.add),
-                label: const Text('添加折叠项'),
+                label: Text(trZh('添加折叠项')),
               ),
               FormBuilderField<int>(
                 name: 'item_count',

@@ -25,6 +25,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 final _sheetFeedbackProvider =
     Provider.autoDispose<ValueNotifier<_SheetFeedback?>>((ref) {
@@ -175,7 +176,7 @@ class AIConfigSheet extends HookConsumerWidget {
           ),
           SizedBox(width: 8.w),
           Text(
-            context.isZh ? zh : en,
+            context.tr(zh, en),
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
@@ -235,9 +236,9 @@ class AIConfigSheet extends HookConsumerWidget {
   static String _contextModeLabel(BuildContext context, AiContextMode mode) {
     if (context.isZh) {
       return switch (mode) {
-        AiContextMode.tokenBudget => 'Token 预算',
-        AiContextMode.recentMessages => '最近消息',
-        AiContextMode.fullHistory => '完整历史',
+        AiContextMode.tokenBudget => trZh('Token 预算'),
+        AiContextMode.recentMessages => trZh('最近消息'),
+        AiContextMode.fullHistory => trZh('完整历史'),
       };
     }
     return switch (mode) {
@@ -253,9 +254,9 @@ class AIConfigSheet extends HookConsumerWidget {
   ) {
     if (context.isZh) {
       return switch (mode) {
-        AiToolApprovalMode.never => '从不允许',
-        AiToolApprovalMode.riskyOnly => '仅危险操作确认',
-        AiToolApprovalMode.always => '始终确认',
+        AiToolApprovalMode.never => trZh('从不允许'),
+        AiToolApprovalMode.riskyOnly => trZh('仅危险操作确认'),
+        AiToolApprovalMode.always => trZh('始终确认'),
       };
     }
     return switch (mode) {

@@ -25,6 +25,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class FridaEditorPage extends HookConsumerWidget {
   final String path;
@@ -197,7 +198,7 @@ class FridaEditorPage extends HookConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.flash_on, color: Colors.orange),
-            tooltip: '热更新脚本',
+            tooltip: trZh('热更新脚本'),
             onPressed: () async {
               await _saveScript(ref, controller.text);
               // 启动 logcat 监听
@@ -219,7 +220,7 @@ class FridaEditorPage extends HookConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.restart_alt, color: Colors.green),
-            tooltip: '重启并注入',
+            tooltip: trZh('重启并注入'),
             onPressed: () {
               Future.microtask(() async {
                 await _saveScript(ref, controller.text);

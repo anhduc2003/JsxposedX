@@ -60,6 +60,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_quill_delta_from_html/flutter_quill_delta_from_html.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:JsxposedX/l10n/app_text.dart';
 
 
 /// 内容类型枚举
@@ -262,7 +263,7 @@ class QuillContentViewer extends HookWidget {
           focusNode: focusNode,
           config: quill.QuillEditorConfig(
             padding: EdgeInsets.zero,
-            placeholder: readOnly ? '' : '请输入内容....',
+            placeholder: readOnly ? '' : trZh('请输入内容....'),
             customStyles: buildCustomStyles(textTheme, colorScheme),
             embedBuilders: [
               ...quillCustomImages,
@@ -305,8 +306,8 @@ class QuillContentViewer extends HookWidget {
           children: [
             if (!hideTitle) ...[
               CustomTextField(
-                labelText: "标题",
-                hintText: "请输入标题",
+                labelText: trZh("标题"),
+                hintText: trZh("请输入标题"),
                 controller: titleController,
               ),
               const SizedBox(height: 16),
@@ -364,7 +365,7 @@ class QuillContentViewer extends HookWidget {
                       showCustomBar.value = !showCustomBar.value;
                     },
                     child: Text(
-                      showCustomBar.value ? "收起" : "组件",
+                      showCustomBar.value ? trZh("收起") : trZh("组件"),
                       style: TextStyle(
                         color: context.isDark ? null : Colors.black,
                       ),

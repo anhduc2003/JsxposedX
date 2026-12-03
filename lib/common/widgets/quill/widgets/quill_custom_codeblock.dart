@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 代码块渲染组件
 class QuillCustomCodeBlock extends quill.EmbedBuilder {
@@ -165,7 +166,7 @@ class _CodeBlockWidgetState extends State<_CodeBlockWidget> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          _copied ? '已复制' : '复制',
+                          _copied ? trZh('已复制') : trZh('复制'),
                           style: TextStyle(
                             color:
                                 _copied ? Colors.green : Colors.grey.shade400,

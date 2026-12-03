@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:riverpod/legacy.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class MemoryAiPendingInteractionOption {
   const MemoryAiPendingInteractionOption({
@@ -53,7 +54,7 @@ class MemoryAiPendingInteractionController
     String? cancelLabel,
   }) {
     if (options.isEmpty) {
-      throw ArgumentError('options 不能为空');
+      throw ArgumentError(trZh('options 不能为空'));
     }
 
     _cancelActiveRequest(

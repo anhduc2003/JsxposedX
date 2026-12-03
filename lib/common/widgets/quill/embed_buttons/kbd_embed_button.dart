@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 键盘快捷键嵌入按钮
 class KbdEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class KbdEmbedButton extends QuillEmbed {
   String get embedKey => 'kbd';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('按键');
+  Widget buttonWidget(BuildContext context) => Text(trZh('按键'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置快捷键';
+  String dialogTitle(BuildContext context) => trZh('配置快捷键');
 
   @override
   Widget buildFormContent(
@@ -32,15 +33,15 @@ class KbdEmbedButton extends QuillEmbed {
             children: [
               CustomTextField.formBuilder(
                 name: 'keys',
-                labelText: '按键组合 (用 + 分隔)',
-                hintText: '如: Ctrl + Shift + P',
+                labelText: trZh('按键组合 (用 + 分隔)'),
+                hintText: trZh('如: Ctrl + Shift + P'),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return '请输入按键';
+                  if (value == null || value.isEmpty) return trZh('请输入按键');
                   return null;
                 },
               ),
               const SizedBox(height: 12),
-              Text('样式', style: context.theme.textTheme.bodySmall),
+              Text(trZh('样式'), style: context.theme.textTheme.bodySmall),
               const SizedBox(height: 8),
               FormBuilderField<String>(
                 name: 'style',
@@ -66,7 +67,7 @@ class KbdEmbedButton extends QuillEmbed {
                         },
                       ),
                       ChoiceChip(
-                        label: const Text('简约'),
+                        label: Text(trZh('简约')),
                         selected: selectedStyle.value == 'minimal',
                         onSelected: (_) {
                           selectedStyle.value = 'minimal';

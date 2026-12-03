@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 处理未知嵌入类型的 Builder，避免崩溃
 class QuillUnknownEmbedBuilder extends quill.EmbedBuilder {
@@ -12,8 +13,8 @@ class QuillUnknownEmbedBuilder extends quill.EmbedBuilder {
   @override
   Widget build(BuildContext context, quill.EmbedContext embedContext) {
     // 返回空组件，忽略未知嵌入
-    return const Text(
-      "组件解析失败",
+    return Text(
+      trZh("组件解析失败"),
       style: TextStyle(color: Colors.redAccent, fontStyle: FontStyle.italic),
     );
   }

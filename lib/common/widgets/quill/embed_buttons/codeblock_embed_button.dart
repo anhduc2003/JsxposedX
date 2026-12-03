@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 代码块嵌入按钮
 class CodeBlockEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class CodeBlockEmbedButton extends QuillEmbed {
   String get embedKey => 'codeblock';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('代码');
+  Widget buttonWidget(BuildContext context) => Text(trZh('代码'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置代码块';
+  String dialogTitle(BuildContext context) => trZh('配置代码块');
 
   @override
   Widget buildFormContent(
@@ -31,7 +32,7 @@ class CodeBlockEmbedButton extends QuillEmbed {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('编程语言', style: context.theme.textTheme.bodySmall),
+                Text(trZh('编程语言'), style: context.theme.textTheme.bodySmall),
                 const SizedBox(height: 8),
                 FormBuilderField<String>(
                   name: 'language',
@@ -57,16 +58,16 @@ class CodeBlockEmbedButton extends QuillEmbed {
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'filename',
-                  labelText: '文件名 (可选)',
-                  hintText: '如: main.dart',
+                  labelText: trZh('文件名 (可选)'),
+                  hintText: trZh('如: main.dart'),
                 ),
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'code',
-                  labelText: '代码内容',
+                  labelText: trZh('代码内容'),
                   maxLines: 8,
                   validator: (value) {
-                    if (value == null || value.isEmpty) return '请输入代码';
+                    if (value == null || value.isEmpty) return trZh('请输入代码');
                     return null;
                   },
                 ),

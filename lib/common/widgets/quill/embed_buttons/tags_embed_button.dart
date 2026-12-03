@@ -3,6 +3,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 标签云嵌入按钮
 class TagsEmbedButton extends QuillEmbed {
@@ -10,10 +11,10 @@ class TagsEmbedButton extends QuillEmbed {
   String get embedKey => 'tags';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('标签');
+  Widget buttonWidget(BuildContext context) => Text(trZh('标签'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置标签云';
+  String dialogTitle(BuildContext context) => trZh('配置标签云');
 
   @override
   bool get needsValidation => true;
@@ -36,7 +37,7 @@ class TagsEmbedButton extends QuillEmbed {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('标签列表', style: Theme.of(context).textTheme.titleSmall),
+                  Text(trZh('标签列表'), style: Theme.of(context).textTheme.titleSmall),
                   IconButton(
                     icon: Icon(Icons.add_circle_outline, color: colorScheme.primary),
                     onPressed: () {
@@ -67,7 +68,7 @@ class TagsEmbedButton extends QuillEmbed {
                           labelText: '标签 ${index + 1}',
                           validator: (value) {
                             if (index == 0 && (value == null || value.isEmpty)) {
-                              return '至少输入一个标签';
+                              return trZh('至少输入一个标签');
                             }
                             return null;
                           },

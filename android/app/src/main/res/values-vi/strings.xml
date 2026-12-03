@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- HookInjectTip -->
+    <string name="hook_inject_success">JsXposedX: Chèn thành công [%s]!</string>
+    <string name="xposeddescription">website:jsxposed.org, công cụ gỡ lỗi động tích hợp Xposed, Frida và phân tích ngược bằng AI, hỗ trợ hook theo script và phân tích có trợ giúp.</string>
+</resources>

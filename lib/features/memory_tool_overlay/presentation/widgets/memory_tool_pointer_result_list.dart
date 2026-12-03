@@ -13,6 +13,7 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class MemoryToolPointerResultList extends HookConsumerWidget {
   const MemoryToolPointerResultList({
@@ -294,7 +295,7 @@ class _MemoryToolPointerResultTile extends StatelessWidget {
 
   String _resolvePointerBaseLabel(BuildContext context) {
     if (context.isZh) {
-      return '指向地址';
+      return trZh('指向地址');
     }
     return 'Pointed Address';
   }

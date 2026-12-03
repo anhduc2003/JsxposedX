@@ -4,6 +4,7 @@ import 'package:JsxposedX/l10n/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 语言选择弹窗，移动端与桌面端共用。
 class LanguagePicker {
@@ -119,7 +120,7 @@ class _LanguageOption extends StatelessWidget {
   };
 
   static String _description(String code) => switch (code) {
-    AppLocale.chinese => '简体中文',
+    AppLocale.chinese => trZh('简体中文'),
     AppLocale.english => 'English',
     AppLocale.vietnamese => 'Tiếng Việt (chuẩn)',
     _ => '',

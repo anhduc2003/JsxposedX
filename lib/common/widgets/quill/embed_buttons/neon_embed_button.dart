@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 霓虹灯文字嵌入按钮
 class NeonEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class NeonEmbedButton extends QuillEmbed {
   String get embedKey => 'neon';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('霓虹');
+  Widget buttonWidget(BuildContext context) => Text(trZh('霓虹'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置霓虹文字';
+  String dialogTitle(BuildContext context) => trZh('配置霓虹文字');
 
   @override
   Widget buildFormContent(
@@ -32,14 +33,14 @@ class NeonEmbedButton extends QuillEmbed {
             children: [
               CustomTextField.formBuilder(
                 name: 'text',
-                labelText: '霓虹文字',
+                labelText: trZh('霓虹文字'),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return '请输入文字';
+                  if (value == null || value.isEmpty) return trZh('请输入文字');
                   return null;
                 },
               ),
               const SizedBox(height: 12),
-              Text('颜色', style: context.theme.textTheme.bodySmall),
+              Text(trZh('颜色'), style: context.theme.textTheme.bodySmall),
               const SizedBox(height: 8),
               FormBuilderField<String>(
                 name: 'color',
@@ -63,7 +64,7 @@ class NeonEmbedButton extends QuillEmbed {
               FormBuilderSwitch(
                 name: 'animate',
                 initialValue: true,
-                title: const Text('闪烁动画'),
+                title: Text(trZh('闪烁动画')),
               ),
             ],
           ),

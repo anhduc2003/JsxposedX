@@ -13,6 +13,7 @@ import 'package:JsxposedX/generated/memory_tool.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class MemoryAiToolResultView extends ConsumerWidget {
   const MemoryAiToolResultView({
@@ -2111,20 +2112,20 @@ String _normalizeTaskMessageForState(String value) {
   }
   final normalized = message.toLowerCase();
   if (normalized == 'first scan is running.') {
-    return '首次搜索进行中';
+    return trZh('首次搜索进行中');
   }
   if (normalized == 'next scan is running.') {
-    return '继续筛选进行中';
+    return trZh('继续筛选进行中');
   }
   if (normalized == 'search task completed.') {
-    return '搜索任务已完成';
+    return trZh('搜索任务已完成');
   }
   if (normalized == 'search task cancelled.' ||
       normalized == 'search task canceled.') {
-    return '搜索任务已取消';
+    return trZh('搜索任务已取消');
   }
   if (normalized == 'search task failed.') {
-    return '搜索任务失败';
+    return trZh('搜索任务失败');
   }
   return message;
 }
@@ -2136,17 +2137,17 @@ String _normalizePointerScanTaskMessageForState(String value) {
   }
   final normalized = message.toLowerCase();
   if (normalized == 'pointer scan is running.') {
-    return '指针扫描进行中';
+    return trZh('指针扫描进行中');
   }
   if (normalized == 'pointer scan completed.') {
-    return '指针扫描已完成';
+    return trZh('指针扫描已完成');
   }
   if (normalized == 'pointer scan cancelled.' ||
       normalized == 'pointer scan canceled.') {
-    return '指针扫描已取消';
+    return trZh('指针扫描已取消');
   }
   if (normalized == 'pointer scan failed.') {
-    return '指针扫描失败';
+    return trZh('指针扫描失败');
   }
   return message;
 }
@@ -2353,50 +2354,50 @@ String _factText(BuildContext context, String key, String value) {
 String _label(BuildContext context, String key) {
   final labels = context.isZh
       ? <String, String>{
-          'type': '类型',
-          'regionType': '区域',
-          'regionStart': '区域起点',
-          'hex': '十六进制',
-          'arch': '架构',
-          'size': '长度',
-          'bytes': '字节',
-          'access': '访问',
-          'enabled': '启用',
-          'pauseOnHit': '命中暂停',
-          'hitCount': '命中',
-          'length': '长度',
-          'lastHit': '上次命中',
-          'lastError': '错误',
-          'time': '时间',
+          'type': trZh('类型'),
+          'regionType': trZh('区域'),
+          'regionStart': trZh('区域起点'),
+          'hex': trZh('十六进制'),
+          'arch': trZh('架构'),
+          'size': trZh('长度'),
+          'bytes': trZh('字节'),
+          'access': trZh('访问'),
+          'enabled': trZh('启用'),
+          'pauseOnHit': trZh('命中暂停'),
+          'hitCount': trZh('命中'),
+          'length': trZh('长度'),
+          'lastHit': trZh('上次命中'),
+          'lastError': trZh('错误'),
+          'time': trZh('时间'),
           'pc': 'PC',
-          'module': '模块',
-          'moduleOffset': '模块偏移',
-          'instruction': '指令',
-          'threadId': '线程',
-          'target': '目标',
-          'offset': '偏移',
-          'processedRegions': '区域进度',
-          'processedEntries': '条目进度',
-          'processedBytes': '字节进度',
-          'currentDepth': '深度进度',
-          'resultCount': '结果',
-          'elapsedMs': '耗时',
-          'canCancel': '取消',
-          'status': '状态',
-          'message': '说明',
-          'pointer': '指针',
-          'base': '基址',
-          'terminal': '终止',
-          'layer': '层级',
-          'hasMore': '更多',
-          'selectedPointer': '已选指针',
-          'stopReason': '停止原因',
-          'stopReasonKey': '停止原因',
-          'isTerminalStaticCandidate': '静态候选',
-          'breakpointId': '断点',
+          'module': trZh('模块'),
+          'moduleOffset': trZh('模块偏移'),
+          'instruction': trZh('指令'),
+          'threadId': trZh('线程'),
+          'target': trZh('目标'),
+          'offset': trZh('偏移'),
+          'processedRegions': trZh('区域进度'),
+          'processedEntries': trZh('条目进度'),
+          'processedBytes': trZh('字节进度'),
+          'currentDepth': trZh('深度进度'),
+          'resultCount': trZh('结果'),
+          'elapsedMs': trZh('耗时'),
+          'canCancel': trZh('取消'),
+          'status': trZh('状态'),
+          'message': trZh('说明'),
+          'pointer': trZh('指针'),
+          'base': trZh('基址'),
+          'terminal': trZh('终止'),
+          'layer': trZh('层级'),
+          'hasMore': trZh('更多'),
+          'selectedPointer': trZh('已选指针'),
+          'stopReason': trZh('停止原因'),
+          'stopReasonKey': trZh('停止原因'),
+          'isTerminalStaticCandidate': trZh('静态候选'),
+          'breakpointId': trZh('断点'),
           'id': 'ID',
-          'address': '地址',
-          'value': '值',
+          'address': trZh('地址'),
+          'value': trZh('值'),
         }
       : <String, String>{
           'type': 'Type',
@@ -2452,7 +2453,7 @@ String _fallbackText(
   required String zh,
   required String en,
 }) {
-  return context.isZh ? zh : en;
+  return context.tr(zh, en);
 }
 
 const Set<String> _taskPrimaryKeys = <String>{

@@ -1,7 +1,8 @@
-﻿import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/features/ai/presentation/widgets/ai_chat_compact_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 方法签名卡片
 ///
@@ -104,7 +105,7 @@ class _MethodTile extends StatelessWidget {
         Clipboard.setData(ClipboardData(text: signature));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('已复制签名', style: TextStyle(fontSize: 13 * scale)),
+            content: Text(trZh('已复制签名'), style: TextStyle(fontSize: 13 * scale)),
             duration: const Duration(seconds: 1),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(

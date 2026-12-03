@@ -3,6 +3,7 @@ import 'package:JsxposedX/features/project/domain/models/crypto_rule.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class CryptoRuleCard extends HookWidget {
   final CryptoRule rule;
@@ -97,7 +98,7 @@ class CryptoRuleCard extends HookWidget {
                     controller: fingerprintCtrl,
                     decoration: InputDecoration(
                       labelText: l10n.targetFingerprint,
-                      hintText: '如: DA51A29A',
+                      hintText: trZh('如: DA51A29A'),
                       isDense: true,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8.r),

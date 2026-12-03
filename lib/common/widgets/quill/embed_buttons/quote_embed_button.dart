@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 引用卡片嵌入按钮
 class QuoteEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class QuoteEmbedButton extends QuillEmbed {
   String get embedKey => 'quote';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('引用');
+  Widget buttonWidget(BuildContext context) => Text(trZh('引用'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置引用';
+  String dialogTitle(BuildContext context) => trZh('配置引用');
 
   @override
   Widget buildFormContent(
@@ -32,20 +33,20 @@ class QuoteEmbedButton extends QuillEmbed {
             children: [
               CustomTextField.formBuilder(
                 name: 'content',
-                labelText: '引用内容',
+                labelText: trZh('引用内容'),
                 maxLines: 3,
                 validator: (value) {
-                  if (value == null || value.isEmpty) return '内容不能为空';
+                  if (value == null || value.isEmpty) return trZh('内容不能为空');
                   return null;
                 },
               ),
               const SizedBox(height: 12),
               CustomTextField.formBuilder(
                 name: 'author',
-                labelText: '作者/来源 (可选)',
+                labelText: trZh('作者/来源 (可选)'),
               ),
               const SizedBox(height: 12),
-              Text('样式', style: context.theme.textTheme.bodySmall),
+              Text(trZh('样式'), style: context.theme.textTheme.bodySmall),
               const SizedBox(height: 8),
               FormBuilderField<String>(
                 name: 'style',
@@ -55,7 +56,7 @@ class QuoteEmbedButton extends QuillEmbed {
                     spacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('经典'),
+                        label: Text(trZh('经典')),
                         selected: selectedStyle.value == 'classic',
                         onSelected: (_) {
                           selectedStyle.value = 'classic';
@@ -63,7 +64,7 @@ class QuoteEmbedButton extends QuillEmbed {
                         },
                       ),
                       ChoiceChip(
-                        label: const Text('现代'),
+                        label: Text(trZh('现代')),
                         selected: selectedStyle.value == 'modern',
                         onSelected: (_) {
                           selectedStyle.value = 'modern';
@@ -71,7 +72,7 @@ class QuoteEmbedButton extends QuillEmbed {
                         },
                       ),
                       ChoiceChip(
-                        label: const Text('简约'),
+                        label: Text(trZh('简约')),
                         selected: selectedStyle.value == 'minimal',
                         onSelected: (_) {
                           selectedStyle.value = 'minimal';

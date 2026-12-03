@@ -33,6 +33,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class MemoryToolDebugTab extends HookConsumerWidget {
   const MemoryToolDebugTab({
@@ -824,7 +825,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
       final breakpointToDisable = selectedBreakpoint;
       final didDisableBreakpoint = breakpointToDisable?.enabled ?? false;
       final successMessage = context.isZh
-          ? (didDisableBreakpoint ? '指令已修改，当前断点已停用' : '指令已修改')
+          ? (didDisableBreakpoint ? trZh('指令已修改，当前断点已停用') : trZh('指令已修改'))
           : (didDisableBreakpoint
                 ? 'Instruction patched, breakpoint disabled'
                 : 'Instruction patched');

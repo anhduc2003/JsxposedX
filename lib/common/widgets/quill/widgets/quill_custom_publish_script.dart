@@ -17,6 +17,7 @@ import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class QuillCustomPublishScript extends quill.EmbedBuilder {
   @override
@@ -82,13 +83,13 @@ class _PublishScriptCardState extends ConsumerState<_PublishScriptCard> {
 
   String? _validateImportData() {
     if (_script.trim().isEmpty) {
-      return '脚本内容为空，无法导入';
+      return trZh('脚本内容为空，无法导入');
     }
     if (_packageName.trim().isEmpty) {
-      return '目标包名为空，无法导入';
+      return trZh('目标包名为空，无法导入');
     }
     if (!_isSupportedScriptType) {
-      return '暂不支持该脚本类型导入';
+      return trZh('暂不支持该脚本类型导入');
     }
     return null;
   }
@@ -142,7 +143,7 @@ class _PublishScriptCardState extends ConsumerState<_PublishScriptCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '文件名',
+            trZh('文件名'),
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: context.colorScheme.primary,
@@ -337,7 +338,7 @@ class _PublishScriptCardState extends ConsumerState<_PublishScriptCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'jsxposedx脚本',
+                        trZh('jsxposedx脚本'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: accentColor,
                           fontWeight: FontWeight.w700,
@@ -389,7 +390,7 @@ class _PublishScriptCardState extends ConsumerState<_PublishScriptCard> {
             ],
             const SizedBox(height: 14),
             _CodePanel(
-              title: 'JS 脚本',
+              title: trZh('JS 脚本'),
               accentColor: accentColor,
               actions: [
                 _PanelAction(
@@ -399,7 +400,7 @@ class _PublishScriptCardState extends ConsumerState<_PublishScriptCard> {
                   onTap: _handleImportScript,
                 ),
                 _PanelAction(
-                  label: _copied ? '已复制' : '复制脚本',
+                  label: _copied ? trZh('已复制') : trZh('复制脚本'),
                   icon: _copied ? Icons.check : Icons.copy_all_rounded,
                   color: _copied ? Colors.green : accentColor,
                   onTap: _copyScript,
@@ -418,7 +419,7 @@ class _PublishScriptCardState extends ConsumerState<_PublishScriptCard> {
             const SizedBox(height: 14),
             _InfoChip(
               color: Colors.red,
-              label: "在JsxposedX中你可以直接导入此脚本,也可以通过收藏该帖子让它更方便被找到",
+              label: trZh("在JsxposedX中你可以直接导入此脚本,也可以通过收藏该帖子让它更方便被找到"),
             ),
           ],
         ),

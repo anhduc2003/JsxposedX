@@ -19,6 +19,7 @@ import 'package:JsxposedX/features/overlay_window/presentation/providers/overlay
 import 'package:JsxposedX/generated/memory_tool.g.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 part 'memory_tool_search_provider.g.dart';
 
@@ -429,7 +430,7 @@ class MemoryToolSearchForm extends _$MemoryToolSearchForm {
         latestSessionState.hasActiveSession &&
         latestSessionState.pid == selectedProcess.pid;
     if (!hasMatchingSession) {
-      throw StateError('当前没有可继续筛选的搜索会话，请先重新执行首次扫描。');
+      throw StateError(trZh('当前没有可继续筛选的搜索会话，请先重新执行首次扫描。'));
     }
 
     final request = NextScanRequest(

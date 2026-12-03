@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 高亮文本嵌入按钮
 class HighlightEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class HighlightEmbedButton extends QuillEmbed {
   String get embedKey => 'highlight';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('高亮');
+  Widget buttonWidget(BuildContext context) => Text(trZh('高亮'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置高亮文本';
+  String dialogTitle(BuildContext context) => trZh('配置高亮文本');
 
   @override
   Widget buildFormContent(
@@ -33,14 +34,14 @@ class HighlightEmbedButton extends QuillEmbed {
             children: [
               CustomTextField.formBuilder(
                 name: 'text',
-                labelText: '高亮文本',
+                labelText: trZh('高亮文本'),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return '请输入文本';
+                  if (value == null || value.isEmpty) return trZh('请输入文本');
                   return null;
                 },
               ),
               const SizedBox(height: 12),
-              Text('颜色', style: context.theme.textTheme.bodySmall),
+              Text(trZh('颜色'), style: context.theme.textTheme.bodySmall),
               const SizedBox(height: 8),
               FormBuilderField<String>(
                 name: 'color',
@@ -61,7 +62,7 @@ class HighlightEmbedButton extends QuillEmbed {
                 },
               ),
               const SizedBox(height: 12),
-              Text('样式', style: context.theme.textTheme.bodySmall),
+              Text(trZh('样式'), style: context.theme.textTheme.bodySmall),
               const SizedBox(height: 8),
               FormBuilderField<String>(
                 name: 'style',
@@ -71,7 +72,7 @@ class HighlightEmbedButton extends QuillEmbed {
                     spacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('荧光笔'),
+                        label: Text(trZh('荧光笔')),
                         selected: selectedStyle.value == 'marker',
                         onSelected: (_) {
                           selectedStyle.value = 'marker';
@@ -79,7 +80,7 @@ class HighlightEmbedButton extends QuillEmbed {
                         },
                       ),
                       ChoiceChip(
-                        label: const Text('下划线'),
+                        label: Text(trZh('下划线')),
                         selected: selectedStyle.value == 'underline',
                         onSelected: (_) {
                           selectedStyle.value = 'underline';
@@ -87,7 +88,7 @@ class HighlightEmbedButton extends QuillEmbed {
                         },
                       ),
                       ChoiceChip(
-                        label: const Text('方框'),
+                        label: Text(trZh('方框')),
                         selected: selectedStyle.value == 'box',
                         onSelected: (_) {
                           selectedStyle.value = 'box';

@@ -3,6 +3,7 @@ import 'package:JsxposedX/core/constants/assets_constants.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class SettingsCommunityCard extends StatelessWidget {
   const SettingsCommunityCard({
@@ -119,7 +120,7 @@ class SettingsCommunityCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                context.isChinese ? "沐雪 AI" : "Muxue AI",
+                                context.isChinese ? trZh("沐雪 AI") : "Muxue AI",
                                 style: context.textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   height: 1.15,

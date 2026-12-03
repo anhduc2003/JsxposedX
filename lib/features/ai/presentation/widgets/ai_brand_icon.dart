@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 已收录的品牌图标（simple-icons，CC0-1.0），颜色取各家官方品牌色。
 enum AiBrand {
@@ -32,7 +33,10 @@ enum AiBrand {
   tencent('tencent', Color(0xFF0052D9)),
   amazon('amazon', Color(0xFFFF9900)),
   microsoft('microsoft', Color(0xFF5E5E5E)),
-  ai21('ai21', Color(0xFF6C47FF));
+  ai21('ai21', Color(0xFF6C47FF)),
+  openrouter('openrouter', Color(0xFF6467F2)),
+  nvidia('nvidia', Color(0xFF76B900)),
+  lmstudio('lmstudio', Color(0xFF7C3AED));
 
   const AiBrand(this.assetName, this.brandColor);
 
@@ -74,30 +78,34 @@ enum AiBrand {
     if (haystack.trim().isEmpty) return null;
 
     // 关键词顺序敏感：产品品牌优先于公司品牌。
-    const matchers = <(AiBrand, List<String>)>[
+    final matchers = <(AiBrand, List<String>)>[
       (AiBrand.claude, ['claude']),
       (AiBrand.anthropic, ['anthropic']),
       (AiBrand.deepseek, ['deepseek']),
-      (AiBrand.moonshot, ['moonshot', 'kimi', '月之暗面']),
+      (AiBrand.moonshot, ['moonshot', 'kimi', trZh('月之暗面')]),
       (AiBrand.gemini, ['gemini', 'generativelanguage', 'googleapis']),
       (AiBrand.mistral, ['mistral']),
       (AiBrand.ollama, ['ollama']),
-      (AiBrand.qwen, ['qwen', 'dashscope', '通义']),
+      (AiBrand.qwen, ['qwen', 'dashscope', trZh('通义')]),
       (AiBrand.perplexity, ['perplexity']),
-      (AiBrand.glm, ['glm', 'chatglm', 'zhipu', '智谱', '清言']),
+      (AiBrand.glm, ['glm', 'chatglm', 'zhipu', trZh('智谱'), trZh('清言')]),
       (AiBrand.groq, ['groq']),
       (AiBrand.xai, ['x.ai', 'grok', 'xai']),
+      (AiBrand.openrouter, ['openrouter']),
+      (AiBrand.nvidia, ['nvidia']),
+      (AiBrand.lmstudio, ['lm studio', 'lmstudio']),
+      (AiBrand.ollama, [':11434']),
       (AiBrand.meta, ['llama', 'meta']),
       (AiBrand.minimax, ['minimax', 'abab']),
       (AiBrand.cohere, ['cohere', 'command-r']),
-      (AiBrand.baichuan, ['baichuan', '百川']),
+      (AiBrand.baichuan, ['baichuan', trZh('百川')]),
       (AiBrand.yi, ['01.ai', '01ai', 'yi-']),
-      (AiBrand.internlm, ['internlm', '书生']),
-      (AiBrand.doubao, ['doubao', '豆包', 'volcengine']),
+      (AiBrand.internlm, ['internlm', trZh('书生')]),
+      (AiBrand.doubao, ['doubao', trZh('豆包'), 'volcengine']),
       (AiBrand.llama, ['llama', 'meta']),
       (AiBrand.grok, ['grok']),
       (AiBrand.stepfun, ['stepfun', 'step-']),
-      (AiBrand.tencent, ['hunyuan', '混元', 'tencent']),
+      (AiBrand.tencent, ['hunyuan', trZh('混元'), 'tencent']),
       (AiBrand.amazon, ['amazon', 'nova', 'bedrock']),
       (AiBrand.microsoft, ['azure', 'copilot', 'phi-']),
       (AiBrand.ai21, ['ai21', 'jamba']),

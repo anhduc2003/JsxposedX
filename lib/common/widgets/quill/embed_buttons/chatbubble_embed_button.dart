@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 对话气泡嵌入按钮
 class ChatBubbleEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class ChatBubbleEmbedButton extends QuillEmbed {
   String get embedKey => 'chatbubble';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('气泡');
+  Widget buttonWidget(BuildContext context) => Text(trZh('气泡'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置对话气泡';
+  String dialogTitle(BuildContext context) => trZh('配置对话气泡');
 
   @override
   Widget buildFormContent(
@@ -33,21 +34,21 @@ class ChatBubbleEmbedButton extends QuillEmbed {
               children: [
                 CustomTextField.formBuilder(
                   name: 'name',
-                  labelText: '发送者名称',
-                  hintText: '如: 小明',
+                  labelText: trZh('发送者名称'),
+                  hintText: trZh('如: 小明'),
                 ),
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'message',
-                  labelText: '消息内容',
+                  labelText: trZh('消息内容'),
                   maxLines: 3,
                   validator: (value) {
-                    if (value == null || value.isEmpty) return '请输入消息';
+                    if (value == null || value.isEmpty) return trZh('请输入消息');
                     return null;
                   },
                 ),
                 const SizedBox(height: 12),
-                Text('气泡位置', style: context.theme.textTheme.bodySmall),
+                Text(trZh('气泡位置'), style: context.theme.textTheme.bodySmall),
                 const SizedBox(height: 8),
                 FormBuilderField<bool>(
                   name: 'isRight',
@@ -56,7 +57,7 @@ class ChatBubbleEmbedButton extends QuillEmbed {
                     return Row(
                       children: [
                         ChoiceChip(
-                          label: const Text('左侧'),
+                          label: Text(trZh('左侧')),
                           selected: !isRight.value,
                           onSelected: (_) {
                             isRight.value = false;
@@ -65,7 +66,7 @@ class ChatBubbleEmbedButton extends QuillEmbed {
                         ),
                         const SizedBox(width: 8),
                         ChoiceChip(
-                          label: const Text('右侧'),
+                          label: Text(trZh('右侧')),
                           selected: isRight.value,
                           onSelected: (_) {
                             isRight.value = true;

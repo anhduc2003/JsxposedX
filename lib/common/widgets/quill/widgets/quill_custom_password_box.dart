@@ -9,6 +9,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class QuillPasswordBox extends quill.EmbedBuilder {
   @override
@@ -40,7 +41,7 @@ class QuillPasswordBox extends quill.EmbedBuilder {
               StateSetter? dialogSetState;
 
               CustomDialog.show(
-                title: const Text('输入密码以解密'),
+                title: Text(trZh('输入密码以解密')),
                 hasClose: true,
                 child: StatefulBuilder(
                   builder: (context, setState) {
@@ -62,24 +63,24 @@ class QuillPasswordBox extends quill.EmbedBuilder {
                           const SizedBox(height: 8),
                           CustomTextField.formBuilder(
                             name: "password",
-                            labelText: "密码",
+                            labelText: trZh("密码"),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return '请输入密码';
+                                return trZh('请输入密码');
                               }
                               final password = value.toString();
                               try {
                                 EncryptUtil.aesDecrypt(result, password);
                                 return null;
                               } catch (e) {
-                                return "密码错误";
+                                return trZh("密码错误");
                               }
                             },
                           ),
                           const SizedBox(height: 8),
                           if (isSuccess.value)
                             CustomTextField(
-                              labelText: "解密结果",
+                              labelText: trZh("解密结果"),
                               maxLines: 3,
                               controller: TextEditingController(
                                 text: plaintext.value,
@@ -115,7 +116,7 @@ class QuillPasswordBox extends quill.EmbedBuilder {
                         }
                       }
                     },
-                    child: const Text('解密'),
+                    child: Text(trZh('解密')),
                   ),
                 ],
               );
@@ -165,7 +166,7 @@ class QuillPasswordBox extends quill.EmbedBuilder {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    '密码盒子',
+                    trZh('密码盒子'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -175,7 +176,7 @@ class QuillPasswordBox extends quill.EmbedBuilder {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '点击解锁',
+                    trZh('点击解锁'),
                     style: TextStyle(
                       fontSize: 13,
                       color: context.theme.colorScheme.primary.withValues(

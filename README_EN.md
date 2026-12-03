@@ -2,6 +2,7 @@
 
 - Default README: [`README.md`](README.md)
 - Chinese documentation: [`README_CN.md`](README_CN.md)
+- Vietnamese documentation: [`README_VI.md`](README_VI.md)
 - Release：[`Download`](https://jsxposed.org)
   
 JsxposedX is a Flutter Android application for Xposed/LSPosed and Frida workflows. It combines a

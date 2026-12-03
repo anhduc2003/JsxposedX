@@ -10,6 +10,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:marquee/marquee.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class NewScriptTab extends HookConsumerWidget {
   const NewScriptTab({super.key});
@@ -93,7 +94,7 @@ class NewScriptTab extends HookConsumerWidget {
                 child: SizedBox(
                   height: 18.h,
                   child: Marquee(
-                    text: context.isChinese ? "脚本搜索相关功能请你前往社区更为方便的进行操作" : "Script search related functions, please go to the community to operate more conveniently",
+                    text: context.isChinese ? trZh("脚本搜索相关功能请你前往社区更为方便的进行操作") : "Script search related functions, please go to the community to operate more conveniently",
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,

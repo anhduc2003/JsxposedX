@@ -12,6 +12,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class CryptoAuditLogPage extends HookConsumerWidget {
   final String packageName;
@@ -169,7 +170,7 @@ class CryptoAuditLogPage extends HookConsumerWidget {
             ),
             IconButton(
               icon: const Icon(Icons.edit_note_rounded),
-              tooltip: '编辑加解密脚本', // TODO: 应该改成 l10n 字段
+              tooltip: trZh('编辑加解密脚本'), // TODO: 应该改成 l10n 字段
               onPressed: () {
                 context.push(HomeRoute.toCryptoAuditJsEditor(packageName: packageName));
               },

@@ -48,7 +48,8 @@
         android:name=".App"
         android:icon="@mipmap/ic_launcher"
         android:largeHeap="true"
-        android:label="JsxposedX">
+        android:label="JsxposedX"
+        android:localeConfig="@xml/locales_config">
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"

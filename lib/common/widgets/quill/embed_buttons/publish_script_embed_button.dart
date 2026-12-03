@@ -7,6 +7,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 enum _PublishScriptType {
   xposedJs('xposed_js', 'Xposed JS'),
@@ -23,10 +24,10 @@ class PublishScriptEmbedButton extends QuillEmbed {
   String get embedKey => 'publish_script';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('脚本');
+  Widget buttonWidget(BuildContext context) => Text(trZh('脚本'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置发布脚本';
+  String dialogTitle(BuildContext context) => trZh('配置发布脚本');
 
   @override
   Widget build(BuildContext context, quill.QuillController controller) {
@@ -56,21 +57,21 @@ class PublishScriptEmbedButton extends QuillEmbed {
 
                 Future.microtask(() {
                   CustomDialog.show(
-                    title: const Text('发布提示'),
+                    title: Text(trZh('发布提示')),
                     hasClose: true,
-                    child: const Column(
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('请务必只选择 JsXposed 板块下的“脚本分享”板块。'),
+                        Text(trZh('请务必只选择 JsXposed 板块下的“脚本分享”板块。')),
                         SizedBox(height: 12),
-                        Text('每个帖子只允许发布一个脚本。'),
+                        Text(trZh('每个帖子只允许发布一个脚本。')),
                       ],
                     ),
                     actionButtons: [
                       TextButton(
                         onPressed: SmartDialog.dismiss,
-                        child: const Text('取消'),
+                        child: Text(trZh('取消')),
                       ),
                       FilledButton(
                         onPressed: () => insertToEditor(controller, config),
@@ -105,17 +106,17 @@ class PublishScriptEmbedButton extends QuillEmbed {
               children: [
                 CustomTextField.formBuilder(
                   name: 'title',
-                  labelText: '脚本标题',
-                  hintText: '请输入脚本标题',
+                  labelText: trZh('脚本标题'),
+                  hintText: trZh('请输入脚本标题'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return '请输入脚本标题';
+                      return trZh('请输入脚本标题');
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 12),
-                Text('脚本分类', style: context.theme.textTheme.titleSmall),
+                Text(trZh('脚本分类'), style: context.theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 FormBuilderField<String>(
                   name: 'scriptType',
@@ -144,11 +145,11 @@ class PublishScriptEmbedButton extends QuillEmbed {
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'targetName',
-                  labelText: '目标软件名称',
-                  hintText: '请输入目标软件名称',
+                  labelText: trZh('目标软件名称'),
+                  hintText: trZh('请输入目标软件名称'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return '请输入目标软件名称';
+                      return trZh('请输入目标软件名称');
                     }
                     return null;
                   },
@@ -156,11 +157,11 @@ class PublishScriptEmbedButton extends QuillEmbed {
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'packageName',
-                  labelText: '目标软件包名',
-                  hintText: '请输入目标软件包名',
+                  labelText: trZh('目标软件包名'),
+                  hintText: trZh('请输入目标软件包名'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return '请输入目标软件包名';
+                      return trZh('请输入目标软件包名');
                     }
                     return null;
                   },
@@ -168,19 +169,19 @@ class PublishScriptEmbedButton extends QuillEmbed {
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'description',
-                  labelText: '介绍',
-                  hintText: '简单介绍这个脚本是做什么的',
+                  labelText: trZh('介绍'),
+                  hintText: trZh('简单介绍这个脚本是做什么的'),
                   maxLines: 3,
                 ),
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'script',
-                  labelText: 'JS 脚本内容',
-                  hintText: '例如：Java.perform(function () { ... })',
+                  labelText: trZh('JS 脚本内容'),
+                  hintText: trZh('例如：Java.perform(function () { ... })'),
                   maxLines: 12,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return '请输入脚本内容';
+                      return trZh('请输入脚本内容');
                     }
                     return null;
                   },

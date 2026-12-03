@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 3D 翻转卡片嵌入按钮
 class FlipCardEmbedButton extends QuillEmbed {
@@ -9,10 +10,10 @@ class FlipCardEmbedButton extends QuillEmbed {
   String get embedKey => 'flipcard';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('翻转卡');
+  Widget buttonWidget(BuildContext context) => Text(trZh('翻转卡'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置翻转卡片';
+  String dialogTitle(BuildContext context) => trZh('配置翻转卡片');
 
   @override
   Widget buildFormContent(
@@ -27,31 +28,31 @@ class FlipCardEmbedButton extends QuillEmbed {
           children: [
             CustomTextField.formBuilder(
               name: 'front_title',
-              labelText: '正面标题',
+              labelText: trZh('正面标题'),
               validator: (value) {
-                if (value == null || value.isEmpty) return '请输入标题';
+                if (value == null || value.isEmpty) return trZh('请输入标题');
                 return null;
               },
             ),
             const SizedBox(height: 12),
             CustomTextField.formBuilder(
               name: 'front_content',
-              labelText: '正面内容',
+              labelText: trZh('正面内容'),
               maxLines: 2,
             ),
             const SizedBox(height: 12),
             CustomTextField.formBuilder(
               name: 'back_title',
-              labelText: '背面标题',
+              labelText: trZh('背面标题'),
               validator: (value) {
-                if (value == null || value.isEmpty) return '请输入标题';
+                if (value == null || value.isEmpty) return trZh('请输入标题');
                 return null;
               },
             ),
             const SizedBox(height: 12),
             CustomTextField.formBuilder(
               name: 'back_content',
-              labelText: '背面内容',
+              labelText: trZh('背面内容'),
               maxLines: 2,
             ),
           ],

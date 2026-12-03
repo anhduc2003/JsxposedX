@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 3D 翻转卡片渲染组件
 class QuillCustomFlipCard extends quill.EmbedBuilder {
@@ -191,7 +192,7 @@ class _FlipCardWidgetState extends State<_FlipCardWidget>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      isFront ? '点击翻转' : '点击返回',
+                      isFront ? trZh('点击翻转') : trZh('点击返回'),
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.7),
                         fontSize: 12,

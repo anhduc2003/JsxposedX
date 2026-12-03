@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 步骤指南嵌入按钮
 class StepsEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class StepsEmbedButton extends QuillEmbed {
   String get embedKey => 'steps';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('步骤');
+  Widget buttonWidget(BuildContext context) => Text(trZh('步骤'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置步骤指南';
+  String dialogTitle(BuildContext context) => trZh('配置步骤指南');
 
   @override
   Widget buildFormContent(
@@ -35,7 +36,7 @@ class StepsEmbedButton extends QuillEmbed {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('步骤列表', style: context.theme.textTheme.titleSmall),
+                Text(trZh('步骤列表'), style: context.theme.textTheme.titleSmall),
               const SizedBox(height: 8),
               ...items.value.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -60,12 +61,12 @@ class StepsEmbedButton extends QuillEmbed {
                             children: [
                               CustomTextField.formBuilder(
                                 name: 'title_$index',
-                                labelText: '步骤标题',
+                                labelText: trZh('步骤标题'),
                               ),
                               const SizedBox(height: 8),
                               CustomTextField.formBuilder(
                                 name: 'desc_$index',
-                                labelText: '描述 (可选)',
+                                labelText: trZh('描述 (可选)'),
                               ),
                             ],
                           ),
@@ -88,7 +89,7 @@ class StepsEmbedButton extends QuillEmbed {
                     ..add({'title': '', 'desc': ''});
                 },
                 icon: const Icon(Icons.add),
-                label: const Text('添加步骤'),
+                label: Text(trZh('添加步骤')),
               ),
               FormBuilderField<int>(
                 name: 'item_count',

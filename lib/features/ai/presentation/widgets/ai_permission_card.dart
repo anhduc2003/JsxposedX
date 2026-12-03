@@ -1,6 +1,7 @@
-﻿import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/features/ai/presentation/widgets/ai_chat_compact_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 权限列表卡片
 ///
@@ -69,7 +70,7 @@ class _PermTile extends StatelessWidget {
           color: const Color(0xFFF44336),
           bg: const Color(0xFFFFF1F1),
           bgDark: const Color(0xFF2E1B1B),
-          label: '危险',
+          label: trZh('危险'),
           icon: Icons.warning_amber_rounded,
         );
       case 'signature':
@@ -77,7 +78,7 @@ class _PermTile extends StatelessWidget {
           color: const Color(0xFFFF9800),
           bg: const Color(0xFFFFF8F0),
           bgDark: const Color(0xFF2E2318),
-          label: '签名',
+          label: trZh('签名'),
           icon: Icons.lock_outline,
         );
       default:
@@ -85,7 +86,7 @@ class _PermTile extends StatelessWidget {
           color: const Color(0xFF4CAF50),
           bg: const Color(0xFFF1F8F1),
           bgDark: const Color(0xFF1B2E1B),
-          label: '普通',
+          label: trZh('普通'),
           icon: Icons.info_outline,
         );
     }

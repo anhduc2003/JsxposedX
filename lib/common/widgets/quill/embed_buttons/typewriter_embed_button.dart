@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:JsxposedX/common/widgets/custom_text_field.dart';
 import 'package:JsxposedX/common/widgets/quill/embed_buttons/quill_embed.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 打字机效果嵌入按钮
 class TypewriterEmbedButton extends QuillEmbed {
@@ -11,10 +12,10 @@ class TypewriterEmbedButton extends QuillEmbed {
   String get embedKey => 'typewriter';
 
   @override
-  Widget buttonWidget(BuildContext context) => const Text('打字机');
+  Widget buttonWidget(BuildContext context) => Text(trZh('打字机'));
 
   @override
-  String dialogTitle(BuildContext context) => '配置打字机效果';
+  String dialogTitle(BuildContext context) => trZh('配置打字机效果');
 
   @override
   Widget buildFormContent(
@@ -33,15 +34,15 @@ class TypewriterEmbedButton extends QuillEmbed {
               children: [
                 CustomTextField.formBuilder(
                   name: 'text',
-                  labelText: '显示文字',
+                  labelText: trZh('显示文字'),
                   maxLines: 3,
                   validator: (value) {
-                    if (value == null || value.isEmpty) return '请输入文字';
+                    if (value == null || value.isEmpty) return trZh('请输入文字');
                     return null;
                   },
                 ),
                 const SizedBox(height: 12),
-                Text('颜色', style: context.theme.textTheme.bodySmall),
+                Text(trZh('颜色'), style: context.theme.textTheme.bodySmall),
                 const SizedBox(height: 8),
                 FormBuilderField<String>(
                   name: 'color',
@@ -64,20 +65,20 @@ class TypewriterEmbedButton extends QuillEmbed {
                 const SizedBox(height: 12),
                 CustomTextField.formBuilder(
                   name: 'speed',
-                  labelText: '打字速度 (毫秒/字)',
-                  hintText: '默认: 100',
+                  labelText: trZh('打字速度 (毫秒/字)'),
+                  hintText: trZh('默认: 100'),
                   keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 12),
                 FormBuilderSwitch(
                   name: 'cursor',
                   initialValue: true,
-                  title: const Text('显示光标'),
+                  title: Text(trZh('显示光标')),
                 ),
                 FormBuilderSwitch(
                   name: 'loop',
                   initialValue: false,
-                  title: const Text('循环播放'),
+                  title: Text(trZh('循环播放')),
                 ),
               ],
             ),
