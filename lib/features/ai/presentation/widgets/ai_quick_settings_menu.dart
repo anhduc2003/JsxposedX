@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 聊天界面快捷设置菜单：模型选择 + 工具审批 + 工具管理
 class AiQuickSettingsMenu extends HookConsumerWidget {
@@ -207,7 +208,7 @@ class _MenuContent extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isZh ? '快捷设置' : 'Quick Settings',
+                  appText('快捷设置', 'Quick Settings'),
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w700,
@@ -231,7 +232,7 @@ class _MenuContent extends HookConsumerWidget {
 
           // ── Section 1: Model ──
           _SettingsSection(
-            title: isZh ? '模型选择' : 'Model',
+            title: appText('模型选择', 'Model'),
             icon: Icons.smart_toy_outlined,
             initiallyExpanded: false,
             children: [
@@ -240,7 +241,7 @@ class _MenuContent extends HookConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      isZh ? '当前模型' : 'Current Model',
+                      appText('当前模型', 'Current Model'),
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: context.theme.hintColor,
@@ -277,7 +278,7 @@ class _MenuContent extends HookConsumerWidget {
                             color: context.colorScheme.primary,
                           ),
                     label: Text(
-                      isZh ? '刷新' : 'Refresh',
+                      appText('刷新', 'Refresh'),
                       style: TextStyle(fontSize: 12.sp),
                     ),
                     style: TextButton.styleFrom(
@@ -304,7 +305,7 @@ class _MenuContent extends HookConsumerWidget {
                       ),
                       SizedBox(width: 12.w),
                       Text(
-                        isZh ? '加载模型列表...' : 'Loading models...',
+                        appText('加载模型列表...', 'Loading models...'),
                         style: TextStyle(
                           fontSize: 13.sp,
                           color: context.theme.hintColor,
@@ -317,7 +318,7 @@ class _MenuContent extends HookConsumerWidget {
                   context,
                   icon: Icons.warning_amber_rounded,
                   iconColor: Colors.orange,
-                  label: isZh ? '无法加载模型列表' : 'Cannot load models',
+                  label: appText('无法加载模型列表', 'Cannot load models'),
                   detail: error.toString(),
                   isDark: isDark,
                 ),
@@ -327,7 +328,7 @@ class _MenuContent extends HookConsumerWidget {
                       context,
                       icon: Icons.info_outline,
                       iconColor: context.theme.hintColor,
-                      label: isZh ? '暂无可用模型' : 'No models available',
+                      label: appText('暂无可用模型', 'No models available'),
                       isDark: isDark,
                     );
                   }
@@ -371,7 +372,7 @@ class _MenuContent extends HookConsumerWidget {
                               ref.invalidate(aiChatRuntimeStatusProvider);
                               if (context.mounted) {
                                 ToastMessage.show(
-                                  isZh ? '模型已切换' : 'Model switched',
+                                  appText('模型已切换', 'Model switched'),
                                 );
                               }
                             } catch (e) {
@@ -380,7 +381,7 @@ class _MenuContent extends HookConsumerWidget {
                               selectedModelId.value = currentModelId;
                               if (context.mounted) {
                                 ToastMessage.show(
-                                  isZh ? '切换失败: $e' : 'Switch failed: $e',
+                                  appText('切换失败: $e', 'Switch failed: $e', vi: 'Chuyển đổi thất bại: $e'),
                                 );
                               }
                             } finally {
@@ -401,14 +402,12 @@ class _MenuContent extends HookConsumerWidget {
 
           // ── Section 2: Tool Approval ──
           _SettingsSection(
-            title: isZh ? '工具审批' : 'Tool Approval',
+            title: appText('工具审批', 'Tool Approval'),
             icon: Icons.security_outlined,
             initiallyExpanded: false,
             children: [
               Text(
-                isZh
-                    ? '控制 AI 执行工具前是否需要用户确认'
-                    : 'Control whether AI tool calls require user approval',
+                appText('控制 AI 执行工具前是否需要用户确认', 'Control whether AI tool calls require user approval'),
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: context.theme.hintColor,
@@ -453,7 +452,7 @@ class _MenuContent extends HookConsumerWidget {
                               if (context.mounted) {
                                 ref.invalidate(aiAssistantsV2Provider);
                                 ToastMessage.show(
-                                  isZh ? '审批模式已更新' : 'Approval mode updated',
+                                  appText('审批模式已更新', 'Approval mode updated'),
                                 );
                               }
                             } catch (e) {
@@ -462,7 +461,7 @@ class _MenuContent extends HookConsumerWidget {
                               selectedApprovalMode.value = currentApprovalMode;
                               if (context.mounted) {
                                 ToastMessage.show(
-                                  isZh ? '更新失败: $e' : 'Update failed: $e',
+                                  appText('更新失败: $e', 'Update failed: $e', vi: 'Cập nhật thất bại: $e'),
                                 );
                               }
                             } finally {
@@ -529,9 +528,7 @@ class _MenuContent extends HookConsumerWidget {
               ),
               SizedBox(height: 8.h),
               Text(
-                isZh
-                    ? '启用或禁用 AI 可调用的工具，更改后下次会话生效'
-                    : 'Enable or disable tools that AI can call. Changes apply on next session.',
+                appText('启用或禁用 AI 可调用的工具，更改后下次会话生效', 'Enable or disable tools that AI can call. Changes apply on next session.'),
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: context.theme.hintColor,
@@ -544,12 +541,8 @@ class _MenuContent extends HookConsumerWidget {
                   context,
                   icon: Icons.info_outline,
                   iconColor: context.colorScheme.primary.withValues(alpha: 0.7),
-                  label: isZh
-                      ? '当前配置下无可用工具'
-                      : 'No tools available for this configuration',
-                  detail: isZh
-                      ? '工具列表将在进入聊天后加载'
-                      : 'Tool list will load after entering chat',
+                  label: appText('当前配置下无可用工具', 'No tools available for this configuration'),
+                  detail: appText('工具列表将在进入聊天后加载', 'Tool list will load after entering chat'),
                   isDark: isDark,
                 )
               else
@@ -600,21 +593,15 @@ class _MenuContent extends HookConsumerWidget {
     final (icon, text) = switch (mode) {
       AiToolApprovalMode.never => (
         Icons.speed_rounded,
-        isZh
-            ? 'AI 可直接执行所有工具，无需确认'
-            : 'AI executes all tools directly without confirmation',
+        appText('AI 可直接执行所有工具，无需确认', 'AI executes all tools directly without confirmation'),
       ),
       AiToolApprovalMode.riskyOnly => (
         Icons.shield_outlined,
-        isZh
-            ? 'AI 调用工具时需你手动确认每个操作'
-            : 'You must manually approve each tool call',
+        appText('AI 调用工具时需你手动确认每个操作', 'You must manually approve each tool call'),
       ),
       AiToolApprovalMode.always => (
         Icons.verified_user_rounded,
-        isZh
-            ? '每次工具调用都需要你确认后再执行'
-            : 'Every tool call requires your confirmation',
+        appText('每次工具调用都需要你确认后再执行', 'Every tool call requires your confirmation'),
       ),
     };
 
@@ -920,12 +907,12 @@ class _ToolList extends HookConsumerWidget {
 
     final categoryLabels = useMemoized(
       () => <AiToolCategory, String>{
-        AiToolCategory.reverse: isZh ? 'APK 逆向分析' : 'APK Reverse',
-        AiToolCategory.scriptLifecycle: isZh ? '脚本生命周期' : 'Script Lifecycle',
-        AiToolCategory.contentProduction: isZh ? '内容生产' : 'Content Production',
-        AiToolCategory.dataAnalysis: isZh ? '数据分析' : 'Data Analysis',
-        AiToolCategory.systemControl: isZh ? '系统管控' : 'System Control',
-        AiToolCategory.multimodal: isZh ? '多模态' : 'Multimodal',
+        AiToolCategory.reverse: appText('APK 逆向分析', 'APK Reverse'),
+        AiToolCategory.scriptLifecycle: appText('脚本生命周期', 'Script Lifecycle'),
+        AiToolCategory.contentProduction: appText('内容生产', 'Content Production'),
+        AiToolCategory.dataAnalysis: appText('数据分析', 'Data Analysis'),
+        AiToolCategory.systemControl: appText('系统管控', 'System Control'),
+        AiToolCategory.multimodal: appText('多模态', 'Multimodal'),
       },
       [isZh],
     );
@@ -1013,7 +1000,7 @@ class _ToolList extends HookConsumerWidget {
                         }
                       } catch (e) {
                         if (context.mounted) {
-                          ToastMessage.show(isZh ? '操作失败: $e' : 'Failed: $e');
+                          ToastMessage.show(appText('操作失败: $e', 'Failed: $e', vi: 'Thao tác thất bại: $e'));
                         }
                       } finally {
                         if (context.mounted) {
@@ -1040,7 +1027,7 @@ class _ToolList extends HookConsumerWidget {
                         }
                       } catch (e) {
                         if (context.mounted) {
-                          ToastMessage.show(isZh ? '操作失败: $e' : 'Failed: $e');
+                          ToastMessage.show(appText('操作失败: $e', 'Failed: $e', vi: 'Thao tác thất bại: $e'));
                         }
                       } finally {
                         if (context.mounted) {
@@ -1164,7 +1151,7 @@ class _ToolListItem extends HookWidget {
           Column(
             children: [
               Text(
-                context.isZh ? '启用' : 'On',
+                context.tr('启用', 'On'),
                 style: TextStyle(
                   fontSize: 9.sp,
                   color: context.theme.hintColor,
@@ -1185,7 +1172,7 @@ class _ToolListItem extends HookWidget {
           Column(
             children: [
               Text(
-                context.isZh ? '危险' : 'Risky',
+                context.tr('危险', 'Risky'),
                 style: TextStyle(
                   fontSize: 9.sp,
                   color: context.theme.hintColor,

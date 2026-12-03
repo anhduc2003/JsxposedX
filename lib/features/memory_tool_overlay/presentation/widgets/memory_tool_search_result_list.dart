@@ -138,7 +138,7 @@ class MemoryToolSearchResultList extends HookConsumerWidget {
           .disassembleMemory(pid: selectedPid, addresses: <int>[result.address]);
       if (previews.isEmpty) {
         throw StateError(
-          context.isZh ? '未读取到指令预览' : 'Instruction preview unavailable',
+          context.tr('未读取到指令预览', 'Instruction preview unavailable'),
         );
       }
 
@@ -159,7 +159,7 @@ class MemoryToolSearchResultList extends HookConsumerWidget {
       );
       onOpenSavedTab?.call();
       await ToastOverlayMessage.show(
-        context.isZh ? '已按汇编保存到暂存区' : 'Saved to saved list as ASM',
+        context.tr('已按汇编保存到暂存区', 'Saved to saved list as ASM'),
         duration: const Duration(milliseconds: 1200),
       );
     }
@@ -253,7 +253,7 @@ class MemoryToolSearchResultList extends HookConsumerWidget {
                 if (processPid != null)
                   MemoryToolSearchResultActionItemData(
                     icon: Icons.bug_report_rounded,
-                    title: context.isZh ? '断点调试' : 'Breakpoint Debug',
+                    title: context.tr('断点调试', 'Breakpoint Debug'),
                     onTap: () async {
                       activeResultActionDialog.value = null;
                       activeBreakpointDialog.value = dialog.result;
@@ -314,7 +314,7 @@ class MemoryToolSearchResultList extends HookConsumerWidget {
                 if (processPid != null)
                   MemoryToolSearchResultActionItemData(
                     icon: Icons.developer_board_rounded,
-                    title: context.isZh ? '按汇编保存' : 'Save as ASM',
+                    title: context.tr('按汇编保存', 'Save as ASM'),
                     onTap: () async {
                       activeResultActionDialog.value = null;
                       try {

@@ -684,9 +684,7 @@ class AiConfigEditPage extends HookConsumerWidget {
       final apiKey = values['api_key']?.toString().trim() ?? '';
       if (apiUrl.isEmpty || apiKey.isEmpty) {
         ToastMessage.show(
-          context.isZh
-              ? '请先填写 API 地址和 API Key'
-              : 'Enter the API URL and API key first',
+          context.tr('请先填写 API 地址和 API Key', 'Enter the API URL and API key first'),
         );
         return;
       }
@@ -716,9 +714,7 @@ class AiConfigEditPage extends HookConsumerWidget {
         }
         if (models.isEmpty) {
           ToastMessage.show(
-            context.isZh
-                ? '服务端没有返回可用模型'
-                : 'The service returned no usable model',
+            context.tr('服务端没有返回可用模型', 'The service returned no usable model'),
           );
         }
       } catch (error) {
@@ -733,9 +729,7 @@ class AiConfigEditPage extends HookConsumerWidget {
 
     /// 拉取模型并测试连通性；成功返回可用配置，失败返回 null。
     Future<AiConfig?> verify(AiConfig config) async {
-      final emptyModelHint = context.isZh
-          ? '服务端没有返回可用模型'
-          : 'The service returned no usable model';
+      final emptyModelHint = context.tr('服务端没有返回可用模型', 'The service returned no usable model');
       conn.value = const _ConnStatus(_ConnState.testing);
       try {
         final models = await fetchModels(config);
@@ -981,13 +975,11 @@ class AiConfigEditPage extends HookConsumerWidget {
     final scheme = context.colorScheme;
     return _sectionCard(
       context,
-      title: context.isZh ? '快速开始' : 'Quick start',
+      title: context.tr('快速开始', 'Quick start'),
       icon: Icons.bolt_outlined,
       children: [
         Text(
-          context.isZh
-              ? '选择服务商可自动填写服务地址与接口类型'
-              : 'Pick a provider to prefill the URL and API type',
+          context.tr('选择服务商可自动填写服务地址与接口类型', 'Pick a provider to prefill the URL and API type'),
           style: TextStyle(fontSize: 12.sp, color: scheme.onSurfaceVariant),
         ),
         SizedBox(height: 10.h),
@@ -1023,7 +1015,7 @@ class AiConfigEditPage extends HookConsumerWidget {
   Widget _connectionSection(BuildContext context, bool isNew) {
     return _sectionCard(
       context,
-      title: context.isZh ? '连接服务' : 'Connection',
+      title: context.tr('连接服务', 'Connection'),
       icon: Icons.cloud_outlined,
       children: [
         CustomTextField.formBuilder(
@@ -1110,7 +1102,7 @@ class AiConfigEditPage extends HookConsumerWidget {
                 child: const CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.refresh_rounded, size: 18),
-        label: Text(context.isZh ? '获取模型' : 'Load'),
+        label: Text(context.tr('获取模型', 'Load')),
       ),
       children: [
         _ModelPickerField(
@@ -1128,7 +1120,7 @@ class AiConfigEditPage extends HookConsumerWidget {
     final scheme = context.colorScheme;
     return _sectionCard(
       context,
-      title: context.isZh ? '高级设置' : 'Advanced',
+      title: context.tr('高级设置', 'Advanced'),
       icon: Icons.tune_rounded,
       onHeaderTap: () => advancedOpen.value = !advancedOpen.value,
       trailing: AnimatedRotation(
@@ -1143,9 +1135,7 @@ class AiConfigEditPage extends HookConsumerWidget {
       children: [
         if (!advancedOpen.value)
           Text(
-            context.isZh
-                ? '最大输出 Token 与温度；留空沿用默认值'
-                : 'Max output tokens and temperature; blank keeps defaults',
+            context.tr('最大输出 Token 与温度；留空沿用默认值', 'Max output tokens and temperature; blank keeps defaults'),
             style: TextStyle(fontSize: 12.sp, color: scheme.onSurfaceVariant),
           )
         else ...[
@@ -1170,15 +1160,13 @@ class AiConfigEditPage extends HookConsumerWidget {
   Widget _assistantSection(BuildContext context) {
     return _sectionCard(
       context,
-      title: context.isZh ? '助手行为' : 'Assistant',
+      title: context.tr('助手行为', 'Assistant'),
       icon: Icons.psychology_outlined,
       children: [
         CustomTextField.formBuilder(
           name: 'assistant_system_prompt',
-          labelText: context.isZh ? '系统提示词（可选）' : 'System prompt (optional)',
-          hintText: context.isZh
-              ? '定义助手的角色与回答边界'
-              : 'Define the assistant role and boundaries',
+          labelText: context.tr('系统提示词（可选）', 'System prompt (optional)'),
+          hintText: context.tr('定义助手的角色与回答边界', 'Define the assistant role and boundaries'),
           maxLines: 3,
         ),
         SizedBox(height: 14.h),
@@ -1186,7 +1174,7 @@ class AiConfigEditPage extends HookConsumerWidget {
           name: 'assistant_tool_approval',
           decoration: _fieldDecoration(
             context,
-            labelText: context.isZh ? '工具审批' : 'Tool approval',
+            labelText: context.tr('工具审批', 'Tool approval'),
           ),
           items: AiToolApprovalMode.values
               .map(
@@ -1200,7 +1188,7 @@ class AiConfigEditPage extends HookConsumerWidget {
         SizedBox(height: 14.h),
         CustomTextField.formBuilder(
           name: 'assistant_tool_rounds',
-          labelText: context.isZh ? '工具最大轮数' : 'Max tool rounds',
+          labelText: context.tr('工具最大轮数', 'Max tool rounds'),
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         ),
@@ -1220,7 +1208,7 @@ class AiConfigEditPage extends HookConsumerWidget {
       _ConnState.idle => (
         Icons.circle_outlined,
         scheme.onSurfaceVariant,
-        context.isZh ? '保存前会自动验证连通性' : 'Connectivity is verified on save',
+        context.tr('保存前会自动验证连通性', 'Connectivity is verified on save'),
       ),
       _ConnState.testing => (
         Icons.autorenew_rounded,
@@ -1527,7 +1515,7 @@ class _ModelPickerField extends HookWidget {
           final ids = models.value.map((model) => model.id).toList();
           if (ids.isEmpty) {
             ToastMessage.show(
-              context.isZh ? '请先获取模型列表' : 'Load the model list first',
+              context.tr('请先获取模型列表', 'Load the model list first'),
             );
             return;
           }
@@ -1664,7 +1652,7 @@ class _ModelSearchSheetState extends State<_ModelSearchSheet> {
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
-                    context.isZh ? '选择模型' : 'Select model',
+                    context.tr('选择模型', 'Select model'),
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
@@ -1691,7 +1679,7 @@ class _ModelSearchSheetState extends State<_ModelSearchSheet> {
               style: TextStyle(fontSize: 14.sp, color: scheme.onSurface),
               decoration: _fieldDecoration(
                 context,
-                labelText: context.isZh ? '搜索模型' : 'Search models',
+                labelText: context.tr('搜索模型', 'Search models'),
                 prefixIcon: Icons.search_rounded,
               ),
             ),
@@ -1714,7 +1702,7 @@ class _ModelSearchSheetState extends State<_ModelSearchSheet> {
                         ),
                         SizedBox(height: 10.h),
                         Text(
-                          context.isZh ? '没有匹配的模型' : 'No matching model',
+                          context.tr('没有匹配的模型', 'No matching model'),
                           style: TextStyle(
                             fontSize: 13.sp,
                             color: scheme.onSurfaceVariant,

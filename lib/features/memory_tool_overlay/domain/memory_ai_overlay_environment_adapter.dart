@@ -18,6 +18,8 @@ import 'package:JsxposedX/features/memory_tool_overlay/presentation/providers/me
 import 'package:JsxposedX/features/memory_tool_overlay/presentation/providers/memory_tool_instruction_history_provider.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/presentation/states/memory_tool_value_history_state.dart';
 import 'package:JsxposedX/generated/memory_tool.g.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
+import 'package:JsxposedX/l10n/app_locale.dart';
 
 class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
   static const String implementationVersion = 'memory_overlay_runtime_v4';
@@ -143,7 +145,7 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
 
   @override
   String get environmentVersion =>
-      'memory_overlay:${isZh ? "zh" : "en"}:${MemoryAiOverlayPromptBuilder.promptVersion}:${MemoryAiOverlayChatToolsSpec.catalogVersion}:$implementationVersion';
+      'memory_overlay:${AppLocale.code}:${MemoryAiOverlayPromptBuilder.promptVersion}:${MemoryAiOverlayChatToolsSpec.catalogVersion}:$implementationVersion';
 
   @override
   Future<AiChatEnvironmentSnapshot> initialize() async {
@@ -208,9 +210,9 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       final paused = await _memoryActionRepository.isProcessPaused(
         pid: processInfo.pid,
       );
-      lines.add(isZh ? '当前暂停状态: ${paused ? "已暂停" : "运行中"}' : 'Paused: $paused');
+      lines.add(appText('当前暂停状态: ${paused ? "已暂停" : "运行中"}', 'Paused: $paused', vi: 'Trạng thái tạm dừng: ${paused ? "đã tạm dừng" : "đang chạy"}'));
     } catch (error) {
-      lines.add(isZh ? '暂停状态读取失败: $error' : 'Pause state failed: $error');
+      lines.add(appText('暂停状态读取失败: $error', 'Pause state failed: $error', vi: 'Đọc trạng thái tạm dừng thất bại: $error'));
     }
 
     try {
@@ -219,9 +221,9 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       final frozenCount = frozenValues
           .where((value) => value.pid == processInfo.pid)
           .length;
-      lines.add(isZh ? '冻结值数量: $frozenCount' : 'Frozen values: $frozenCount');
+      lines.add(appText('冻结值数量: $frozenCount', 'Frozen values: $frozenCount', vi: 'Số giá trị đóng băng: $frozenCount'));
     } catch (error) {
-      lines.add(isZh ? '冻结值读取失败: $error' : 'Frozen values failed: $error');
+      lines.add(appText('冻结值读取失败: $error', 'Frozen values failed: $error', vi: 'Đọc giá trị đóng băng thất bại: $error'));
     }
 
     try {
@@ -233,10 +235,10 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
               : 'Search session: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}',
         );
       } else {
-        lines.add(isZh ? '搜索会话: 无活动会话' : 'Search session: none');
+        lines.add(appText('搜索会话: 无活动会话', 'Search session: none'));
       }
     } catch (error) {
-      lines.add(isZh ? '搜索会话读取失败: $error' : 'Search session failed: $error');
+      lines.add(appText('搜索会话读取失败: $error', 'Search session failed: $error', vi: 'Đọc phiên tìm kiếm thất bại: $error'));
     }
 
     try {
@@ -248,7 +250,7 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
             : 'Breakpoints: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}',
       );
     } catch (error) {
-      lines.add(isZh ? '断点状态读取失败: $error' : 'Breakpoint state failed: $error');
+      lines.add(appText('断点状态读取失败: $error', 'Breakpoint state failed: $error', vi: 'Đọc trạng thái điểm dừng thất bại: $error'));
     }
 
     try {
@@ -261,10 +263,10 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
               : 'Pointer scan: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}',
         );
       } else {
-        lines.add(isZh ? '指针扫描: 无活动会话' : 'Pointer scan: none');
+        lines.add(appText('指针扫描: 无活动会话', 'Pointer scan: none'));
       }
     } catch (error) {
-      lines.add(isZh ? '指针扫描读取失败: $error' : 'Pointer scan failed: $error');
+      lines.add(appText('指针扫描读取失败: $error', 'Pointer scan failed: $error', vi: 'Đọc quét con trỏ thất bại: $error'));
     }
 
     try {
@@ -276,7 +278,7 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
             : 'Auto chase: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}',
       );
     } catch (error) {
-      lines.add(isZh ? '自动追链读取失败: $error' : 'Auto chase failed: $error');
+      lines.add(appText('自动追链读取失败: $error', 'Auto chase failed: $error', vi: 'Đọc tự động truy vết thất bại: $error'));
     }
 
     return lines.join('\n').trim();

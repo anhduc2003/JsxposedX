@@ -1,3 +1,5 @@
+import 'package:JsxposedX/l10n/app_locale.dart';
+
 /// 系统提示词模板常量
 ///
 /// 核心模板在此定义，长文本（API 摘要）从 assets 加载。
@@ -483,4 +485,19 @@ name: android.permission.CAMERA | level: dangerous | desc: camera access
 name: android.permission.INTERNET | level: normal | desc: network access
 \`\`\`
 level: normal / dangerous / signature''';
+
+  /// 越南语输出约束。
+  ///
+  /// 越南语复用英文提示词模板（工具协议、格式规范与英文一致），仅追加语言
+  /// 要求，避免维护第三套长提示词，也让模型的回答语言与界面语言一致。
+  static const String vietnameseDirective = '''
+
+[Response language]
+Always answer in Vietnamese (tiếng Việt), using clear, standard Vietnamese suitable for a technical assistant. Keep code, identifiers, file paths, API names, command output and log excerpts unchanged. If the user writes in another language, still answer in Vietnamese unless they explicitly ask otherwise.''';
+
+  /// 按当前界面语言补充回答语言约束；中文/英文提示词本身已对应语言，原样返回。
+  static String withResponseLanguage(String prompt) {
+    if (!AppLocale.isVietnamese) return prompt;
+    return '$prompt$vietnameseDirective';
+  }
 }

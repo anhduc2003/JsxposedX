@@ -490,7 +490,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
         ),
         MemoryToolSearchResultActionItemData(
           icon: Icons.edit_outlined,
-          title: context.isZh ? '修改当前值' : 'Edit Current Value',
+          title: context.tr('修改当前值', 'Edit Current Value'),
           onTap: () async {
             activeDetailActions.value = null;
             activeValueEditor.value = _MemoryToolDebugValueEditorState(
@@ -650,7 +650,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
           MemoryToolSearchResultActionItemData(
             icon: Icons.copy_all_rounded,
             title:
-                '${context.isZh ? '复制指令' : 'Copy Instruction'}: $trimmedCurrent',
+                '${context.tr('复制指令', 'Copy Instruction')}: $trimmedCurrent',
             onTap: () async {
               await copyText(trimmedCurrent);
               activeDetailActions.value = null;
@@ -661,7 +661,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
             icon: Icons.save_alt_rounded,
             title: savedPatch == null
                 ? context.l10n.memoryToolResultActionSaveToSaved
-                : (context.isZh ? '更新暂存区' : 'Update Saved Patch'),
+                : (context.tr('更新暂存区', 'Update Saved Patch')),
             onTap: () async {
               SearchResult savedResult;
               try {
@@ -696,7 +696,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
               );
               activeDetailActions.value = null;
               await ToastOverlayMessage.show(
-                context.isZh ? '指令修改已保存到暂存区' : 'Instruction patch saved',
+                context.tr('指令修改已保存到暂存区', 'Instruction patch saved'),
                 duration: const Duration(milliseconds: 1200),
               );
             },
@@ -704,7 +704,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
         if (savedPatch != null)
           MemoryToolSearchResultActionItemData(
             icon: Icons.remove_circle_outline_rounded,
-            title: context.isZh ? '从暂存区移除' : 'Remove from Saved',
+            title: context.tr('从暂存区移除', 'Remove from Saved'),
             onTap: () async {
               savedItemsNotifier.removeOne(pid: pid, address: address);
               ref
@@ -712,7 +712,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
                   .remove(pid: pid, address: address);
               activeDetailActions.value = null;
               await ToastOverlayMessage.show(
-                context.isZh ? '已从暂存区移除' : 'Removed from saved patches',
+                context.tr('已从暂存区移除', 'Removed from saved patches'),
                 duration: const Duration(milliseconds: 1200),
               );
             },
@@ -731,7 +731,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
         ),
         MemoryToolSearchResultActionItemData(
           icon: Icons.edit_outlined,
-          title: context.isZh ? '编辑指令' : 'Edit Instruction',
+          title: context.tr('编辑指令', 'Edit Instruction'),
           onTap: () async {
             activeDetailActions.value = null;
             activeInstructionEditor.value =
@@ -751,7 +751,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
       return <MemoryToolSearchResultActionItemData>[
         MemoryToolSearchResultActionItemData(
           icon: Icons.copy_all_rounded,
-          title: context.isZh ? '复制命中变化' : 'Copy Hit Changes',
+          title: context.tr('复制命中变化', 'Copy Hit Changes'),
           onTap: () async {
             await copyText(selectedHitChangeInfo.displayText);
             activeDetailActions.value = null;
@@ -818,7 +818,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
       required _MemoryToolDebugInstructionEditorState editor,
       required String value,
     }) async {
-      final failurePrefix = context.isZh ? '修改失败' : 'Patch failed';
+      final failurePrefix = context.tr('修改失败', 'Patch failed');
       final fallbackErrorMessage = context.l10n.error;
       final targetAddress = editor.address;
       final breakpointToDisable = selectedBreakpoint;
@@ -1153,20 +1153,18 @@ class MemoryToolDebugTab extends HookConsumerWidget {
                     groups: <MemoryToolResultSelectionActionGroupData>[
                       MemoryToolResultSelectionActionGroupData(
                         icon: Icons.bug_report_rounded,
-                        label: context.isZh ? '断点控制' : 'Breakpoint Control',
+                        label: context.tr('断点控制', 'Breakpoint Control'),
                         actions: <MemoryToolResultSelectionActionData>[
                           MemoryToolResultSelectionActionData(
                             icon: Icons.refresh_rounded,
-                            label: context.isZh ? '刷新' : 'Refresh',
+                            label: context.tr('刷新', 'Refresh'),
                             onTap: breakpointActionState.isLoading
                                 ? null
                                 : refreshAll,
                           ),
                           MemoryToolResultSelectionActionData(
                             icon: Icons.play_arrow_rounded,
-                            label: context.isZh
-                                ? '断点后继续'
-                                : 'Resume After Breakpoint',
+                            label: context.tr('断点后继续', 'Resume After Breakpoint'),
                             onTap: breakpointActionState.isLoading || !isPaused
                                 ? null
                                 : () async {
@@ -1180,7 +1178,7 @@ class MemoryToolDebugTab extends HookConsumerWidget {
                           ),
                           MemoryToolResultSelectionActionData(
                             icon: Icons.layers_clear_rounded,
-                            label: context.isZh ? '清空命中' : 'Clear Hits',
+                            label: context.tr('清空命中', 'Clear Hits'),
                             onTap: breakpointActionState.isLoading
                                 ? null
                                 : () async {
@@ -1196,11 +1194,11 @@ class MemoryToolDebugTab extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionGroupData(
                         icon: Icons.ios_share_rounded,
-                        label: context.isZh ? '导出' : 'Export',
+                        label: context.tr('导出', 'Export'),
                         actions: <MemoryToolResultSelectionActionData>[
                           MemoryToolResultSelectionActionData(
                             icon: Icons.outbox_rounded,
-                            label: context.isZh ? '导出上下文' : 'Export Context',
+                            label: context.tr('导出上下文', 'Export Context'),
                             onTap: selectedBreakpoint == null
                                 ? null
                                 : () async {
@@ -1211,11 +1209,11 @@ class MemoryToolDebugTab extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionGroupData(
                         icon: Icons.tune_rounded,
-                        label: context.isZh ? '设置' : 'Settings',
+                        label: context.tr('设置', 'Settings'),
                         actions: <MemoryToolResultSelectionActionData>[
                           MemoryToolResultSelectionActionData(
                             icon: Icons.settings_rounded,
-                            label: context.isZh ? '配置' : 'Config',
+                            label: context.tr('配置', 'Config'),
                             onTap: () {
                               isToolConfigVisible.value = true;
                             },
@@ -1475,7 +1473,7 @@ class _MemoryToolDebugValueEditorDialog extends HookConsumerWidget {
     }
 
     return MemoryToolValueEditorDialog(
-      title: context.isZh ? '修改当前值' : 'Edit Current Value',
+      title: context.tr('修改当前值', 'Edit Current Value'),
       subtitle: formatMemoryToolSearchResultAddress(editor.address),
       selectedTypeLabel: mapMemoryToolSearchResultTypeLabel(
         type: selectedType.value,

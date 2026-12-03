@@ -139,7 +139,7 @@ class SplashPage extends HookConsumerWidget {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
-                        '${context.isZh ? '跳过' : 'Skip'} ${countdown.value}s',
+                        '${context.tr('跳过', 'Skip')} ${countdown.value}s',
                         style: TextStyle(fontSize: 14.sp),
                       ),
                     ),

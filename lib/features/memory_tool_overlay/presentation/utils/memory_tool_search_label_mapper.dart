@@ -6,6 +6,7 @@ import 'package:JsxposedX/features/memory_tool_overlay/presentation/enums/memory
 import 'package:JsxposedX/features/memory_tool_overlay/presentation/enums/memory_search_value_category_enum.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/presentation/enums/memory_search_value_type_option_enum.dart';
 import 'package:flutter/widgets.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 String mapMemorySearchValueCategoryLabel(
   BuildContext context,
@@ -20,7 +21,7 @@ String mapMemorySearchValueCategoryLabel(
       context.l10n.memoryToolValueCategoryBytes,
     MemorySearchValueCategoryEnum.text =>
       context.l10n.memoryToolValueCategoryText,
-    MemorySearchValueCategoryEnum.group => context.isZh ? '联合' : 'Group',
+    MemorySearchValueCategoryEnum.group => context.tr('联合', 'Group'),
     MemorySearchValueCategoryEnum.advanced =>
       context.l10n.memoryToolValueCategoryAdvanced,
   };
@@ -44,7 +45,7 @@ String mapMemorySearchValueTypeOptionLabel(
       context.l10n.memoryToolValueTypeAuto,
     MemorySearchValueTypeOptionEnum.text =>
       context.l10n.memoryToolValueTypeText,
-    MemorySearchValueTypeOptionEnum.group => context.isZh ? '联合' : 'GROUP',
+    MemorySearchValueTypeOptionEnum.group => context.tr('联合', 'GROUP'),
   };
 }
 
@@ -66,11 +67,11 @@ String mapMemorySearchFuzzyModeLabel(
     context,
   ).languageCode.toLowerCase().startsWith('zh');
   return switch (mode) {
-    MemorySearchFuzzyModeEnum.unknown => isZh ? '未知初值' : 'Unknown Initial',
-    MemorySearchFuzzyModeEnum.unchanged => isZh ? '无变化' : 'Unchanged',
-    MemorySearchFuzzyModeEnum.changed => isZh ? '有变化' : 'Changed',
-    MemorySearchFuzzyModeEnum.increased => isZh ? '增加了' : 'Increased',
-    MemorySearchFuzzyModeEnum.decreased => isZh ? '减少了' : 'Decreased',
+    MemorySearchFuzzyModeEnum.unknown => appText('未知初值', 'Unknown Initial'),
+    MemorySearchFuzzyModeEnum.unchanged => appText('无变化', 'Unchanged'),
+    MemorySearchFuzzyModeEnum.changed => appText('有变化', 'Changed'),
+    MemorySearchFuzzyModeEnum.increased => appText('增加了', 'Increased'),
+    MemorySearchFuzzyModeEnum.decreased => appText('减少了', 'Decreased'),
   };
 }
 

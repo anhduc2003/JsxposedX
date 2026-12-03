@@ -81,7 +81,7 @@ class ApkReversePromptBuilder {
     buffer.writeln(
       _isZh ? SystemPrompts.outputGuideZh : SystemPrompts.outputGuideEn,
     );
-    return buffer.toString();
+    return SystemPrompts.withResponseLanguage(buffer.toString());
   }
 
   /// 按语言导出对应版本的 API 手册到设备本地（英文界面导英文手册，

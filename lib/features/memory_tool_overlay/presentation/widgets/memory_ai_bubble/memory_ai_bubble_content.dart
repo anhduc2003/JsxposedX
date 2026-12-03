@@ -113,5 +113,5 @@ class MemoryAiBubbleContentPart extends BaseBubbleContentPart {
 }
 
 String _toolResultSheetTitle(BuildContext context) {
-  return context.isZh ? '内存工具结果' : 'Memory Tool Result';
+  return context.tr('内存工具结果', 'Memory Tool Result');
 }

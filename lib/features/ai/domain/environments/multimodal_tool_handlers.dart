@@ -3,6 +3,7 @@ import 'package:JsxposedX/features/ai/domain/environments/ai_tool_file_store.dar
 import 'package:JsxposedX/features/ai/domain/environments/ai_tool_runtime_context.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_tool_call.dart';
 import 'package:JsxposedX/generated/shell.g.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 Future<ShellResult> _executeRootShell(
   String command, {
@@ -65,9 +66,7 @@ class CaptureScreenshotHandler extends MultimodalHandler {
 
     final bytes = await AiToolFileStore.readBytes(targetPath);
     if (bytes == null || bytes.isEmpty) {
-      return _isZh
-          ? '截图失败：未生成有效文件，请确认设备已 root'
-          : 'Screenshot failed: no valid file produced. Ensure the device is rooted.';
+      return appText('截图失败：未生成有效文件，请确认设备已 root', 'Screenshot failed: no valid file produced. Ensure the device is rooted.');
     }
 
     final sizeKb = (bytes.length / 1024).toStringAsFixed(1);
@@ -99,9 +98,7 @@ class DumpUiHierarchyHandler extends MultimodalHandler {
       timeoutSeconds: 30,
     );
     if (result.exitCode != 0 || result.stdout.trim().isEmpty) {
-      return _isZh
-          ? 'UI 层级 dump 失败：uiautomator 不可用或当前无可 dump 的界面'
-          : 'UI hierarchy dump failed: uiautomator unavailable or no dumpable UI';
+      return appText('UI 层级 dump 失败：uiautomator 不可用或当前无可 dump 的界面', 'UI hierarchy dump failed: uiautomator unavailable or no dumpable UI');
     }
 
     final xml = result.stdout.trim();
@@ -170,7 +167,7 @@ class DumpUiHierarchyHandler extends MultimodalHandler {
     }
 
     if (count == 0) {
-      return _isZh ? '（无匹配节点）' : '(no matching nodes)';
+      return appText('（无匹配节点）', '(no matching nodes)');
     }
     return buffer.toString().trimRight();
   }
@@ -191,10 +188,10 @@ class ExtractApkResourceHandler extends MultimodalHandler {
   }) async {
     final resourcePath = call.getString('resourcePath').trim();
     if (resourcePath.isEmpty) {
-      throw ArgumentError(_isZh ? 'resourcePath 不能为空' : 'resourcePath is required');
+      throw ArgumentError(appText('resourcePath 不能为空', 'resourcePath is required'));
     }
     if (_pkg.isEmpty) {
-      throw ArgumentError(_isZh ? '当前无目标应用' : 'No target app');
+      throw ArgumentError(appText('当前无目标应用', 'No target app'));
     }
 
     // 1. 定位 APK 路径（pm path 输出形如 package:/data/app/.../base.apk）
@@ -209,7 +206,7 @@ class ExtractApkResourceHandler extends MultimodalHandler {
         .map((line) => line.substring('package:'.length))
         .firstOrNull;
     if (apkPath == null || apkPath.isEmpty) {
-      return _isZh ? '未找到目标应用 APK 路径: $_pkg' : 'APK path not found for: $_pkg';
+      return appText('未找到目标应用 APK 路径: $_pkg', 'APK path not found for: $_pkg', vi: 'Không tìm thấy đường dẫn APK của ứng dụng đích: $_pkg');
     }
 
     // 2. 用 unzip 从 APK 中提取指定资源（-p 输出到 stdout）

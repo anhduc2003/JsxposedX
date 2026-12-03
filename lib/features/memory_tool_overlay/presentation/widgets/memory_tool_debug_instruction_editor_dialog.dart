@@ -61,7 +61,7 @@ class MemoryToolDebugInstructionEditorDialog extends HookConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                context.isZh ? '编辑指令' : 'Edit Instruction',
+                context.tr('编辑指令', 'Edit Instruction'),
                 style: context.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w900,
                 ),
@@ -69,7 +69,7 @@ class MemoryToolDebugInstructionEditorDialog extends HookConsumerWidget {
               SizedBox(height: 12.r),
               CustomTextField(
                 controller: controller,
-                labelText: context.isZh ? '指令' : 'Instruction',
+                labelText: context.tr('指令', 'Instruction'),
                 contextMenuBuilder: buildOverlayTextInputContextMenu,
                 maxLines: visibleMaxLines,
                 fillColor: context.colorScheme.surfaceContainerHighest

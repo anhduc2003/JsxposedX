@@ -131,16 +131,14 @@ class MemoryToolGroupSearchChainDialog extends HookConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                context.isZh ? '复制联合搜索特征链' : 'Copy Group Search Chain',
+                context.tr('复制联合搜索特征链', 'Copy Group Search Chain'),
                 style: context.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w900,
                 ),
               ),
               SizedBox(height: 4.r),
               Text(
-                context.isZh
-                    ? '按地址排序生成 anchor + offset 特征'
-                    : 'Builds anchor + offset features sorted by address',
+                context.tr('按地址排序生成 anchor + offset 特征', 'Builds anchor + offset features sorted by address'),
                 style: context.textTheme.bodySmall?.copyWith(
                   color: context.colorScheme.onSurface.withValues(alpha: 0.66),
                   fontWeight: FontWeight.w700,
@@ -151,7 +149,7 @@ class MemoryToolGroupSearchChainDialog extends HookConsumerWidget {
                 controller: windowController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: context.isZh ? '窗口字节' : 'Window bytes',
+                  labelText: context.tr('窗口字节', 'Window bytes'),
                   hintText: '$minWindow',
                   isDense: true,
                   border: const OutlineInputBorder(),
@@ -201,7 +199,7 @@ class MemoryToolGroupSearchChainDialog extends HookConsumerWidget {
                     child: FilledButton.icon(
                       onPressed: localError == null ? copyChain : null,
                       icon: const Icon(Icons.copy_rounded),
-                      label: Text(context.isZh ? '复制特征链' : 'Copy Chain'),
+                      label: Text(context.tr('复制特征链', 'Copy Chain')),
                     ),
                   ),
                 ],
@@ -349,18 +347,16 @@ String? _resolveLocalError({
   required int minWindow,
 }) {
   if (results.length < 2) {
-    return context.isZh ? '至少选择两个数值结果' : 'Select at least two values.';
+    return context.tr('至少选择两个数值结果', 'Select at least two values.');
   }
   if (minWindow > memoryToolGroupSearchMaxWindow) {
-    return context.isZh
-        ? '选中地址跨度超过 4096 字节'
-        : 'Selected address span exceeds 4096 bytes.';
+    return context.tr('选中地址跨度超过 4096 字节', 'Selected address span exceeds 4096 bytes.');
   }
   if (window == null || window <= 0) {
-    return context.isZh ? '窗口必须是正整数' : 'Window must be positive.';
+    return context.tr('窗口必须是正整数', 'Window must be positive.');
   }
   if (window > memoryToolGroupSearchMaxWindow) {
-    return context.isZh ? '窗口不能超过 4096 字节' : 'Window cannot exceed 4096 bytes.';
+    return context.tr('窗口不能超过 4096 字节', 'Window cannot exceed 4096 bytes.');
   }
   if (window < minWindow) {
     return context.isZh

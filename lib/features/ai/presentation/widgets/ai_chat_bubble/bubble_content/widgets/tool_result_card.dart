@@ -109,7 +109,7 @@ class _LegacyToolResultCard extends HookWidget {
                   IconButton(
                     onPressed: () =>
                         Clipboard.setData(ClipboardData(text: content)),
-                    tooltip: context.isZh ? '复制结果' : 'Copy result',
+                    tooltip: context.tr('复制结果', 'Copy result'),
                     visualDensity: VisualDensity.compact,
                     icon: Icon(
                       Icons.copy_rounded,
@@ -214,7 +214,7 @@ class _StructuredToolInvocationCard extends HookWidget {
                 _MetaChip(label: 'call_id', value: invocation.callId),
                 if (invocation.duration case final duration?)
                   _MetaChip(
-                    label: context.isZh ? '耗时' : 'duration',
+                    label: context.tr('耗时', 'duration'),
                     value: _formatDuration(duration),
                   ),
               ],
@@ -222,7 +222,7 @@ class _StructuredToolInvocationCard extends HookWidget {
             if (invocation.hasArguments) ...[
               SizedBox(height: 8 * scale),
               _ExpandableToolSection(
-                title: context.isZh ? '参数 JSON' : 'Arguments JSON',
+                title: context.tr('参数 JSON', 'Arguments JSON'),
                 text: invocation.argumentsJson.trim(),
                 expanded: argumentsExpanded.value,
                 onToggle: () =>
@@ -232,7 +232,7 @@ class _StructuredToolInvocationCard extends HookWidget {
             if (result.isNotEmpty) ...[
               SizedBox(height: 8 * scale),
               _ExpandableToolSection(
-                title: context.isZh ? '工具结果' : 'Tool result',
+                title: context.tr('工具结果', 'Tool result'),
                 text: result,
                 expanded: resultExpanded.value,
                 onToggle: () => resultExpanded.value = !resultExpanded.value,
@@ -246,7 +246,7 @@ class _StructuredToolInvocationCard extends HookWidget {
                   OutlinedButton.icon(
                     onPressed: onReject,
                     icon: Icon(Icons.close_rounded, size: 16 * scale),
-                    label: Text(context.isZh ? '拒绝' : 'Reject'),
+                    label: Text(context.tr('拒绝', 'Reject')),
                     style: OutlinedButton.styleFrom(
                       visualDensity: VisualDensity.compact,
                       textStyle: TextStyle(fontSize: 12 * scale),
@@ -258,7 +258,7 @@ class _StructuredToolInvocationCard extends HookWidget {
                   FilledButton.icon(
                     onPressed: onApprove,
                     icon: Icon(Icons.check_rounded, size: 16 * scale),
-                    label: Text(context.isZh ? '同意执行' : 'Approve'),
+                    label: Text(context.tr('同意执行', 'Approve')),
                     style: FilledButton.styleFrom(
                       visualDensity: VisualDensity.compact,
                       textStyle: TextStyle(fontSize: 12 * scale),
@@ -277,7 +277,7 @@ class _StructuredToolInvocationCard extends HookWidget {
                 child: FilledButton.tonalIcon(
                   onPressed: onRetry,
                   icon: Icon(Icons.refresh_rounded, size: 16 * scale),
-                  label: Text(context.isZh ? '重试工具' : 'Retry tool'),
+                  label: Text(context.tr('重试工具', 'Retry tool')),
                   style: FilledButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     textStyle: TextStyle(fontSize: 12 * scale),
@@ -317,13 +317,13 @@ class _StructuredToolInvocationCard extends HookWidget {
   ) {
     return switch (status) {
       AiToolInvocationViewStatus.preparing =>
-        context.isZh ? '准备参数' : 'Preparing',
-      AiToolInvocationViewStatus.running => context.isZh ? '执行中' : 'Running',
+        context.tr('准备参数', 'Preparing'),
+      AiToolInvocationViewStatus.running => context.tr('执行中', 'Running'),
       AiToolInvocationViewStatus.succeeded =>
-        context.isZh ? '执行成功' : 'Succeeded',
-      AiToolInvocationViewStatus.failed => context.isZh ? '执行失败' : 'Failed',
+        context.tr('执行成功', 'Succeeded'),
+      AiToolInvocationViewStatus.failed => context.tr('执行失败', 'Failed'),
       AiToolInvocationViewStatus.awaitingApproval =>
-        context.isZh ? '等待审批' : 'Awaiting Approval',
+        context.tr('等待审批', 'Awaiting Approval'),
     };
   }
 
@@ -450,10 +450,10 @@ class _ExpandableToolSection extends StatelessWidget {
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: text));
                       if (context.mounted) {
-                        ToastMessage.show(context.isZh ? '已复制' : 'Copied');
+                        ToastMessage.show(context.tr('已复制', 'Copied'));
                       }
                     },
-                    tooltip: context.isZh ? '复制' : 'Copy',
+                    tooltip: context.tr('复制', 'Copy'),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints: BoxConstraints(

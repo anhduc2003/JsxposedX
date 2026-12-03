@@ -31,6 +31,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:xterm/xterm.dart';
+import 'package:JsxposedX/l10n/app_locale.dart';
+import 'package:JsxposedX/common/widgets/language_picker.dart';
 
 /// PC 端主页面（壳子）
 ///

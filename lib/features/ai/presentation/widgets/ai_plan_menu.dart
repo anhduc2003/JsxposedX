@@ -117,7 +117,7 @@ class AiPlanMenu extends HookConsumerWidget {
             ),
             SizedBox(width: 6 * scopeScale),
             Text(
-              context.isZh ? '执行计划' : 'Execution plan',
+              context.tr('执行计划', 'Execution plan'),
               style: TextStyle(
                 fontSize: 11 * scopeScale,
                 fontWeight: FontWeight.w600,

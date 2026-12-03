@@ -29,6 +29,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 DateTime _logcatTimestamp(String value) {
   final parsed = DateTime.tryParse(value);
@@ -359,12 +360,10 @@ class AiReversePage extends HookConsumerWidget {
                               scrollController: scrollController,
                               packageName: packageName,
                               customTitle: chatState.currentSessionId == null
-                                  ? (isZh ? '请选择一个对话' : 'Choose a conversation')
+                                  ? (appText('请选择一个对话', 'Choose a conversation'))
                                   : null,
                               customSubtitle: chatState.currentSessionId == null
-                                  ? (isZh
-                                        ? '点击左上角的对话图标打开聊天列表'
-                                        : 'Tap the conversation icon to open your chats')
+                                  ? (appText('点击左上角的对话图标打开聊天列表', 'Tap the conversation icon to open your chats'))
                                   : null,
                               onQuote: (message) => quotedMessage.value = message,
                               highlightedMessageId: highlightedMessageId.value,
@@ -499,7 +498,7 @@ class _PendingQuestionBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.isZh ? 'AI 正在等待你的回答' : 'AI is waiting for your answer',
+                  context.tr('AI 正在等待你的回答', 'AI is waiting for your answer'),
                   style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w600,
@@ -524,7 +523,7 @@ class _PendingQuestionBar extends StatelessWidget {
             onPressed: onDismiss,
             iconSize: 16.sp,
             visualDensity: VisualDensity.compact,
-            tooltip: context.isZh ? '放弃作答' : 'Skip',
+            tooltip: context.tr('放弃作答', 'Skip'),
             icon: Icon(
               Icons.close_rounded,
               color: context.colorScheme.onSurfaceVariant,
@@ -565,7 +564,7 @@ class _QuoteReplyBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.isZh ? '引用回复' : 'Quoting',
+                  context.tr('引用回复', 'Quoting'),
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: context.colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
@@ -583,7 +582,7 @@ class _QuoteReplyBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: context.isZh ? '取消引用' : 'Cancel quote',
+            tooltip: context.tr('取消引用', 'Cancel quote'),
             onPressed: onDismiss,
             icon: const Icon(Icons.close, size: 18),
             color: context.colorScheme.onSurfaceVariant,
@@ -667,7 +666,7 @@ class _ChatDrawerButton extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           IconButton(
-            tooltip: context.isZh ? '对话列表' : 'Conversations',
+            tooltip: context.tr('对话列表', 'Conversations'),
             onPressed: onTap,
             padding: EdgeInsets.zero,
             icon: Icon(

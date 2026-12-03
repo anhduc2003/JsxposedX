@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:JsxposedX/core/utils/file_picker_util.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 enum AiMultimodalAttachmentKind {
   image,
@@ -614,8 +615,8 @@ class _AiMultimodalAttachment {
     required bool isZh,
   }) {
     final kindLabel = switch (kind) {
-      _AiAttachmentKind.image => isZh ? '图片' : 'Image',
-      _AiAttachmentKind.text => isZh ? '文本文件' : 'Text file',
+      _AiAttachmentKind.image => appText('图片', 'Image'),
+      _AiAttachmentKind.text => appText('文本文件', 'Text file'),
     };
     return '$kindLabel $fileName (${_formatSize(size)})';
   }
@@ -624,8 +625,8 @@ class _AiMultimodalAttachment {
     required bool isZh,
   }) {
     final kindLabel = switch (kind) {
-      _AiAttachmentKind.image => isZh ? '图片' : 'image',
-      _AiAttachmentKind.text => isZh ? '文本文件' : 'text file',
+      _AiAttachmentKind.image => appText('图片', 'image'),
+      _AiAttachmentKind.text => appText('文本文件', 'text file'),
     };
     return '$kindLabel $fileName';
   }
@@ -633,8 +634,8 @@ class _AiMultimodalAttachment {
   String toTextBlock({
     required bool isZh,
   }) {
-    final label = isZh ? '附件文本' : 'Attached file';
-    final contentLabel = isZh ? '文件内容' : 'File content';
+    final label = appText('附件文本', 'Attached file');
+    final contentLabel = appText('文件内容', 'File content');
     final normalizedContent = (textContent ?? '').trim();
     return '[$label: $fileName]\n$contentLabel:\n$normalizedContent';
   }

@@ -71,7 +71,7 @@ abstract class BaseBubbleToolbarPart {
           if (supportsSystemShare)
             BubbleActionTile(
               icon: Icons.share_rounded,
-              title: context.isZh ? '系统分享' : 'Share',
+              title: context.tr('系统分享', 'Share'),
               onTap: () async {
                 Navigator.of(context).pop();
                 await Share.share(normalized, subject: title);
@@ -89,7 +89,7 @@ abstract class BaseBubbleToolbarPart {
           if (onEdit != null)
             BubbleActionTile(
               icon: Icons.edit_rounded,
-              title: context.isZh ? '编辑并重新发送' : 'Edit and resend',
+              title: context.tr('编辑并重新发送', 'Edit and resend'),
               onTap: () {
                 Navigator.of(context).pop();
                 onEdit();
@@ -98,7 +98,7 @@ abstract class BaseBubbleToolbarPart {
           if (onQuote != null)
             BubbleActionTile(
               icon: Icons.format_quote_rounded,
-              title: context.isZh ? '引用回复' : 'Quote reply',
+              title: context.tr('引用回复', 'Quote reply'),
               onTap: () {
                 Navigator.of(context).pop();
                 onQuote();
@@ -107,7 +107,7 @@ abstract class BaseBubbleToolbarPart {
           if (onRegenerate != null)
             BubbleActionTile(
               icon: Icons.replay_rounded,
-              title: context.isZh ? '从此处重新生成' : 'Regenerate from here',
+              title: context.tr('从此处重新生成', 'Regenerate from here'),
               onTap: () {
                 Navigator.of(context).pop();
                 onRegenerate();
@@ -116,12 +116,12 @@ abstract class BaseBubbleToolbarPart {
       if (rawDetails != null && rawDetails.trim().isNotEmpty)
             BubbleActionTile(
               icon: Icons.receipt_long_rounded,
-              title: context.isZh ? '查看原始响应 (Trace)' : 'View raw response (Trace)',
+              title: context.tr('查看原始响应 (Trace)', 'View raw response (Trace)'),
               onTap: () {
                 Navigator.of(context).pop();
                 showRawResponseSheet(
                   context,
-                  title: context.isZh ? '原始响应' : 'Raw response',
+                  title: context.tr('原始响应', 'Raw response'),
                   text: rawDetails,
                 );
               },
@@ -137,7 +137,7 @@ abstract class BaseBubbleToolbarPart {
           if (onDelete != null)
             BubbleActionTile(
               icon: Icons.delete_outline_rounded,
-              title: context.isZh ? '删除消息' : 'Delete message',
+              title: context.tr('删除消息', 'Delete message'),
               onTap: () {
                 Navigator.of(context).pop();
                 onDelete();
@@ -183,7 +183,7 @@ abstract class BaseBubbleToolbarPart {
             child: TextButton.icon(
               onPressed: () => handleCopyToClipboard(context, text),
               icon: const Icon(Icons.copy_rounded),
-              label: Text(context.isZh ? '复制全部' : 'Copy all'),
+              label: Text(context.tr('复制全部', 'Copy all')),
             ),
           ),
           ConstrainedBox(

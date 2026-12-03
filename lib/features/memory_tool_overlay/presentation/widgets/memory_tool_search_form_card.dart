@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class MemoryToolSearchFormCard extends StatelessWidget {
   const MemoryToolSearchFormCard({
@@ -77,9 +78,7 @@ class MemoryToolSearchFormCard extends StatelessWidget {
           if (state.shouldShowGroupSyntaxHint) ...<Widget>[
             SizedBox(height: 6.r),
             Text(
-              context.isZh
-                  ? '格式：type:value[;type:value...]::window，例：i32:100;i32:200::32'
-                  : 'Format: type:value[;type:value...]::window, e.g. i32:100;i32:200::32',
+              context.tr('格式：type:value[;type:value...]::window，例：i32:100;i32:200::32', 'Format: type:value[;type:value...]::window, e.g. i32:100;i32:200::32'),
               style: context.textTheme.bodySmall?.copyWith(
                 color: context.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -255,25 +254,15 @@ class MemoryToolSearchFormCard extends StatelessWidget {
       MemoryToolSearchValidationError.invalidDecimal =>
         context.l10n.memoryToolValidationDecimalInvalid,
       MemoryToolSearchValidationError.invalidGroupSearch =>
-        context.isZh
-            ? '联合搜索格式错误，例：i32:100;i32:200::32'
-            : 'Invalid group search format. Example: i32:100;i32:200::32',
+        context.tr('联合搜索格式错误，例：i32:100;i32:200::32', 'Invalid group search format. Example: i32:100;i32:200::32'),
       MemoryToolSearchValidationError.groupSearchMissingWindow =>
-        context.isZh
-            ? '联合搜索缺少 ::window，例：i32:100;i32:200::32'
-            : 'Group search is missing ::window. Example: i32:100;i32:200::32',
+        context.tr('联合搜索缺少 ::window，例：i32:100;i32:200::32', 'Group search is missing ::window. Example: i32:100;i32:200::32'),
       MemoryToolSearchValidationError.groupSearchInvalidWindow =>
-        context.isZh
-            ? '联合搜索 window 必须是大于 0 的整数。'
-            : 'Group search window must be an integer greater than 0.',
+        context.tr('联合搜索 window 必须是大于 0 的整数。', 'Group search window must be an integer greater than 0.'),
       MemoryToolSearchValidationError.groupSearchWindowTooLarge =>
-        context.isZh
-            ? '联合搜索 window 最大支持 4096 字节。'
-            : 'Group search window supports at most 4096 bytes.',
+        context.tr('联合搜索 window 最大支持 4096 字节。', 'Group search window supports at most 4096 bytes.'),
       MemoryToolSearchValidationError.groupSearchTooFewConditions =>
-        context.isZh
-            ? '联合搜索至少需要两个条件。'
-            : 'Group search requires at least two conditions.',
+        context.tr('联合搜索至少需要两个条件。', 'Group search requires at least two conditions.'),
       MemoryToolSearchValidationError.unsupportedType =>
         context.l10n.memoryToolValidationTypeUnsupported,
     };
@@ -283,7 +272,7 @@ class MemoryToolSearchFormCard extends StatelessWidget {
     final isZh = Localizations.localeOf(
       context,
     ).languageCode.toLowerCase().startsWith('zh');
-    return isZh ? '模糊条件' : 'Fuzzy Filter';
+    return appText('模糊条件', 'Fuzzy Filter');
   }
 }
 

@@ -190,7 +190,7 @@ class _MemoryToolDebugDetailContent extends StatelessWidget {
       detailTiles.addAll(<Widget>[
         SizedBox(height: 6.r),
         MemoryToolDebugDetailInfoTile(
-          title: context.isZh ? '命中变化' : 'Hit Changes',
+          title: context.tr('命中变化', 'Hit Changes'),
           value: hitChangeInfo?.displayText ?? '--',
           monospace: true,
           onLongPress: onOpenHitChangeActions,

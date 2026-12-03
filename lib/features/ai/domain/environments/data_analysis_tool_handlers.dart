@@ -2,6 +2,7 @@ import 'package:JsxposedX/features/ai/domain/contracts/ai_chat_tool_handler.dart
 import 'package:JsxposedX/features/ai/domain/environments/ai_tool_runtime_context.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_tool_call.dart';
 import 'package:JsxposedX/generated/apk_analysis.g.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 // ═══ 基类 ═══
 
@@ -55,10 +56,10 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
       final manifest = await context.repo.parseManifest(_sessionId);
       final buf = StringBuffer();
 
-      buf.writeln(_isZh ? '## Manifest 风险分析\n' : '## Manifest Risk Analysis\n');
+      buf.writeln(appText('## Manifest 风险分析\n', '## Manifest Risk Analysis\n'));
 
       if (showPermissions) {
-        buf.writeln(_isZh ? '### 权限分析' : '### Permission Analysis');
+        buf.writeln(appText('### 权限分析', '### Permission Analysis'));
 
         final riskyPerms = <String, String>{};
         for (final perm in manifest.permissions) {
@@ -68,29 +69,25 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
         }
 
         if (riskyPerms.isEmpty) {
-          buf.writeln(_isZh ? '未发现危险权限' : 'No dangerous permissions found');
+          buf.writeln(appText('未发现危险权限', 'No dangerous permissions found'));
         } else {
           for (final entry in riskyPerms.entries) {
             final info = _dangerousPermissions[entry.key]!;
-            buf.writeln('- **$entry.value**: `${entry.key}` → ${_isZh ? info.$2 : info.$2}');
+            buf.writeln('- **$entry.value**: `${entry.key}` → ${info.$2}');
           }
         }
 
         // debuggable 检查
         if (manifest.debuggable) {
           buf.writeln(
-            _isZh
-                ? '\n⚠️ **debuggable=true** —— 应用可调试，增加逆向风险'
-                : '\n⚠️ **debuggable=true** —— App is debuggable, increases reverse engineering risk',
+            appText('\n⚠️ **debuggable=true** —— 应用可调试，增加逆向风险', '\n⚠️ **debuggable=true** —— App is debuggable, increases reverse engineering risk'),
           );
         }
 
         // allowBackup 检查
         if (manifest.allowBackup) {
           buf.writeln(
-            _isZh
-                ? '\n⚠️ **allowBackup=true** —— 允许备份，数据可能泄露'
-                : '\n⚠️ **allowBackup=true** —— Backup allowed, data may leak',
+            appText('\n⚠️ **allowBackup=true** —— 允许备份，数据可能泄露', '\n⚠️ **allowBackup=true** —— Backup allowed, data may leak'),
           );
         }
 
@@ -98,7 +95,7 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
       }
 
       if (showComponents) {
-        buf.writeln(_isZh ? '### 组件暴露面' : '### Component Exposure');
+        buf.writeln(appText('### 组件暴露面', '### Component Exposure'));
 
         final activities = manifest.activities.whereType<ApkComponent>();
         final services = manifest.services.whereType<ApkComponent>();
@@ -115,7 +112,7 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
             exportedProviders.length;
 
         if (total == 0) {
-          buf.writeln(_isZh ? '无导出组件' : 'No exported components');
+          buf.writeln(appText('无导出组件', 'No exported components'));
         } else {
           buf.writeln(
             _isZh
@@ -124,7 +121,7 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
           );
 
           if (exportedActivities.isNotEmpty) {
-            buf.writeln(_isZh ? '\n**导出 Activity:**' : '\n**Exported Activities:**');
+            buf.writeln(appText('\n**导出 Activity:**', '\n**Exported Activities:**'));
             for (final a in exportedActivities.take(10)) {
               buf.writeln('- ${a.name}');
             }
@@ -142,7 +139,7 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
       return buf.toString().trimRight();
     } catch (e) {
       throw Exception(
-        '${_isZh ? "Manifest 解析失败" : "Manifest parse failed"}: $e',
+        '${appText("Manifest 解析失败", "Manifest parse failed")}: $e',
       );
     }
   }
@@ -236,12 +233,10 @@ class DetectPackersHandler extends DataAnalysisHandler {
 
       if (allPackerNames.isEmpty) {
         buf.writeln(
-          _isZh
-              ? '## 加固检测\n\n未检测到已知壳特征。\n\n注意：这不能完全排除使用未知壳或自定义壳的可能，建议进一步分析代码。'
-              : '## Packer Detection\n\nNo known packer signatures detected.\n\nNote: This does not rule out unknown/custom packers. Further analysis is recommended.',
+          appText('## 加固检测\n\n未检测到已知壳特征。\n\n注意：这不能完全排除使用未知壳或自定义壳的可能，建议进一步分析代码。', '## Packer Detection\n\nNo known packer signatures detected.\n\nNote: This does not rule out unknown/custom packers. Further analysis is recommended.'),
         );
       } else {
-        buf.writeln(_isZh ? '## 加固检测\n' : '## Packer Detection\n');
+        buf.writeln(appText('## 加固检测\n', '## Packer Detection\n'));
         buf.writeln(
           _isZh
               ? '**检测结果**: 发现 ${allPackerNames.length} 个匹配\n'
@@ -252,7 +247,7 @@ class DetectPackersHandler extends DataAnalysisHandler {
         }
 
         if (soEvidence.isNotEmpty) {
-          buf.writeln(_isZh ? '\n**SO 证据:**' : '\n**SO Evidence:**');
+          buf.writeln(appText('\n**SO 证据:**', '\n**SO Evidence:**'));
           for (final entry in soEvidence.entries) {
             buf.writeln('- `${entry.key}` → ${entry.value}');
           }
@@ -267,16 +262,14 @@ class DetectPackersHandler extends DataAnalysisHandler {
         }
 
         buf.writeln(
-          _isZh
-              ? '\n**建议**: 先用 generate_frida_hook 工具分析 Native 层，再尝试脱壳。'
-              : '\n**Suggestion**: Use generate_frida_hook to analyze the native layer first, then attempt unpacking.',
+          appText('\n**建议**: 先用 generate_frida_hook 工具分析 Native 层，再尝试脱壳。', '\n**Suggestion**: Use generate_frida_hook to analyze the native layer first, then attempt unpacking.'),
         );
       }
 
       return buf.toString().trimRight();
     } catch (e) {
       throw Exception(
-        '${_isZh ? "检测失败" : "Detection failed"}: $e',
+        '${appText("检测失败", "Detection failed")}: $e',
       );
     }
   }
@@ -295,9 +288,7 @@ class DetectSdkHandler extends DataAnalysisHandler {
     AiToolCall call, {
     AiToolProgressCallback? onProgress,
   }) async {
-    return _isZh
-        ? 'SDK 检测功能需特征库支持，正在开发中。请先用 list_packages 浏览包结构。'
-        : 'SDK detection requires a signature database, under development. Use list_packages to browse package structure.';
+    return appText('SDK 检测功能需特征库支持，正在开发中。请先用 list_packages 浏览包结构。', 'SDK detection requires a signature database, under development. Use list_packages to browse package structure.');
   }
 }
 
@@ -317,8 +308,6 @@ class SearchCodePatternsHandler extends DataAnalysisHandler {
     final pattern = call.getString('pattern');
     if (pattern.isEmpty) throw ArgumentError('pattern 不能为空');
 
-    return _isZh
-        ? '代码模式搜索功能需 native 批量扫描支持，正在开发中。请用 search_classes + decompile_class 逐个查看。'
-        : 'Code pattern search requires native batch scanning, under development. Use search_classes + decompile_class for individual checks.';
+    return appText('代码模式搜索功能需 native 批量扫描支持，正在开发中。请用 search_classes + decompile_class 逐个查看。', 'Code pattern search requires native batch scanning, under development. Use search_classes + decompile_class for individual checks.');
   }
 }

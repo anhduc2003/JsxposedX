@@ -13,6 +13,7 @@ import 'package:JsxposedX/features/apk_analysis/domain/repositories/apk_analysis
 import 'package:JsxposedX/features/so_analysis/data/datasources/so_analysis_datasource.dart';
 
 import 'package:JsxposedX/features/ai/domain/environments/apk_reverse_chat_tools_spec.dart';
+import 'package:JsxposedX/l10n/app_locale.dart';
 
 class ApkReverseChatEnvironmentAdapter implements AiChatEnvironmentAdapter {
   ApkReverseChatEnvironmentAdapter({
@@ -45,7 +46,7 @@ class ApkReverseChatEnvironmentAdapter implements AiChatEnvironmentAdapter {
 
   @override
   String get environmentVersion =>
-      'apk_reverse:${isZh ? "zh" : "en"}:so_tools_v2_manual_lookup';
+      'apk_reverse:${AppLocale.code}:so_tools_v2_manual_lookup';
 
   String? get sessionId => _sessionId;
 

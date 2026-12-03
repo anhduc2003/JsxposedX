@@ -2,6 +2,7 @@ import 'package:JsxposedX/features/ai/domain/contracts/ai_chat_tool_handler.dart
 import 'package:JsxposedX/features/ai/domain/environments/ai_tool_file_store.dart';
 import 'package:JsxposedX/features/ai/domain/environments/ai_tool_runtime_context.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_tool_call.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 // ═══ 基类 ═══
 
@@ -34,20 +35,18 @@ class ExportConversationHandler extends ContentProductionHandler {
 
     final conversationId = context.conversationBinding.conversationId;
     if (conversationId == null || conversationId.isEmpty) {
-      return _isZh ? '无法导出：未找到当前会话 ID' : 'Cannot export: No current session ID';
+      return appText('无法导出：未找到当前会话 ID', 'Cannot export: No current session ID');
     }
 
     final packageName = context.packageName;
     if (packageName.isEmpty) {
-      return _isZh ? '无法导出：未找到包名' : 'Cannot export: Package name not found';
+      return appText('无法导出：未找到包名', 'Cannot export: Package name not found');
     }
 
     try {
       final exportService = context.exportService;
       if (exportService == null) {
-        return _isZh
-            ? '导出服务未初始化，请使用聊天界面右上角的导出按钮'
-            : 'Export service not initialized. Please use the export button in the chat UI';
+        return appText('导出服务未初始化，请使用聊天界面右上角的导出按钮', 'Export service not initialized. Please use the export button in the chat UI');
       }
 
       late String content;
@@ -80,7 +79,7 @@ class ExportConversationHandler extends ContentProductionHandler {
           ? '会话已导出到: ${file.path}\n格式: ${format == "markdown" ? "Markdown" : "JSON"}\n文件大小: ${(content.length / 1024).toStringAsFixed(2)} KB'
           : 'Conversation exported to: ${file.path}\nFormat: ${format == "markdown" ? "Markdown" : "JSON"}\nFile size: ${(content.length / 1024).toStringAsFixed(2)} KB';
     } catch (e) {
-      return _isZh ? '导出失败: $e' : 'Export failed: $e';
+      return appText('导出失败: $e', 'Export failed: $e', vi: 'Xuất thất bại: $e');
     }
   }
 }
@@ -100,23 +99,19 @@ class GenerateAnalysisReportHandler extends ContentProductionHandler {
   }) async {
     final exportService = context.exportService;
     if (exportService == null) {
-      return _isZh
-          ? '报告生成失败：导出服务未初始化'
-          : 'Report generation failed: export service not initialized';
+      return appText('报告生成失败：导出服务未初始化', 'Report generation failed: export service not initialized');
     }
 
     final conversationId = context.conversationBinding.conversationId;
     if (conversationId == null || conversationId.isEmpty) {
-      return _isZh ? '报告生成失败：未找到当前会话 ID' : 'Report generation failed: no session ID';
+      return appText('报告生成失败：未找到当前会话 ID', 'Report generation failed: no session ID');
     }
 
     final format = call.getString('format', 'preview');
     final sections = call.getStringList('sections');
     if (sections.isNotEmpty) {
       onProgress?.call(
-        _isZh
-            ? '提示：sections 过滤暂未生效，将导出完整会话内容'
-            : 'Note: sections filter not applied yet; exporting full conversation',
+        appText('提示：sections 过滤暂未生效，将导出完整会话内容', 'Note: sections filter not applied yet; exporting full conversation'),
       );
     }
 
@@ -154,7 +149,7 @@ class GenerateAnalysisReportHandler extends ContentProductionHandler {
           ? '以下是会话汇总的分析报告内容（可用 format=save 落盘）：\n\n$content'
           : 'Analysis report content (use format=save to persist):\n\n$content';
     } catch (e) {
-      return _isZh ? '报告生成失败: $e' : 'Report generation failed: $e';
+      return appText('报告生成失败: $e', 'Report generation failed: $e', vi: 'Tạo báo cáo thất bại: $e');
     }
   }
 }
@@ -181,7 +176,7 @@ class SaveNoteHandler extends ContentProductionHandler {
     // 标题非法字符校验（sanitize 会兜底，这里显式提示用户）
     if (RegExp(r'[/\\:*?"<>|]').hasMatch(title)) {
       throw ArgumentError(
-        _isZh ? '标题含非法字符 / Title contains invalid characters' : 'Title contains invalid characters',
+        appText('标题含非法字符 / Title contains invalid characters', 'Title contains invalid characters'),
       );
     }
 

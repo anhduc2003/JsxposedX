@@ -138,7 +138,7 @@ Future<File?> exportMemoryToolItemsToLocal({
 
     if (exportFile == null) {
       throw lastError ??
-          (context.isZh ? '没有可用的导出目录' : 'No writable export directory');
+          (context.tr('没有可用的导出目录', 'No writable export directory'));
     }
 
     ref.read(overlayWindowHostRuntimeProvider.notifier).showToast(
@@ -150,7 +150,7 @@ Future<File?> exportMemoryToolItemsToLocal({
     return exportFile;
   } catch (_) {
     ref.read(overlayWindowHostRuntimeProvider.notifier).showToast(
-      context.isZh ? '导出失败' : 'Export failed',
+      context.tr('导出失败', 'Export failed'),
       durationMs: 1800,
     );
     return null;
@@ -171,7 +171,7 @@ String _formatDisplayPath(BuildContext context, String path) {
   if (path.startsWith('/storage/emulated/0')) {
     return path.replaceFirst(
       '/storage/emulated/0',
-      context.isZh ? '手机存储' : 'Internal storage',
+      context.tr('手机存储', 'Internal storage'),
     );
   }
   return path;

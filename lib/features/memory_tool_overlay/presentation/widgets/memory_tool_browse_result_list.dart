@@ -234,7 +234,7 @@ class MemoryToolBrowseResultList extends HookConsumerWidget {
             );
         activeInstructionEditor.value = null;
         await ToastOverlayMessage.show(
-          context.isZh ? '指令已修改' : 'Instruction patched',
+          context.tr('指令已修改', 'Instruction patched'),
           duration: const Duration(milliseconds: 1200),
         );
         return null;
@@ -412,7 +412,7 @@ class MemoryToolBrowseResultList extends HookConsumerWidget {
                 if (processPid != null)
                   MemoryToolSearchResultActionItemData(
                     icon: Icons.bug_report_rounded,
-                    title: context.isZh ? '断点调试' : 'Breakpoint Debug',
+                    title: context.tr('断点调试', 'Breakpoint Debug'),
                     onTap: () async {
                       activeResultActionDialog.value = null;
                       activeBreakpointDialog.value = dialog.result;
@@ -450,7 +450,7 @@ class MemoryToolBrowseResultList extends HookConsumerWidget {
                 if (dialog.result.isInstruction)
                   MemoryToolSearchResultActionItemData(
                     icon: Icons.edit_rounded,
-                    title: context.isZh ? '编辑指令' : 'Edit Instruction',
+                    title: context.tr('编辑指令', 'Edit Instruction'),
                     onTap: () async {
                       activeResultActionDialog.value = null;
                       activeInstructionEditor.value = dialog.result;
@@ -458,9 +458,7 @@ class MemoryToolBrowseResultList extends HookConsumerWidget {
                   ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.visibility_rounded,
-                  title: context.isZh
-                      ? '以数值预览此地址'
-                      : 'Preview This Address as Value',
+                  title: context.tr('以数值预览此地址', 'Preview This Address as Value'),
                   onTap: () async {
                     await previewResultAsValue(dialog.result);
                     activeResultActionDialog.value = null;
@@ -468,9 +466,7 @@ class MemoryToolBrowseResultList extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.code_rounded,
-                  title: context.isZh
-                      ? '以汇编预览此地址'
-                      : 'Preview This Address as ASM',
+                  title: context.tr('以汇编预览此地址', 'Preview This Address as ASM'),
                   onTap: () async {
                     await previewResultAsInstruction(dialog.result);
                     activeResultActionDialog.value = null;
@@ -478,7 +474,7 @@ class MemoryToolBrowseResultList extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.save_alt_rounded,
-                  title: context.isZh ? '保存为数值条目' : 'Save as Value Entry',
+                  title: context.tr('保存为数值条目', 'Save as Value Entry'),
                   onTap: () async {
                     await saveResultAsValue(dialog.result);
                     activeResultActionDialog.value = null;
@@ -486,7 +482,7 @@ class MemoryToolBrowseResultList extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.save_as_rounded,
-                  title: context.isZh ? '保存为汇编条目' : 'Save as ASM Entry',
+                  title: context.tr('保存为汇编条目', 'Save as ASM Entry'),
                   onTap: () async {
                     await saveResultAsInstruction(dialog.result);
                     activeResultActionDialog.value = null;

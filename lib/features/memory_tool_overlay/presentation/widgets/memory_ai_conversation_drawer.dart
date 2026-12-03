@@ -6,6 +6,7 @@ import 'package:JsxposedX/features/ai/presentation/widgets/ai_chat_compact_scope
 import 'package:JsxposedX/features/memory_tool_overlay/presentation/widgets/ai_overlay_assistant_glyph.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 悬浮窗 AI 面板的对话列表抽屉。
 ///
@@ -155,7 +156,7 @@ class MemoryAiConversationDrawer extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          context.isZh ? '对话列表' : 'Conversations',
+                          context.tr('对话列表', 'Conversations'),
                           style: TextStyle(
                             fontSize: 13 * scale,
                             fontWeight: FontWeight.w600,
@@ -166,7 +167,7 @@ class MemoryAiConversationDrawer extends StatelessWidget {
                       if (onOpenQuickSettings != null) ...[
                         _DrawerActionButton(
                           icon: Icons.settings_rounded,
-                          tooltip: context.isZh ? '快捷设置' : 'Quick Settings',
+                          tooltip: context.tr('快捷设置', 'Quick Settings'),
                           color: context.colorScheme.secondary,
                           onTap: onOpenQuickSettings!,
                           scale: scale,
@@ -372,7 +373,7 @@ class _SessionTileState extends State<_SessionTile> {
                 color: context.colorScheme.onSurfaceVariant,
               ),
               SizedBox(width: 8 * widget.scale),
-              Text(context.isZh ? '导出为 Markdown' : 'Export as Markdown'),
+              Text(context.tr('导出为 Markdown', 'Export as Markdown')),
             ],
           ),
         ),
@@ -386,7 +387,7 @@ class _SessionTileState extends State<_SessionTile> {
                 color: context.colorScheme.onSurfaceVariant,
               ),
               SizedBox(width: 8 * widget.scale),
-              Text(context.isZh ? '导出为 JSON' : 'Export as JSON'),
+              Text(context.tr('导出为 JSON', 'Export as JSON')),
             ],
           ),
         ),
@@ -430,7 +431,7 @@ class _EmptyState extends StatelessWidget {
           ),
           SizedBox(height: 10 * scale),
           Text(
-            context.isZh ? '暂无对话' : 'No conversations',
+            context.tr('暂无对话', 'No conversations'),
             style: TextStyle(
               fontSize: 12 * scale,
               color: context.colorScheme.onSurfaceVariant,
@@ -513,13 +514,13 @@ class _DrawerActionButton extends StatelessWidget {
 String _formatTime(DateTime time, bool isZh) {
   final diff = DateTime.now().difference(time);
   if (diff.inMinutes < 1) {
-    return isZh ? '刚刚' : 'Just now';
+    return appText('刚刚', 'Just now');
   } else if (diff.inHours < 1) {
-    return isZh ? '${diff.inMinutes} 分钟前' : '${diff.inMinutes}m ago';
+    return appText('${diff.inMinutes} 分钟前', '${diff.inMinutes}m ago', vi: '${diff.inMinutes} phút trước');
   } else if (diff.inDays < 1) {
-    return isZh ? '${diff.inHours} 小时前' : '${diff.inHours}h ago';
+    return appText('${diff.inHours} 小时前', '${diff.inHours}h ago', vi: '${diff.inHours} giờ trước');
   } else if (diff.inDays < 7) {
-    return isZh ? '${diff.inDays} 天前' : '${diff.inDays}d ago';
+    return appText('${diff.inDays} 天前', '${diff.inDays}d ago', vi: '${diff.inDays} ngày trước');
   }
-  return DateFormat(isZh ? 'MM月dd日' : 'MMM dd').format(time);
+  return DateFormat(appText('MM月dd日', 'MMM dd')).format(time);
 }

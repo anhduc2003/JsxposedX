@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 typedef AiChatBubbleBuilder =
     Widget Function({
@@ -465,15 +466,9 @@ class AiChatList extends HookConsumerWidget {
                                           !chatState.isStreaming
                                       ? () => _confirmMessageAction(
                                           context,
-                                          title: context.isZh
-                                              ? '从此处重新生成？'
-                                              : 'Regenerate from here?',
-                                          detail: context.isZh
-                                              ? '此消息之后的回复将被移除并重新生成。'
-                                              : 'Messages after this one will be removed and regenerated.',
-                                          confirmLabel: context.isZh
-                                              ? '重新生成'
-                                              : 'Regenerate',
+                                          title: context.tr('从此处重新生成？', 'Regenerate from here?'),
+                                          detail: context.tr('此消息之后的回复将被移除并重新生成。', 'Messages after this one will be removed and regenerated.'),
+                                          confirmLabel: context.tr('重新生成', 'Regenerate'),
                                           action: () =>
                                               chatNotifier.retryByMessageId(
                                                 message.sourceMessageId ??
@@ -486,12 +481,8 @@ class AiChatList extends HookConsumerWidget {
                                           message.sourceMessageId != null
                                       ? () => _confirmMessageAction(
                                           context,
-                                          title: context.isZh
-                                              ? '删除这条消息？'
-                                              : 'Delete this message?',
-                                          detail: context.isZh
-                                              ? '此操作无法撤销。'
-                                              : 'This action cannot be undone.',
+                                          title: context.tr('删除这条消息？', 'Delete this message?'),
+                                          detail: context.tr('此操作无法撤销。', 'This action cannot be undone.'),
                                           confirmLabel: context.l10n.delete,
                                           destructive: true,
                                           action: () =>
@@ -539,15 +530,9 @@ class AiChatList extends HookConsumerWidget {
                                           !chatState.isStreaming
                                       ? () => _confirmMessageAction(
                                           context,
-                                          title: context.isZh
-                                              ? '从此处重新生成？'
-                                              : 'Regenerate from here?',
-                                          detail: context.isZh
-                                              ? '此消息之后的回复将被移除并重新生成。'
-                                              : 'Messages after this one will be removed and regenerated.',
-                                          confirmLabel: context.isZh
-                                              ? '重新生成'
-                                              : 'Regenerate',
+                                          title: context.tr('从此处重新生成？', 'Regenerate from here?'),
+                                          detail: context.tr('此消息之后的回复将被移除并重新生成。', 'Messages after this one will be removed and regenerated.'),
+                                          confirmLabel: context.tr('重新生成', 'Regenerate'),
                                           action: () =>
                                               chatNotifier.retryByMessageId(
                                                 message.sourceMessageId ??
@@ -560,12 +545,8 @@ class AiChatList extends HookConsumerWidget {
                                           message.sourceMessageId != null
                                       ? () => _confirmMessageAction(
                                           context,
-                                          title: context.isZh
-                                              ? '删除这条消息？'
-                                              : 'Delete this message?',
-                                          detail: context.isZh
-                                              ? '此操作无法撤销。'
-                                              : 'This action cannot be undone.',
+                                          title: context.tr('删除这条消息？', 'Delete this message?'),
+                                          detail: context.tr('此操作无法撤销。', 'This action cannot be undone.'),
                                           confirmLabel: context.l10n.delete,
                                           destructive: true,
                                           action: () =>
@@ -606,7 +587,7 @@ class AiChatList extends HookConsumerWidget {
                     ignoring: !showJumpToLatest.value,
                     child: FloatingActionButton.small(
                       heroTag: null,
-                      tooltip: context.isZh ? '回到最新消息' : 'Jump to latest',
+                      tooltip: context.tr('回到最新消息', 'Jump to latest'),
                       onPressed: () {
                         unreadMessageCount.value = 0;
                         scrollController.animateTo(
@@ -694,7 +675,7 @@ class _UnreadMessageBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = count > 99 ? '99+' : '$count';
     return Semantics(
-      label: context.isZh ? '$count 条新消息' : '$count new messages',
+      label: context.tr('$count 条新消息', '$count new messages', vi: '$count tin nhắn mới'),
       child: Text(
         label,
         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -750,14 +731,14 @@ Future<void> _editAndResendMessage(
   final updated = await showDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(context.isZh ? '编辑消息' : 'Edit message'),
+      title: Text(context.tr('编辑消息', 'Edit message')),
       content: TextField(
         controller: controller,
         autofocus: true,
         minLines: 2,
         maxLines: 8,
         decoration: InputDecoration(
-          hintText: context.isZh ? '输入新内容' : 'Enter new content',
+          hintText: context.tr('输入新内容', 'Enter new content'),
         ),
       ),
       actions: [
@@ -767,7 +748,7 @@ Future<void> _editAndResendMessage(
         ),
         FilledButton(
           onPressed: () => Navigator.pop(dialogContext, controller.text),
-          child: Text(context.isZh ? '发送' : 'Send'),
+          child: Text(context.tr('发送', 'Send')),
         ),
       ],
     ),
@@ -845,7 +826,7 @@ class _ChatErrorBanner extends HookWidget {
                     await Clipboard.setData(ClipboardData(text: detail));
                     if (context.mounted) {
                       ToastMessage.show(
-                        isZh ? '错误详情已复制' : 'Error details copied',
+                        appText('错误详情已复制', 'Error details copied'),
                       );
                     }
                   },
@@ -884,8 +865,8 @@ class _ChatErrorBanner extends HookWidget {
                 IconButton(
                   onPressed: () => expanded.value = !expanded.value,
                   tooltip: expanded.value
-                      ? (isZh ? '收起详情' : 'Collapse details')
-                      : (isZh ? '展开详情' : 'Expand details'),
+                      ? (appText('收起详情', 'Collapse details'))
+                      : (appText('展开详情', 'Expand details')),
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: BoxConstraints(
@@ -998,7 +979,7 @@ class _VisionConfigPrompt extends StatelessWidget {
                 onPressed: onMarkSupported,
                 icon: Icon(Icons.image_rounded, size: 16 * scale),
                 label: Text(
-                  isZh ? '支持图片输入' : 'Supports images',
+                  appText('支持图片输入', 'Supports images'),
                   style: TextStyle(fontSize: 12 * scale),
                 ),
                 style: FilledButton.styleFrom(
@@ -1010,7 +991,7 @@ class _VisionConfigPrompt extends StatelessWidget {
                 onPressed: onMarkUnsupported,
                 icon: Icon(Icons.image_not_supported_rounded, size: 16 * scale),
                 label: Text(
-                  isZh ? '不支持图片' : 'No image support',
+                  appText('不支持图片', 'No image support'),
                   style: TextStyle(fontSize: 12 * scale),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -1023,7 +1004,7 @@ class _VisionConfigPrompt extends StatelessWidget {
                   onPressed: onResendWithoutImage,
                   icon: Icon(Icons.text_fields_rounded, size: 16 * scale),
                   label: Text(
-                    isZh ? '去掉图片重发' : 'Resend without image',
+                    appText('去掉图片重发', 'Resend without image'),
                     style: TextStyle(fontSize: 12 * scale),
                   ),
                   style: TextButton.styleFrom(
@@ -1039,7 +1020,7 @@ class _VisionConfigPrompt extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 12 * scale),
                   ),
                   child: Text(
-                    isZh ? '忽略' : 'Ignore',
+                    appText('忽略', 'Ignore'),
                     style: TextStyle(fontSize: 12 * scale),
                   ),
                 ),
@@ -1156,7 +1137,7 @@ class _EmptyChatState extends StatelessWidget {
             ),
             SizedBox(width: 8 * scopeScale),
             Text(
-              context.isZh ? '助手' : 'Assistant',
+              context.tr('助手', 'Assistant'),
               style: TextStyle(
                 fontSize: (isCompact ? 11 : 12) * scopeScale,
                 fontWeight: FontWeight.w700,
@@ -1213,9 +1194,7 @@ class _EmptyChatState extends StatelessWidget {
               ],
               SizedBox(height: (isCompact ? 6 : 8) * scopeScale),
               Text(
-                context.isZh
-                    ? '支持 ChatGPT、Claude、GLM、DeepSeek、Kimi、Gemini、千问等模型'
-                    : 'Supports ChatGPT, Claude, GLM, DeepSeek, Kimi, Gemini, Qwen and more',
+                context.tr('支持 ChatGPT、Claude、GLM、DeepSeek、Kimi、Gemini、千问等模型', 'Supports ChatGPT, Claude, GLM, DeepSeek, Kimi, Gemini, Qwen and more'),
                 style: TextStyle(
                   fontSize: (isCompact ? 12 : 13) * scopeScale,
                   height: 1.35,
@@ -1394,7 +1373,7 @@ class _StreamingAiChatBubble extends HookWidget {
         packageName: packageName,
         streaming: true,
         loadingHint: isThinking.value
-            ? (context.isZh ? 'AI 正在深度思考...' : 'AI is thinking deeply...')
+            ? (context.tr('AI 正在深度思考...', 'AI is thinking deeply...'))
             : null,
         rawDetails: null,
         toolInvocations: toolInvocations,

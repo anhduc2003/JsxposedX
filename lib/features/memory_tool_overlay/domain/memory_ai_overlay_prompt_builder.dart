@@ -1,4 +1,6 @@
 import 'package:JsxposedX/generated/memory_tool.g.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
+import 'package:JsxposedX/features/ai/data/prompts/system_prompts.dart';
 
 class MemoryAiOverlayPromptBuilder {
   static const String promptVersion = 'memory_overlay_prompt_v3';
@@ -40,7 +42,7 @@ class MemoryAiOverlayPromptBuilder {
       final processInfo = _processInfo!;
       buffer
         ..writeln()
-        ..writeln(_isZh ? '【当前目标进程】' : '[Current Target Process]')
+        ..writeln(appText('【当前目标进程】', '[Current Target Process]'))
         ..writeln(
           _isZh
               ? '进程名: ${processInfo.name}'
@@ -52,14 +54,14 @@ class MemoryAiOverlayPromptBuilder {
               : 'Package: ${processInfo.packageName}',
         )
         ..writeln(
-          _isZh ? 'PID: ${processInfo.pid}' : 'PID: ${processInfo.pid}',
+          'PID: ${processInfo.pid}',
         );
     }
 
     if (_runtimeSummary != null && _runtimeSummary!.trim().isNotEmpty) {
       buffer
         ..writeln()
-        ..writeln(_isZh ? '【当前运行时状态】' : '[Current Runtime State]')
+        ..writeln(appText('【当前运行时状态】', '[Current Runtime State]'))
         ..writeln(_runtimeSummary!.trim());
     }
 
@@ -68,7 +70,7 @@ class MemoryAiOverlayPromptBuilder {
     }
 
     buffer.writeln(_isZh ? _outputGuideZh : _outputGuideEn);
-    return buffer.toString().trim();
+    return SystemPrompts.withResponseLanguage(buffer.toString().trim());
   }
 
   static const String _rolePromptZh = '''

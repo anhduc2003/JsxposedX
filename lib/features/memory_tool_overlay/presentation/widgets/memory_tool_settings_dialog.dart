@@ -39,7 +39,7 @@ class MemoryToolSettingsDialog extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    context.isZh ? 'Memory Tool 配置' : 'Memory Tool Settings',
+                    context.tr('Memory Tool 配置', 'Memory Tool Settings'),
                     style: context.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -63,9 +63,7 @@ class MemoryToolSettingsDialog extends ConsumerWidget {
                         vertical: 4.r,
                       ),
                       title: Text(
-                        context.isZh
-                            ? '展开悬浮窗时暂停进程'
-                            : 'Pause process when opening overlay',
+                        context.tr('展开悬浮窗时暂停进程', 'Pause process when opening overlay'),
                         style: context.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -92,7 +90,7 @@ class MemoryToolSettingsDialog extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    context.isZh ? 'Memory Tool 配置' : 'Memory Tool Settings',
+                    context.tr('Memory Tool 配置', 'Memory Tool Settings'),
                     style: context.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),

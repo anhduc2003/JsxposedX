@@ -184,7 +184,5 @@ class MemoryAiStreamingChatBubble extends HookWidget {
 }
 
 String _memoryLoadingHint(BuildContext context) {
-  return context.isZh
-      ? '正在整理当前内存上下文...'
-      : 'Analyzing current memory context...';
+  return context.tr('正在整理当前内存上下文...', 'Analyzing current memory context...');
 }

@@ -353,5 +353,5 @@ class MemoryToolSearchTab extends HookConsumerWidget {
 }
 
 String _resolveExpressionLoadingText(BuildContext context) {
-  return context.isZh ? '表达式定位中...' : 'Locating expression...';
+  return context.tr('表达式定位中...', 'Locating expression...');
 }

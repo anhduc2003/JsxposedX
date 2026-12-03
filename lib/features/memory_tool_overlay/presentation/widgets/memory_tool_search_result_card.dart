@@ -254,21 +254,21 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                 groups: <MemoryToolResultSelectionActionGroupData>[
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.manage_search_rounded,
-                    label: context.isZh ? '搜索与定位' : 'Search & Locate',
+                    label: context.tr('搜索与定位', 'Search & Locate'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.search_rounded,
-                        label: context.isZh ? '搜索' : 'Search',
+                        label: context.tr('搜索', 'Search'),
                         onTap: onOpenSearch,
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.travel_explore_rounded,
-                        label: context.isZh ? '跳转地址' : 'Jump Address',
+                        label: context.tr('跳转地址', 'Jump Address'),
                         onTap: selectedPid == null ? null : onOpenJumpAddress,
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.data_object_rounded,
-                        label: context.isZh ? '表达式定位' : 'Locate Expression',
+                        label: context.tr('表达式定位', 'Locate Expression'),
                         onTap: selectedPid == null
                             ? null
                             : onOpenLocateExpression,
@@ -278,8 +278,8 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                             ? Icons.play_arrow_rounded
                             : Icons.pause_rounded,
                         label: processPausedAsync.asData?.value ?? false
-                            ? (context.isZh ? '继续进程' : 'Resume Process')
-                            : (context.isZh ? '暂停进程' : 'Pause Process'),
+                            ? (context.tr('继续进程', 'Resume Process'))
+                            : (context.tr('暂停进程', 'Pause Process')),
                         onTap:
                             selectedPid == null ||
                                 processControlState.isLoading ||
@@ -318,11 +318,11 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.check_box_rounded,
-                    label: context.isZh ? '选择' : 'Selection',
+                    label: context.tr('选择', 'Selection'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.done_all_rounded,
-                        label: context.isZh ? '选择可见' : 'Select Visible',
+                        label: context.tr('选择可见', 'Select Visible'),
                         onTap: visibleResults.isEmpty
                             ? null
                             : () {
@@ -331,7 +331,7 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.flip_rounded,
-                        label: context.isZh ? '反选可见' : 'Invert Visible',
+                        label: context.tr('反选可见', 'Invert Visible'),
                         onTap: visibleResults.isEmpty
                             ? null
                             : () {
@@ -340,14 +340,14 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.layers_clear_rounded,
-                        label: context.isZh ? '清空选择' : 'Clear Selection',
+                        label: context.tr('清空选择', 'Clear Selection'),
                         onTap: visibleResults.isEmpty
                             ? null
                             : selectionNotifier.clear,
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.delete_sweep_rounded,
-                        label: context.isZh ? '移除选中' : 'Remove Selected',
+                        label: context.tr('移除选中', 'Remove Selected'),
                         onTap: selectedResults.isEmpty
                             ? null
                             : () {
@@ -361,11 +361,11 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.folder_special_rounded,
-                    label: context.isZh ? '保存与导出' : 'Save & Export',
+                    label: context.tr('保存与导出', 'Save & Export'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.bookmark_add_rounded,
-                        label: context.isZh ? '保存到暂存' : 'Save',
+                        label: context.tr('保存到暂存', 'Save'),
                         onTap: selectedResults.isEmpty
                             ? null
                             : () async {
@@ -380,7 +380,7 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.ios_share_rounded,
-                        label: context.isZh ? '导出' : 'Export',
+                        label: context.tr('导出', 'Export'),
                         onTap: selectedResults.isEmpty
                             ? null
                             : () async {
@@ -395,11 +395,11 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.construction_rounded,
-                    label: context.isZh ? '工具' : 'Tools',
+                    label: context.tr('工具', 'Tools'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.calculate_outlined,
-                        label: context.isZh ? '计算器' : 'Calculator',
+                        label: context.tr('计算器', 'Calculator'),
                         onTap: selectedResults.length >= 2
                             ? () {
                                 isCalculatorVisible.value = true;
@@ -408,7 +408,7 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.link_rounded,
-                        label: context.isZh ? '复制联合特征链' : 'Copy Chain',
+                        label: context.tr('复制联合特征链', 'Copy Chain'),
                         onTap: selectedResults.length >= 2
                             ? () {
                                 isGroupSearchChainVisible.value = true;
@@ -419,11 +419,11 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.edit_note_rounded,
-                    label: context.isZh ? '修改' : 'Edit',
+                    label: context.tr('修改', 'Edit'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.edit_rounded,
-                        label: context.isZh ? '批量修改' : 'Batch Edit',
+                        label: context.tr('批量修改', 'Batch Edit'),
                         onTap: selectedResults.isEmpty
                             ? null
                             : () {
@@ -432,7 +432,7 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.undo_rounded,
-                        label: context.isZh ? '恢复上次值' : 'Restore Previous',
+                        label: context.tr('恢复上次值', 'Restore Previous'),
                         onTap: canRestorePrevious
                             ? () async {
                                 try {
@@ -467,18 +467,18 @@ class MemoryToolSearchResultCard extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.tune_rounded,
-                    label: context.isZh ? '设置' : 'Settings',
+                    label: context.tr('设置', 'Settings'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.view_week_rounded,
-                        label: context.isZh ? '显示数量' : 'Display Limit',
+                        label: context.tr('显示数量', 'Display Limit'),
                         onTap: () {
                           isSettingsVisible.value = true;
                         },
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.settings_rounded,
-                        label: context.isZh ? '配置' : 'Config',
+                        label: context.tr('配置', 'Config'),
                         onTap: () {
                           isToolConfigVisible.value = true;
                         },

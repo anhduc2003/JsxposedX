@@ -89,7 +89,7 @@ class _AiQuestionCardState extends State<AiQuestionCard> {
           if (question.multiple && _interactive) ...[
             SizedBox(height: 6 * scale),
             Text(
-              context.isZh ? '可多选，选好后点击提交' : 'Multi-select, then submit',
+              context.tr('可多选，选好后点击提交', 'Multi-select, then submit'),
               style: TextStyle(
                 fontSize: 11 * scale,
                 color: context.theme.hintColor,
@@ -124,7 +124,7 @@ class _AiQuestionCardState extends State<AiQuestionCard> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
-                  context.isZh ? '提交' : 'Submit',
+                  context.tr('提交', 'Submit'),
                   style: TextStyle(fontSize: 12 * scale),
                 ),
               ),
@@ -133,7 +133,7 @@ class _AiQuestionCardState extends State<AiQuestionCard> {
           if (question.isOpenEnded && _interactive) ...[
             SizedBox(height: 6 * scale),
             Text(
-              context.isZh ? '直接在下方的输入框里回答即可' : 'Answer in the input box below',
+              context.tr('直接在下方的输入框里回答即可', 'Answer in the input box below'),
               style: TextStyle(
                 fontSize: 11 * scale,
                 color: context.theme.hintColor,

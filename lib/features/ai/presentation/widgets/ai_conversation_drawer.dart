@@ -13,6 +13,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class AiConversationDrawer extends HookConsumerWidget {
   const AiConversationDrawer({
@@ -130,7 +131,7 @@ class AiConversationDrawer extends HookConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          isZh ? '对话列表' : 'Conversations',
+                          appText('对话列表', 'Conversations'),
                           style: TextStyle(
                             fontSize: 15.sp,
                             fontWeight: FontWeight.w600,
@@ -139,7 +140,7 @@ class AiConversationDrawer extends HookConsumerWidget {
                       ),
                       _DrawerActionButton(
                         icon: Icons.settings_rounded,
-                        tooltip: isZh ? '快捷设置' : 'Quick Settings',
+                        tooltip: appText('快捷设置', 'Quick Settings'),
                         color: context.colorScheme.secondary,
                         onTap: () {
                           Navigator.pop(context);
@@ -209,7 +210,7 @@ class AiConversationDrawer extends HookConsumerWidget {
                             ),
                             SizedBox(height: 12.h),
                             Text(
-                              isZh ? '暂无对话' : 'No conversations',
+                              appText('暂无对话', 'No conversations'),
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 color: context.theme.hintColor,
@@ -272,7 +273,7 @@ class AiConversationDrawer extends HookConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      isZh ? '删除对话' : 'Delete Conversation',
+                                      appText('删除对话', 'Delete Conversation'),
                                       style: TextStyle(
                                         fontSize: 18.sp,
                                         fontWeight: FontWeight.bold,
@@ -415,15 +416,15 @@ class AiConversationDrawer extends HookConsumerWidget {
     final diff = now.difference(time);
 
     if (diff.inMinutes < 1) {
-      return isZh ? '刚刚' : 'Just now';
+      return appText('刚刚', 'Just now');
     } else if (diff.inHours < 1) {
-      return isZh ? '${diff.inMinutes} 分钟前' : '${diff.inMinutes}m ago';
+      return appText('${diff.inMinutes} 分钟前', '${diff.inMinutes}m ago', vi: '${diff.inMinutes} phút trước');
     } else if (diff.inDays < 1) {
-      return isZh ? '${diff.inHours} 小时前' : '${diff.inHours}h ago';
+      return appText('${diff.inHours} 小时前', '${diff.inHours}h ago', vi: '${diff.inHours} giờ trước');
     } else if (diff.inDays < 7) {
-      return isZh ? '${diff.inDays} 天前' : '${diff.inDays}d ago';
+      return appText('${diff.inDays} 天前', '${diff.inDays}d ago', vi: '${diff.inDays} ngày trước');
     } else {
-      return DateFormat(isZh ? 'MM月dd日' : 'MMM dd').format(time);
+      return DateFormat(appText('MM月dd日', 'MMM dd')).format(time);
     }
   }
 
@@ -438,7 +439,7 @@ class AiConversationDrawer extends HookConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.file_download_outlined),
-              title: Text(isZh ? '导出为 Markdown' : 'Export as Markdown'),
+              title: Text(appText('导出为 Markdown', 'Export as Markdown')),
               onTap: () {
                 Navigator.pop(context);
                 _exportSession(context, ref, conversationId, sessionName, isMarkdown: true);
@@ -446,7 +447,7 @@ class AiConversationDrawer extends HookConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.code),
-              title: Text(isZh ? '导出为 JSON' : 'Export as JSON'),
+              title: Text(appText('导出为 JSON', 'Export as JSON')),
               onTap: () {
                 Navigator.pop(context);
                 _exportSession(context, ref, conversationId, sessionName, isMarkdown: false);
@@ -470,7 +471,7 @@ class AiConversationDrawer extends HookConsumerWidget {
     
     try {
       // 生成导出内容
-      SmartDialog.showLoading(msg: isZh ? '正在生成导出内容...' : 'Generating export...');
+      SmartDialog.showLoading(msg: appText('正在生成导出内容...', 'Generating export...'));
       
       final content = isMarkdown
           ? await exportService.exportToMarkdown(conversationId: conversationId)
@@ -488,23 +489,23 @@ class AiConversationDrawer extends HookConsumerWidget {
               Padding(
                 padding: EdgeInsets.all(16.w),
                 child: Text(
-                  isZh ? '选择导出方式' : 'Choose export method',
+                  appText('选择导出方式', 'Choose export method'),
                   style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.copy),
-                title: Text(isZh ? '复制到剪贴板' : 'Copy to clipboard'),
+                title: Text(appText('复制到剪贴板', 'Copy to clipboard')),
                 onTap: () => Navigator.pop(context, 'copy'),
               ),
               ListTile(
                 leading: const Icon(Icons.share),
-                title: Text(isZh ? '分享' : 'Share'),
+                title: Text(appText('分享', 'Share')),
                 onTap: () => Navigator.pop(context, 'share'),
               ),
               ListTile(
                 leading: const Icon(Icons.save),
-                title: Text(isZh ? '保存到文件' : 'Save to file'),
+                title: Text(appText('保存到文件', 'Save to file')),
                 onTap: () => Navigator.pop(context, 'save'),
               ),
             ],
@@ -517,7 +518,7 @@ class AiConversationDrawer extends HookConsumerWidget {
       switch (action) {
         case 'copy':
           await Clipboard.setData(ClipboardData(text: content));
-          SmartDialog.showToast(isZh ? '已复制到剪贴板' : 'Copied to clipboard');
+          SmartDialog.showToast(appText('已复制到剪贴板', 'Copied to clipboard'));
           break;
           
         case 'share':
@@ -538,14 +539,14 @@ class AiConversationDrawer extends HookConsumerWidget {
           );
           
           if (file != null && context.mounted) {
-            SmartDialog.showToast(isZh ? '已保存到 ${file.path}' : 'Saved to ${file.path}');
+            SmartDialog.showToast(appText('已保存到 ${file.path}', 'Saved to ${file.path}', vi: 'Đã lưu vào ${file.path}'));
           }
           break;
       }
     } catch (e) {
       SmartDialog.dismiss();
       if (context.mounted) {
-        SmartDialog.showToast('${isZh ? '导出失败' : 'Export failed'}: $e');
+        SmartDialog.showToast('${appText('导出失败', 'Export failed')}: $e');
       }
     }
   }

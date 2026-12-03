@@ -122,12 +122,12 @@ class FileViewerPage extends HookWidget {
         ),
         actions: [
           IconButton(
-            tooltip: context.isZh ? '复制路径' : 'Copy path',
+            tooltip: context.tr('复制路径', 'Copy path'),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: path));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(context.isZh ? '路径已复制' : 'Path copied'),
+                  content: Text(context.tr('路径已复制', 'Path copied')),
                   duration: const Duration(seconds: 1),
                 ),
               );
@@ -160,7 +160,7 @@ class FileViewerPage extends HookWidget {
               Icon(Icons.error_outline, size: 40.sp, color: Colors.redAccent),
               SizedBox(height: 12.h),
               Text(
-                context.isZh ? '无法读取文件' : 'Cannot read file',
+                context.tr('无法读取文件', 'Cannot read file'),
                 style: TextStyle(fontSize: 14.sp),
               ),
               SizedBox(height: 8.h),
@@ -189,7 +189,7 @@ class FileViewerPage extends HookWidget {
       return _TextFileView(content: text);
     }
     return Center(
-      child: Text(context.isZh ? '空文件' : 'Empty file'),
+      child: Text(context.tr('空文件', 'Empty file')),
     );
   }
 }

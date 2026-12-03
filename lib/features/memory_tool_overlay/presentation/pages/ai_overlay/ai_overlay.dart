@@ -223,9 +223,7 @@ class _AiOverlayViewport extends HookConsumerWidget {
       await initializeAiChatEnvironment(
         notifier: chatNotifier,
         environment: environment,
-        initErrorPrefix: context.isZh
-            ? '内存会话初始化失败'
-            : 'Memory session init failed',
+        initErrorPrefix: context.tr('内存会话初始化失败', 'Memory session init failed'),
       );
     }
 
@@ -513,14 +511,12 @@ class _AiOverlayViewport extends HookConsumerWidget {
       }
 
       final lines = <String>[
-        context.isZh
-            ? '以下是当前内存工具里我选中的值，请结合它们理解本次提问：'
-            : 'These are the values currently selected in the memory tool. Use them as context for this request:',
+        context.tr('以下是当前内存工具里我选中的值，请结合它们理解本次提问：', 'These are the values currently selected in the memory tool. Use them as context for this request:'),
         for (final tag in selectionTags)
           '- ${switch (tag.source) {
-            MemoryAiOverlaySelectionSource.search => context.isZh ? '搜索' : 'Search',
-            MemoryAiOverlaySelectionSource.browse => context.isZh ? '浏览' : 'Browse',
-            MemoryAiOverlaySelectionSource.saved => context.isZh ? '暂存' : 'Saved',
+            MemoryAiOverlaySelectionSource.search => context.tr('搜索', 'Search'),
+            MemoryAiOverlaySelectionSource.browse => context.tr('浏览', 'Browse'),
+            MemoryAiOverlaySelectionSource.saved => context.tr('暂存', 'Saved'),
           }} | ${tag.addressLabel} | ${tag.typeLabel} | ${tag.valueLabel}',
       ];
 
@@ -822,9 +818,7 @@ class _AiOverlayViewport extends HookConsumerWidget {
                                                         scrollController,
                                                     packageName: chatScopeId,
                                                     isCompact: isCompactPanel,
-                                                    customTitle: context.isZh
-                                                        ? '内存调试助手'
-                                                        : 'Memory Assistant',
+                                                    customTitle: context.tr('内存调试助手', 'Memory Assistant'),
                                                     customSubtitle:
                                                         displaySubtitle,
                                                     onQuote: (message) =>
@@ -1414,7 +1408,7 @@ class _AiOverlayDrawerButton extends StatelessWidget {
     final hasSessions = sessionCount > 0;
 
     return Tooltip(
-      message: context.isZh ? '对话列表' : 'Conversations',
+      message: context.tr('对话列表', 'Conversations'),
       child: InkWell(
         onTap: onTap,
         borderRadius: borderRadius,
@@ -1669,9 +1663,9 @@ class _AiOverlayInitBanner extends StatelessWidget {
         ? context.colorScheme.onPrimaryContainer
         : context.colorScheme.onErrorContainer;
     final message = isInitializing
-        ? (context.isZh ? '正在准备当前进程的 AI 会话…' : 'Preparing AI session…')
+        ? (context.tr('正在准备当前进程的 AI 会话…', 'Preparing AI session…'))
         : (chatState.error ??
-              (context.isZh ? '当前进程的 AI 会话初始化失败' : 'AI session init failed'));
+              (context.tr('当前进程的 AI 会话初始化失败', 'AI session init failed')));
 
     return Container(
       width: double.infinity,
@@ -1826,7 +1820,7 @@ class _AiOverlayQuoteBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.isZh ? '引用回复' : 'Quoting',
+                  context.tr('引用回复', 'Quoting'),
                   style: TextStyle(
                     fontSize: 11 * scale,
                     fontWeight: FontWeight.w600,
@@ -1851,7 +1845,7 @@ class _AiOverlayQuoteBar extends StatelessWidget {
             onPressed: onDismiss,
             iconSize: 16 * scale,
             visualDensity: VisualDensity.compact,
-            tooltip: context.isZh ? '取消引用' : 'Cancel quote',
+            tooltip: context.tr('取消引用', 'Cancel quote'),
             icon: Icon(
               Icons.close_rounded,
               color: context.colorScheme.onSurfaceVariant,

@@ -547,9 +547,7 @@ class AIConfigSheet extends HookConsumerWidget {
                 _showSheetFeedback(
                   ref,
                   'models',
-                  context.isZh
-                      ? '请先填写 API 地址和 API Key'
-                      : 'Enter API URL and API key first',
+                  context.tr('请先填写 API 地址和 API Key', 'Enter API URL and API key first'),
                   isError: true,
                 );
                 return;
@@ -599,9 +597,7 @@ class AIConfigSheet extends HookConsumerWidget {
                   _showSheetFeedback(
                     ref,
                     'models',
-                    context.isZh
-                        ? '服务端没有返回可用模型'
-                        : 'No models returned by the service',
+                    context.tr('服务端没有返回可用模型', 'No models returned by the service'),
                     isError: true,
                   );
                 }
@@ -653,7 +649,7 @@ class AIConfigSheet extends HookConsumerWidget {
                 DropdownMenuItem<String>(
                   value: savedModelId,
                   child: Text(
-                    '$savedModelId (${context.isZh ? '已保存' : 'saved'})',
+                    '$savedModelId (${context.tr('已保存', 'saved')})',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1041,7 +1037,7 @@ class AIConfigSheet extends HookConsumerWidget {
                             contextMenuBuilder:
                                 _buildPasteAwareTextInputContextMenu,
                             suffixIcon: IconButton(
-                              tooltip: context.isZh ? '粘贴' : 'Paste',
+                              tooltip: context.tr('粘贴', 'Paste'),
                               icon: const Icon(Icons.content_paste_rounded),
                               onPressed: () async {
                                 await _pasteClipboardTextIntoController(
@@ -1182,9 +1178,7 @@ class AIConfigSheet extends HookConsumerWidget {
                               ),
                               SizedBox(width: 12.w),
                               IconButton(
-                                tooltip: context.isZh
-                                    ? '获取模型列表'
-                                    : 'Load models',
+                                tooltip: context.tr('获取模型列表', 'Load models'),
                                 onPressed: modelsLoading.value
                                     ? null
                                     : loadModels,
@@ -1208,21 +1202,15 @@ class AIConfigSheet extends HookConsumerWidget {
                           ),
                           CustomTextField.formBuilder(
                             name: 'assistant_system_prompt',
-                            labelText: context.isZh
-                                ? '系统提示词（可选）'
-                                : 'System prompt (optional)',
-                            hintText: context.isZh
-                                ? '定义助手的角色和回答边界'
-                                : 'Define the assistant role and boundaries',
+                            labelText: context.tr('系统提示词（可选）', 'System prompt (optional)'),
+                            hintText: context.tr('定义助手的角色和回答边界', 'Define the assistant role and boundaries'),
                             maxLines: 3,
                           ),
                           SizedBox(height: 12.h),
                           FormBuilderDropdown<String>(
                             name: 'assistant_context_mode',
                             decoration: InputDecoration(
-                              labelText: context.isZh
-                                  ? '上下文策略'
-                                  : 'Context policy',
+                              labelText: context.tr('上下文策略', 'Context policy'),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
@@ -1258,18 +1246,14 @@ class AIConfigSheet extends HookConsumerWidget {
                             SizedBox(height: 12.h),
                             CustomTextField.formBuilder(
                               name: 'assistant_recent_limit',
-                              labelText: context.isZh
-                                  ? '最近消息数'
-                                  : 'Recent message limit',
+                              labelText: context.tr('最近消息数', 'Recent message limit'),
                               keyboardType: TextInputType.number,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                               ],
                               validator: FormBuilderValidators.required(
                                 errorText: context.l10n.cannotBeEmpty(
-                                  context.isZh
-                                      ? '最近消息数'
-                                      : 'Recent message limit',
+                                  context.tr('最近消息数', 'Recent message limit'),
                                 ),
                               ),
                             ),
@@ -1281,9 +1265,7 @@ class AIConfigSheet extends HookConsumerWidget {
                                 child: FormBuilderDropdown<String>(
                                   name: 'assistant_tool_approval',
                                   decoration: InputDecoration(
-                                    labelText: context.isZh
-                                        ? '工具审批'
-                                        : 'Tool approval',
+                                    labelText: context.tr('工具审批', 'Tool approval'),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
@@ -1306,9 +1288,7 @@ class AIConfigSheet extends HookConsumerWidget {
                               Expanded(
                                 child: CustomTextField.formBuilder(
                                   name: 'assistant_tool_rounds',
-                                  labelText: context.isZh
-                                      ? '工具最大轮数'
-                                      : 'Max tool rounds',
+                                  labelText: context.tr('工具最大轮数', 'Max tool rounds'),
                                   keyboardType: TextInputType.number,
                                   inputFormatters: [
                                     FilteringTextInputFormatter.digitsOnly,
@@ -1320,9 +1300,7 @@ class AIConfigSheet extends HookConsumerWidget {
                           SizedBox(height: 12.h),
                           CustomTextField.formBuilder(
                             name: 'assistant_fallback_context',
-                            labelText: context.isZh
-                                ? '兜底上下文长度（模型未上报时生效）'
-                                : 'Fallback context length (used when the model does not report one)',
+                            labelText: context.tr('兜底上下文长度（模型未上报时生效）', 'Fallback context length (used when the model does not report one)'),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,

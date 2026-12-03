@@ -178,25 +178,15 @@ String _searchValidationToastMessage(
     MemoryToolSearchValidationError.invalidDecimal =>
       context.l10n.memoryToolValidationDecimalInvalid,
     MemoryToolSearchValidationError.invalidGroupSearch =>
-      context.isZh
-          ? '联合搜索格式错误，例：i32:100;i32:200::32'
-          : 'Invalid group search format. Example: i32:100;i32:200::32',
+      context.tr('联合搜索格式错误，例：i32:100;i32:200::32', 'Invalid group search format. Example: i32:100;i32:200::32'),
     MemoryToolSearchValidationError.groupSearchMissingWindow =>
-      context.isZh
-          ? '联合搜索缺少 ::window，例：i32:100;i32:200::32'
-          : 'Group search is missing ::window. Example: i32:100;i32:200::32',
+      context.tr('联合搜索缺少 ::window，例：i32:100;i32:200::32', 'Group search is missing ::window. Example: i32:100;i32:200::32'),
     MemoryToolSearchValidationError.groupSearchInvalidWindow =>
-      context.isZh
-          ? '联合搜索 window 必须是大于 0 的整数。'
-          : 'Group search window must be an integer greater than 0.',
+      context.tr('联合搜索 window 必须是大于 0 的整数。', 'Group search window must be an integer greater than 0.'),
     MemoryToolSearchValidationError.groupSearchWindowTooLarge =>
-      context.isZh
-          ? '联合搜索 window 最大支持 4096 字节。'
-          : 'Group search window supports at most 4096 bytes.',
+      context.tr('联合搜索 window 最大支持 4096 字节。', 'Group search window supports at most 4096 bytes.'),
     MemoryToolSearchValidationError.groupSearchTooFewConditions =>
-      context.isZh
-          ? '联合搜索至少需要两个条件。'
-          : 'Group search requires at least two conditions.',
+      context.tr('联合搜索至少需要两个条件。', 'Group search requires at least two conditions.'),
     MemoryToolSearchValidationError.unsupportedType =>
       context.l10n.memoryToolValidationTypeUnsupported,
   };

@@ -366,7 +366,7 @@ class _MemoryAiPendingLoadingCard extends StatelessWidget {
       ),
       padding: EdgeInsets.all(14 * scale),
       child: Text(
-        context.isZh ? '正在同步实时进度...' : 'Syncing live progress...',
+        context.tr('正在同步实时进度...', 'Syncing live progress...'),
         style: TextStyle(
           fontSize: 11.2 * scale,
           fontWeight: FontWeight.w700,
@@ -849,8 +849,8 @@ class _MemoryAiSearchTaskOverviewCard extends StatelessWidget {
                 _MemoryAiTaskMetricChip(
                   label: context.l10n.memoryToolTaskCancelAction,
                   value: state.canCancel
-                      ? (context.isZh ? '可用' : 'Enabled')
-                      : (context.isZh ? '不可用' : 'Disabled'),
+                      ? (context.tr('可用', 'Enabled'))
+                      : (context.tr('不可用', 'Disabled')),
                 ),
               ],
             ),
@@ -944,7 +944,7 @@ class _MemoryAiPointerScanOverviewCard extends StatelessWidget {
                       Text(
                         (title?.trim().isNotEmpty ?? false)
                             ? title!
-                            : (context.isZh ? '指针扫描任务' : 'Pointer Scan Task'),
+                            : (context.tr('指针扫描任务', 'Pointer Scan Task')),
                         style: TextStyle(
                           fontSize: 12.8 * scale,
                           fontWeight: FontWeight.w900,
@@ -1023,7 +1023,7 @@ class _MemoryAiPointerScanOverviewCard extends StatelessWidget {
                   ),
                 if (state.totalEntries > 0)
                   _MemoryAiTaskMetricChip(
-                    label: context.isZh ? '条目' : 'Entries',
+                    label: context.tr('条目', 'Entries'),
                     value: '${state.processedEntries}/${state.totalEntries}',
                   ),
                 if (state.totalBytes > 0)
@@ -1039,8 +1039,8 @@ class _MemoryAiPointerScanOverviewCard extends StatelessWidget {
                 _MemoryAiTaskMetricChip(
                   label: context.l10n.memoryToolTaskCancelAction,
                   value: state.canCancel
-                      ? (context.isZh ? '可用' : 'Enabled')
-                      : (context.isZh ? '不可用' : 'Disabled'),
+                      ? (context.tr('可用', 'Enabled'))
+                      : (context.tr('不可用', 'Disabled')),
                 ),
               ],
             ),
@@ -1070,7 +1070,7 @@ class _MemoryAiPointerScanTaskCardFromState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _MemoryAiPointerScanOverviewCard(
-      title: context.isZh ? '指针扫描任务' : 'Pointer Scan Task',
+      title: context.tr('指针扫描任务', 'Pointer Scan Task'),
       fields: _buildPointerScanTaskOverviewFields(state),
     );
   }
@@ -1084,7 +1084,7 @@ class _MemoryAiPointerAutoChaseCardFromState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _MemoryAiTaskOverviewCard(
-      title: context.isZh ? '自动追链任务' : 'Pointer Auto Chase',
+      title: context.tr('自动追链任务', 'Pointer Auto Chase'),
       fields: _buildPointerAutoChaseOverviewFields(state),
       tone: const _MemoryAiCardTone(
         accent: Color(0xFF7B61FF),
@@ -2041,13 +2041,13 @@ String _searchTaskHint(BuildContext context, SearchTaskState state) {
 String _searchTaskTerminalHint(BuildContext context, SearchTaskState state) {
   switch (state.status) {
     case SearchTaskStatus.completed:
-      return context.isZh ? '搜索任务已完成' : 'Search task completed';
+      return context.tr('搜索任务已完成', 'Search task completed');
     case SearchTaskStatus.cancelled:
-      return context.isZh ? '搜索任务已取消' : 'Search task canceled';
+      return context.tr('搜索任务已取消', 'Search task canceled');
     case SearchTaskStatus.failed:
-      return context.isZh ? '搜索任务失败' : 'Search task failed';
+      return context.tr('搜索任务失败', 'Search task failed');
     case SearchTaskStatus.idle:
-      return context.isZh ? '当前没有活动搜索任务' : 'No active search task';
+      return context.tr('当前没有活动搜索任务', 'No active search task');
     case SearchTaskStatus.running:
       return context.l10n.memoryToolTaskRunningHint;
   }
@@ -2059,7 +2059,7 @@ String _pointerScanTaskHint(BuildContext context, PointerScanTaskState state) {
     return message;
   }
   if (state.status == SearchTaskStatus.running) {
-    return context.isZh ? '正在持续同步扫基址进度' : 'Pointer scan is running';
+    return context.tr('正在持续同步扫基址进度', 'Pointer scan is running');
   }
   return _pointerScanTaskTerminalHint(context, state);
 }
@@ -2070,15 +2070,15 @@ String _pointerScanTaskTerminalHint(
 ) {
   switch (state.status) {
     case SearchTaskStatus.completed:
-      return context.isZh ? '指针扫描已完成' : 'Pointer scan completed';
+      return context.tr('指针扫描已完成', 'Pointer scan completed');
     case SearchTaskStatus.cancelled:
-      return context.isZh ? '指针扫描已取消' : 'Pointer scan canceled';
+      return context.tr('指针扫描已取消', 'Pointer scan canceled');
     case SearchTaskStatus.failed:
-      return context.isZh ? '指针扫描失败' : 'Pointer scan failed';
+      return context.tr('指针扫描失败', 'Pointer scan failed');
     case SearchTaskStatus.idle:
-      return context.isZh ? '当前没有活动指针扫描任务' : 'No active pointer scan task';
+      return context.tr('当前没有活动指针扫描任务', 'No active pointer scan task');
     case SearchTaskStatus.running:
-      return context.isZh ? '正在持续同步扫基址进度' : 'Pointer scan is running';
+      return context.tr('正在持续同步扫基址进度', 'Pointer scan is running');
   }
 }
 
@@ -2313,7 +2313,7 @@ String _displayTaskValue(BuildContext context, String key, String value) {
           ? '${seconds.toStringAsFixed(seconds >= 10 ? 0 : 1)} 秒'
           : '${seconds.toStringAsFixed(seconds >= 10 ? 0 : 1)} s';
     }
-    return context.isZh ? '${milliseconds} 毫秒' : '${milliseconds} ms';
+    return context.tr('${milliseconds} 毫秒', '${milliseconds} ms', vi: '${milliseconds} mili giây');
   }
   return value;
 }

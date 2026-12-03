@@ -14,6 +14,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class AiApiManualPage extends HookConsumerWidget {
   final String? initialApiType;
@@ -116,8 +117,8 @@ class AiApiManualPage extends HookConsumerWidget {
                 packageName: packageName,
                 systemPrompt: systemPrompt,
                 customTitle: apiType.value == 'frida'
-                    ? (isZh ? 'Frida API 助手' : 'Frida API Assistant')
-                    : (isZh ? 'JsxposedX API 助手' : 'JsxposedX API Assistant'),
+                    ? (appText('Frida API 助手', 'Frida API Assistant'))
+                    : (appText('JsxposedX API 助手', 'JsxposedX API Assistant')),
                 customSubtitle: isZh
                     ? '有任何关于 ${apiType.value == 'frida' ? 'Frida' : 'JsxposedX'} API 的问题都可以问我'
                     : 'Ask me anything about ${apiType.value == 'frida' ? 'Frida' : 'JsxposedX'} API',

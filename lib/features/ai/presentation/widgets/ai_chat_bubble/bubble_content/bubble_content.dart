@@ -578,8 +578,8 @@ class _ThinkingMarkdownContent extends HookWidget {
         : Colors.black.withValues(alpha: 0.035);
     final borderColor = context.colorScheme.primary.withValues(alpha: 0.18);
     final title = state.streaming
-        ? (context.isZh ? '正在思考…' : 'Thinking…')
-        : (context.isZh ? '思考完成' : 'Thinking complete');
+        ? (context.tr('正在思考…', 'Thinking…'))
+        : (context.tr('思考完成', 'Thinking complete'));
     final showAnswerCursor = state.streaming && answerContent.trim().isNotEmpty;
 
     return Column(
@@ -722,9 +722,7 @@ class _ThinkingMarkdownContent extends HookWidget {
         else if (!state.isError && state.streaming) ...[
           SizedBox(height: 8 * scale),
           DotLoadingIndicator(
-            statusText: context.isZh
-                ? 'AI 正在深度思考...'
-                : 'AI is thinking deeply...',
+            statusText: context.tr('AI 正在深度思考...', 'AI is thinking deeply...'),
           ),
         ],
       ],

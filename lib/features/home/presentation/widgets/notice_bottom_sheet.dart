@@ -49,10 +49,8 @@ class NoticeBottomSheet extends HookConsumerWidget {
 
   Widget _buildNoticeCard(BuildContext context, String content) {
     final colorScheme = context.colorScheme;
-    final title = context.isZh ? '最新公告' : 'Latest Notice';
-    final emptyText = context.isZh
-        ? '当前暂无新的公告内容。'
-        : 'No notice available right now.';
+    final title = context.tr('最新公告', 'Latest Notice');
+    final emptyText = context.tr('当前暂无新的公告内容。', 'No notice available right now.');
 
     return Container(
       width: double.infinity,
@@ -107,7 +105,7 @@ class NoticeBottomSheet extends HookConsumerWidget {
       child: FilledButton.icon(
         onPressed: () => _showSponsorDialog(context),
         icon: Icon(Icons.favorite_rounded, size: 18.sp),
-        label: Text(context.isZh ? '立即赞助作者' : 'Sponsor Now'),
+        label: Text(context.tr('立即赞助作者', 'Sponsor Now')),
         style: FilledButton.styleFrom(
           backgroundColor: const Color(0xFFFFD7E6),
           foregroundColor: const Color(0xFFB4235A),
@@ -126,8 +124,8 @@ class NoticeBottomSheet extends HookConsumerWidget {
 
   Future<void> _showSponsorDialog(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final title = context.isZh ? '选择赞助方式' : 'Choose a Sponsor Method';
-    final subtitle = context.isZh ? '感谢支持。' : 'Thanks for the support.';
+    final title = context.tr('选择赞助方式', 'Choose a Sponsor Method');
+    final subtitle = context.tr('感谢支持。', 'Thanks for the support.');
 
     return CustomDialog.show<void>(
       title: Row(
@@ -165,7 +163,7 @@ class NoticeBottomSheet extends HookConsumerWidget {
                 await UrlHelper.openUrlInBrowser(url: _afdianUrl);
               },
               icon: Icon(Icons.favorite_rounded, size: 18.sp),
-              label: Text(context.isZh ? '爱发电' : 'Afdian'),
+              label: Text(context.tr('爱发电', 'Afdian')),
               style: FilledButton.styleFrom(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
                 shape: RoundedRectangleBorder(

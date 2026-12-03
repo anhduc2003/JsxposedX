@@ -13,6 +13,7 @@ import 'package:JsxposedX/features/ai/domain/services/ai_conversation_export_ser
 import 'package:JsxposedX/features/apk_analysis/domain/repositories/apk_analysis_action_repository.dart';
 import 'package:JsxposedX/features/apk_analysis/domain/repositories/apk_analysis_query_repository.dart';
 import 'package:JsxposedX/features/so_analysis/data/datasources/so_analysis_datasource.dart';
+import 'package:JsxposedX/l10n/app_locale.dart';
 
 class ApkReverseAiEnvironment {
   ApkReverseAiEnvironment({
@@ -111,7 +112,7 @@ class ApkReverseAiEnvironment {
     final configuration = AiChatSessionEnvironment(
       id: 'apk_reverse',
       scopeId: packageName,
-      version: 'apk_reverse:${isZh ? "zh" : "en"}:v2',
+      version: 'apk_reverse:${AppLocale.code}:v2',
       systemPrompt: prompt,
       tools: definitions
           .map(

@@ -267,7 +267,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
           return;
         }
         await ToastOverlayMessage.show(
-          context.isZh ? '已切换为数值条目' : 'Converted to value entry',
+          context.tr('已切换为数值条目', 'Converted to value entry'),
           duration: const Duration(milliseconds: 1200),
         );
       } catch (error) {
@@ -292,7 +292,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
           return;
         }
         await ToastOverlayMessage.show(
-          context.isZh ? '已切换为汇编条目' : 'Converted to ASM entry',
+          context.tr('已切换为汇编条目', 'Converted to ASM entry'),
           duration: const Duration(milliseconds: 1200),
         );
       } catch (error) {
@@ -382,7 +382,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
       if (selectedPid == null) {
         return context.l10n.selectApp;
       }
-      final failurePrefix = context.isZh ? '修改失败' : 'Patch failed';
+      final failurePrefix = context.tr('修改失败', 'Patch failed');
       final fallbackErrorMessage = context.l10n.error;
       try {
         final result = await ref
@@ -405,7 +405,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
         activeInstructionEditor.value = null;
         unawaited(
           ToastOverlayMessage.show(
-            context.isZh ? '指令已修改' : 'Instruction patched',
+            context.tr('指令已修改', 'Instruction patched'),
             duration: const Duration(milliseconds: 1200),
           ),
         );
@@ -449,12 +449,10 @@ class MemoryToolSavedTab extends HookConsumerWidget {
           .where((line) => line.isNotEmpty)
           .toList(growable: false);
       if (nonEmptyLines.isEmpty) {
-        return context.isZh ? '指令不能为空' : 'Instruction is required';
+        return context.tr('指令不能为空', 'Instruction is required');
       }
       if (rawLines.any((line) => line.isEmpty) && nonEmptyLines.length > 1) {
-        return context.isZh
-            ? '每一行都要有指令'
-            : 'Each line must contain an instruction';
+        return context.tr('每一行都要有指令', 'Each line must contain an instruction');
       }
 
       late final List<String> instructions;
@@ -466,9 +464,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
       } else if (nonEmptyLines.length == selectedInstructionItems.length) {
         instructions = nonEmptyLines;
       } else {
-        return context.isZh
-            ? '请输入1行，或与选中条目数一致的指令行数'
-            : 'Enter one line, or the same number of instruction lines as selected items';
+        return context.tr('请输入1行，或与选中条目数一致的指令行数', 'Enter one line, or the same number of instruction lines as selected items');
       }
 
       var patchedCount = 0;
@@ -501,13 +497,13 @@ class MemoryToolSavedTab extends HookConsumerWidget {
       }
 
       if (patchedCount == 0) {
-        return context.isZh ? '修改失败' : 'Patch failed';
+        return context.tr('修改失败', 'Patch failed');
       }
 
       activeInstructionBatchEditor.value = null;
       unawaited(
         ToastOverlayMessage.show(
-          context.isZh ? '指令已修改' : 'Instruction patched',
+          context.tr('指令已修改', 'Instruction patched'),
           duration: const Duration(milliseconds: 1200),
         ),
       );
@@ -571,25 +567,25 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                 groups: <MemoryToolResultSelectionActionGroupData>[
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.check_box_rounded,
-                    label: context.isZh ? '选择' : 'Selection',
+                    label: context.tr('选择', 'Selection'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.done_all_rounded,
-                        label: context.isZh ? '全选可见' : 'Select All',
+                        label: context.tr('全选可见', 'Select All'),
                         onTap: totalSavedEntryCount == 0
                             ? null
                             : selectAllVisible,
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.flip_rounded,
-                        label: context.isZh ? '反选' : 'Invert',
+                        label: context.tr('反选', 'Invert'),
                         onTap: totalSavedEntryCount == 0
                             ? null
                             : invertAllVisible,
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.layers_clear_rounded,
-                        label: context.isZh ? '清空选择' : 'Clear Selection',
+                        label: context.tr('清空选择', 'Clear Selection'),
                         onTap: totalSelectedCount == 0
                             ? null
                             : clearAllSelection,
@@ -598,11 +594,11 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.tune_rounded,
-                    label: context.isZh ? '修改' : 'Edit',
+                    label: context.tr('修改', 'Edit'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.edit_rounded,
-                        label: context.isZh ? '批量修改' : 'Batch Edit',
+                        label: context.tr('批量修改', 'Batch Edit'),
                         onTap: canEditSelectedValues
                             ? () {
                                 isBatchEditVisible.value = true;
@@ -620,7 +616,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.undo_rounded,
-                        label: context.isZh ? '恢复上次值' : 'Restore Previous',
+                        label: context.tr('恢复上次值', 'Restore Previous'),
                         onTap: canRestorePrevious && !valueActionState.isLoading
                             ? () async {
                                 if (selectedValueItems.isNotEmpty) {
@@ -642,11 +638,11 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.construction_rounded,
-                    label: context.isZh ? '工具' : 'Tools',
+                    label: context.tr('工具', 'Tools'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.calculate_outlined,
-                        label: context.isZh ? '计算器' : 'Calculator',
+                        label: context.tr('计算器', 'Calculator'),
                         onTap: canCalculateSelectedResults
                             ? () {
                                 isCalculatorVisible.value = true;
@@ -655,7 +651,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.link_rounded,
-                        label: context.isZh ? '复制联合特征链' : 'Copy Chain',
+                        label: context.tr('复制联合特征链', 'Copy Chain'),
                         onTap: selectedValueItems.length >= 2
                             ? () {
                                 isGroupSearchChainVisible.value = true;
@@ -666,11 +662,11 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.ios_share_rounded,
-                    label: context.isZh ? '导出与删除' : 'Export & Delete',
+                    label: context.tr('导出与删除', 'Export & Delete'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.outbox_rounded,
-                        label: context.isZh ? '导出' : 'Export',
+                        label: context.tr('导出', 'Export'),
                         onTap: selectedItems.isEmpty
                             ? null
                             : () async {
@@ -679,7 +675,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                       ),
                       MemoryToolResultSelectionActionData(
                         icon: Icons.delete_sweep_rounded,
-                        label: context.isZh ? '删除选中' : 'Delete Selected',
+                        label: context.tr('删除选中', 'Delete Selected'),
                         onTap: selectedItems.isEmpty
                             ? null
                             : () {
@@ -709,11 +705,11 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                   ),
                   MemoryToolResultSelectionActionGroupData(
                     icon: Icons.tune_rounded,
-                    label: context.isZh ? '设置' : 'Settings',
+                    label: context.tr('设置', 'Settings'),
                     actions: <MemoryToolResultSelectionActionData>[
                       MemoryToolResultSelectionActionData(
                         icon: Icons.settings_rounded,
-                        label: context.isZh ? '配置' : 'Config',
+                        label: context.tr('配置', 'Config'),
                         onTap: () {
                           isToolConfigVisible.value = true;
                         },
@@ -866,7 +862,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.bug_report_rounded,
-                  title: context.isZh ? '断点调试' : 'Breakpoint Debug',
+                  title: context.tr('断点调试', 'Breakpoint Debug'),
                   onTap: () async {
                     activeActionDialog.value = null;
                     activeBreakpointDialog.value = dialog.item;
@@ -882,9 +878,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.preview_rounded,
-                  title: context.isZh
-                      ? '以数值预览此地址'
-                      : 'Preview This Address as Value',
+                  title: context.tr('以数值预览此地址', 'Preview This Address as Value'),
                   onTap: () async {
                     await previewSavedItemAsValue(dialog.item);
                     activeActionDialog.value = null;
@@ -892,9 +886,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.code_rounded,
-                  title: context.isZh
-                      ? '以汇编预览此地址'
-                      : 'Preview This Address as ASM',
+                  title: context.tr('以汇编预览此地址', 'Preview This Address as ASM'),
                   onTap: () async {
                     await previewSavedItemAsInstruction(dialog.item);
                     activeActionDialog.value = null;
@@ -902,7 +894,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.swap_horiz_rounded,
-                  title: context.isZh ? '切换为数值条目' : 'Convert to Value Entry',
+                  title: context.tr('切换为数值条目', 'Convert to Value Entry'),
                   onTap: () async {
                     await convertSavedItemToValue(dialog.item);
                     activeActionDialog.value = null;
@@ -910,7 +902,7 @@ class MemoryToolSavedTab extends HookConsumerWidget {
                 ),
                 MemoryToolSearchResultActionItemData(
                   icon: Icons.memory_rounded,
-                  title: context.isZh ? '切换为汇编条目' : 'Convert to ASM Entry',
+                  title: context.tr('切换为汇编条目', 'Convert to ASM Entry'),
                   onTap: () async {
                     await convertSavedItemToInstruction(dialog.item);
                     activeActionDialog.value = null;

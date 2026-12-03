@@ -158,7 +158,7 @@ class SettingsTab extends HookConsumerWidget {
               const SettingsDivider(),
               SettingsTile(
                 icon: Icons.qr_code_rounded,
-                title: context.isZh ? '微信公众号' : 'WeChat Channel',
+                title: context.tr('微信公众号', 'WeChat Channel'),
                 onTap: () => _showWechatDialog(context),
               ),
             ],
@@ -180,7 +180,7 @@ class SettingsTab extends HookConsumerWidget {
               SettingsTile(
                 icon: Icons.public_rounded,
                 title: context.isChinese ? "官网" : "Site",
-                subtitle: context.isZh ? '获取最新教程' : 'tutorials',
+                subtitle: context.tr('获取最新教程', 'tutorials'),
                 onTap: () => UrlHelper.openUrlInBrowser(url: _projectUrl),
               ),
               const SettingsDivider(),
@@ -219,9 +219,7 @@ class SettingsTab extends HookConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.isZh
-                    ? '选择一个平台，继续关注作者的最新内容与动态。'
-                    : 'Choose a platform to keep up with the latest creator updates.',
+                context.tr('选择一个平台，继续关注作者的最新内容与动态。', 'Choose a platform to keep up with the latest creator updates.'),
                 style: context.textTheme.bodyMedium?.copyWith(
                   height: 1.5,
                   color: colorScheme.onSurfaceVariant,
@@ -266,7 +264,7 @@ class SettingsTab extends HookConsumerWidget {
 
   Future<void> _showWechatDialog(BuildContext context) {
     return CustomDialog.show<void>(
-      title: Text(context.isZh ? '微信公众号' : 'WeChat Channel'),
+      title: Text(context.tr('微信公众号', 'WeChat Channel')),
       hasClose: true,
       width: 0.88.sw,
       child: Column(
@@ -638,7 +636,7 @@ class _CreatorLinkCard extends StatelessWidget {
               ),
               SizedBox(height: 4.h),
               Text(
-                context.isZh ? '点击打开' : 'Tap to open',
+                context.tr('点击打开', 'Tap to open'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: context.textTheme.bodySmall?.copyWith(

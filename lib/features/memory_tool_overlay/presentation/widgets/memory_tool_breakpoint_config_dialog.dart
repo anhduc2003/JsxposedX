@@ -56,7 +56,7 @@ class MemoryToolBreakpointConfigDialog extends HookWidget {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      context.isZh ? '创建断点' : 'Create Breakpoint',
+                      context.tr('创建断点', 'Create Breakpoint'),
                       style: context.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w900,
                       ),
@@ -76,7 +76,7 @@ class MemoryToolBreakpointConfigDialog extends HookWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      _Label(text: context.isZh ? '类型' : 'Access'),
+                      _Label(text: context.tr('类型', 'Access')),
                       SizedBox(height: 8.r),
                       Wrap(
                         spacing: 8.r,
@@ -96,7 +96,7 @@ class MemoryToolBreakpointConfigDialog extends HookWidget {
                             .toList(growable: false),
                       ),
                       SizedBox(height: 12.r),
-                      _Label(text: context.isZh ? '长度' : 'Length'),
+                      _Label(text: context.tr('长度', 'Length')),
                       SizedBox(height: 8.r),
                       Wrap(
                         spacing: 8.r,
@@ -120,7 +120,7 @@ class MemoryToolBreakpointConfigDialog extends HookWidget {
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          context.isZh ? '命中后暂停程序' : 'Pause on hit',
+                          context.tr('命中后暂停程序', 'Pause on hit'),
                           style: context.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -141,7 +141,7 @@ class MemoryToolBreakpointConfigDialog extends HookWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: isSubmitting.value ? null : onClose,
-                      child: Text(context.isZh ? '取消' : 'Cancel'),
+                      child: Text(context.tr('取消', 'Cancel')),
                     ),
                   ),
                   SizedBox(width: 10.r),
@@ -167,7 +167,7 @@ class MemoryToolBreakpointConfigDialog extends HookWidget {
                                 isSubmitting.value = false;
                               }
                             },
-                      child: Text(context.isZh ? '创建' : 'Create'),
+                      child: Text(context.tr('创建', 'Create')),
                     ),
                   ),
                 ],
@@ -219,10 +219,10 @@ class MemoryToolBreakpointConfigDialog extends HookWidget {
     MemoryBreakpointAccessType type,
   ) {
     return switch (type) {
-      MemoryBreakpointAccessType.read => context.isZh ? '读' : 'Read',
-      MemoryBreakpointAccessType.write => context.isZh ? '写' : 'Write',
+      MemoryBreakpointAccessType.read => context.tr('读', 'Read'),
+      MemoryBreakpointAccessType.write => context.tr('写', 'Write'),
       MemoryBreakpointAccessType.readWrite =>
-        context.isZh ? '读写' : 'Read/Write',
+        context.tr('读写', 'Read/Write'),
     };
   }
 }

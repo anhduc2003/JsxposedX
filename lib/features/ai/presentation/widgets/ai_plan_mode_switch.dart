@@ -63,7 +63,7 @@ class AiPlanModeSwitch extends HookConsumerWidget {
               ),
               SizedBox(width: 6.w),
               Text(
-                context.isZh ? '计划模式' : 'Plan mode',
+                context.tr('计划模式', 'Plan mode'),
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w500,

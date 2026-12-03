@@ -66,7 +66,7 @@ class AiAskModeSwitch extends HookConsumerWidget {
               ),
               SizedBox(width: 6.w),
               Text(
-                context.isZh ? '问答模式' : 'Ask mode',
+                context.tr('问答模式', 'Ask mode'),
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w500,

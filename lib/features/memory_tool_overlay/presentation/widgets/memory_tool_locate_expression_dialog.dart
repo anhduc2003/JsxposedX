@@ -111,14 +111,14 @@ class MemoryToolLocateExpressionDialog extends HookWidget {
   }
 
   String _resolveDialogTitle(BuildContext context) {
-    return context.isZh ? '表达式定位' : 'Locate by Expression';
+    return context.tr('表达式定位', 'Locate by Expression');
   }
 
   String _resolveFieldLabel(BuildContext context) {
-    return context.isZh ? '表达式' : 'Expression';
+    return context.tr('表达式', 'Expression');
   }
 
   String _resolveInvalidExpressionText(BuildContext context) {
-    return context.isZh ? '表达式格式无效' : 'Invalid expression format';
+    return context.tr('表达式格式无效', 'Invalid expression format');
   }
 }

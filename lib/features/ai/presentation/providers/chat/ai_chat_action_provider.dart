@@ -36,6 +36,7 @@ import 'package:uuid/uuid.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_system_models.dart'
     as standard;
 import 'package:JsxposedX/features/ai/domain/ports/ai_tool_executor.dart';
+import 'package:JsxposedX/features/ai/data/prompts/system_prompts.dart';
 
 part 'ai_chat_action_provider.g.dart';
 
@@ -611,7 +612,7 @@ class AiChatAction extends _$AiChatAction {
 
   /// 组合当前生效的会话系统规则：基础系统提示 + 计划模式约束 + 问答模式约束。
   String _buildSessionRules() {
-    return AiAskPrompt.systemRules(
+    final rules = AiAskPrompt.systemRules(
       baseRules: AiPlanPrompt.systemRules(
         baseRules: state.systemPrompt ?? '',
         enabled: state.planModeEnabled,
@@ -620,6 +621,7 @@ class AiChatAction extends _$AiChatAction {
       enabled: state.askModeEnabled,
       isZh: _resolveIsZh(),
     );
+    return SystemPrompts.withResponseLanguage(rules);
   }
 
   /// 切换计划模式：更新系统规则，并让当前会话在下一轮请求中生效。

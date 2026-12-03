@@ -226,9 +226,7 @@ class _XposedScriptRow extends ConsumerWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              context.isZh
-                                  ? '脚本正在运行，请先停用'
-                                  : 'The script is running. Stop it before deleting it.',
+                              context.tr('脚本正在运行，请先停用', 'The script is running. Stop it before deleting it.'),
                             ),
                           ),
                         );

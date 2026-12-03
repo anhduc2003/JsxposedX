@@ -381,7 +381,7 @@ class AiChatInput extends HookConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         PopupMenuButton<_AiInputMenuAction>(
-                          tooltip: context.isZh ? '添加内容' : 'Add content',
+                          tooltip: context.tr('添加内容', 'Add content'),
                           offset: Offset(0, -180 * scopeScale),
                           padding: EdgeInsets.zero,
                           constraints: BoxConstraints(
@@ -415,32 +415,24 @@ class AiChatInput extends HookConsumerWidget {
                               enabled: hasContextDetails,
                               child: _AiInputMenuItem(
                                 icon: Icons.subject_rounded,
-                                title: context.isZh
-                                    ? '查看对话上下文'
-                                    : 'View conversation context',
-                                subtitle: context.isZh
-                                    ? '预览自动压缩后的对话上下文'
-                                    : 'Preview the current compressed context',
+                                title: context.tr('查看对话上下文', 'View conversation context'),
+                                subtitle: context.tr('预览自动压缩后的对话上下文', 'Preview the current compressed context'),
                               ),
                             ),
                             PopupMenuItem(
                               value: _AiInputMenuAction.uploadImage,
                               child: _AiInputMenuItem(
                                 icon: Icons.add_photo_alternate_outlined,
-                                title: context.isZh ? '添加图片' : 'Add image',
-                                subtitle: context.isZh
-                                    ? '添加图片到待发送附件'
-                                    : 'Add an image as a pending attachment',
+                                title: context.tr('添加图片', 'Add image'),
+                                subtitle: context.tr('添加图片到待发送附件', 'Add an image as a pending attachment'),
                               ),
                             ),
                             PopupMenuItem(
                               value: _AiInputMenuAction.uploadFile,
                               child: _AiInputMenuItem(
                                 icon: Icons.note_add_outlined,
-                                title: context.isZh ? '添加文件' : 'Add file',
-                                subtitle: context.isZh
-                                    ? '添加文件到待发送附件'
-                                    : 'Add a file as a pending attachment',
+                                title: context.tr('添加文件', 'Add file'),
+                                subtitle: context.tr('添加文件到待发送附件', 'Add a file as a pending attachment'),
                               ),
                             ),
                           ],

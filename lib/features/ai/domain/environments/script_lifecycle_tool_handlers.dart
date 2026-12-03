@@ -7,6 +7,7 @@ import 'package:JsxposedX/features/ai/domain/models/ai_tool_call.dart';
 import 'package:JsxposedX/features/ai/domain/repositories/script_log_repository.dart';
 import 'package:JsxposedX/generated/pinia.g.dart';
 import 'package:JsxposedX/generated/project.g.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 // ═══ Xposed Hook 模板常量（严格对齐 JsSugar.kt 的真实签名） ═══
 //
@@ -239,9 +240,7 @@ abstract class ScriptLifecycleToolHandler implements AiChatToolHandler {
   void _requirePackage() {
     if (_pkg.isEmpty) {
       throw ArgumentError(
-        _isZh
-            ? '当前无目标应用，请先在 APK 逆向会话中打开一个应用'
-            : 'No target app. Please open an APK in an APK reverse session first.',
+        appText('当前无目标应用，请先在 APK 逆向会话中打开一个应用', 'No target app. Please open an APK in an APK reverse session first.'),
       );
     }
   }
@@ -291,7 +290,7 @@ abstract class ScriptLifecycleToolHandler implements AiChatToolHandler {
     final conversationId = context.conversationBinding.conversationId;
     if (conversationId == null || conversationId.isEmpty) {
       throw StateError(
-        _isZh ? '当前会话无法关联脚本运行' : 'No conversation is bound to this script run.',
+        appText('当前会话无法关联脚本运行', 'No conversation is bound to this script run.'),
       );
     }
 
@@ -413,9 +412,7 @@ class GetScriptLogsHandler extends ScriptLifecycleToolHandler {
   }) async {
     final conversationId = context.conversationBinding.conversationId;
     if (conversationId == null || conversationId.isEmpty) {
-      return _isZh
-          ? '当前会话暂无脚本日志。'
-          : 'No script logs for the current conversation.';
+      return appText('当前会话暂无脚本日志。', 'No script logs for the current conversation.');
     }
     final before = DateTime.tryParse(call.getString('before'))?.toUtc();
     final beforeId = call.getInt('beforeId');
@@ -455,9 +452,7 @@ class GetScriptLogsHandler extends ScriptLifecycleToolHandler {
       );
     }
     if (logs.isEmpty) {
-      return _isZh
-          ? '当前会话暂无匹配的脚本日志。若脚本使用独立运行记录，请同时提供 scriptName。'
-          : 'No matching script logs. For standalone runs, provide scriptName.';
+      return appText('当前会话暂无匹配的脚本日志。若脚本使用独立运行记录，请同时提供 scriptName。', 'No matching script logs. For standalone runs, provide scriptName.');
     }
     return logs
         .map((log) {
@@ -664,9 +659,7 @@ class SaveScriptHandler extends ScriptLifecycleToolHandler {
       
       if (cachedCode == null || cachedCode.isEmpty) {
         throw ArgumentError(
-          _isZh
-              ? '未找到最近生成的脚本，请先生成脚本或直接传入完整参数'
-              : 'No recently generated script found. Generate a script first or pass all parameters.',
+          appText('未找到最近生成的脚本，请先生成脚本或直接传入完整参数', 'No recently generated script found. Generate a script first or pass all parameters.'),
         );
       }
       
@@ -766,9 +759,7 @@ class SaveScriptHandler extends ScriptLifecycleToolHandler {
           : await _projectNative.readJsScript(_pkg, finalName);
       if (savedCode.trim() != code.trim()) {
         throw StateError(
-          _isZh
-              ? '脚本写入后校验失败，磁盘内容与提交内容不一致'
-              : 'Post-write verification failed: saved content differs from submitted code',
+          appText('脚本写入后校验失败，磁盘内容与提交内容不一致', 'Post-write verification failed: saved content differs from submitted code'),
         );
       }
       await _piniaNative.setBool(key: toggleKey, value: true);
@@ -820,13 +811,13 @@ class ListScriptsHandler extends ScriptLifecycleToolHandler {
     }
 
     if (showFrida) {
-      buf.writeln(_isZh ? '### Frida 脚本' : '### Frida Scripts');
+      buf.writeln(appText('### Frida 脚本', '### Frida Scripts'));
       try {
         final fridaScripts = _normalizeScripts(
           await _projectNative.getFridaScripts(_pkg),
         );
         if (fridaScripts.isEmpty) {
-          buf.writeln(_isZh ? '（无）\n' : '(none)\n');
+          buf.writeln(appText('（无）\n', '(none)\n'));
         } else {
           for (final script in fridaScripts) {
             final enabled = await _piniaNative.getBool(
@@ -834,24 +825,24 @@ class ListScriptsHandler extends ScriptLifecycleToolHandler {
               defaultValue: false,
             );
             buf.writeln(
-              '- ${script.name} ${enabled ? (_isZh ? '✅ 启用' : '✅ enabled') : (_isZh ? '⏸️ 停用' : '⏸️ disabled')}',
+              '- ${script.name} ${enabled ? (appText('✅ 启用', '✅ enabled')) : (appText('⏸️ 停用', '⏸️ disabled'))}',
             );
           }
           buf.writeln();
         }
       } catch (e) {
-        buf.writeln('${_isZh ? '加载失败' : 'Load failed'}: $e\n');
+        buf.writeln('${appText('加载失败', 'Load failed')}: $e\n');
       }
     }
 
     if (showXposed) {
-      buf.writeln(_isZh ? '### Xposed 脚本' : '### Xposed Scripts');
+      buf.writeln(appText('### Xposed 脚本', '### Xposed Scripts'));
       try {
         final xposedScripts = _normalizeScripts(
           await _projectNative.getJsScripts(_pkg),
         );
         if (xposedScripts.isEmpty) {
-          buf.writeln(_isZh ? '（无）\n' : '(none)\n');
+          buf.writeln(appText('（无）\n', '(none)\n'));
         } else {
           for (final script in xposedScripts) {
             final enabled = await _piniaNative.getBool(
@@ -859,13 +850,13 @@ class ListScriptsHandler extends ScriptLifecycleToolHandler {
               defaultValue: false,
             );
             buf.writeln(
-              '- ${script.name} ${enabled ? (_isZh ? '✅ 启用' : '✅ enabled') : (_isZh ? '⏸️ 停用' : '⏸️ disabled')}',
+              '- ${script.name} ${enabled ? (appText('✅ 启用', '✅ enabled')) : (appText('⏸️ 停用', '⏸️ disabled'))}',
             );
           }
           buf.writeln();
         }
       } catch (e) {
-        buf.writeln('${_isZh ? '加载失败' : 'Load failed'}: $e\n');
+        buf.writeln('${appText('加载失败', 'Load failed')}: $e\n');
       }
     }
 
@@ -967,9 +958,7 @@ class ValidateScriptHandler extends ScriptLifecycleToolHandler {
       final cached = context.conversationBinding.lastGeneratedCode;
       if (cached == null || cached.isEmpty) {
         throw ArgumentError(
-          _isZh
-              ? '未找到最近生成的脚本，请先生成脚本或直接传入 code 参数'
-              : 'No recently generated script found. Generate a script first or pass the code parameter.',
+          appText('未找到最近生成的脚本，请先生成脚本或直接传入 code 参数', 'No recently generated script found. Generate a script first or pass the code parameter.'),
         );
       }
       code = cached;
@@ -989,9 +978,7 @@ class ValidateScriptHandler extends ScriptLifecycleToolHandler {
     _checkSyntax(code, engine, issues);
 
     if (issues.isEmpty) {
-      return _isZh
-          ? '校验通过，未发现语法问题。'
-          : 'Validation passed, no syntax issues found.';
+      return appText('校验通过，未发现语法问题。', 'Validation passed, no syntax issues found.');
     }
 
     final buf = StringBuffer();
@@ -1032,17 +1019,17 @@ class ValidateScriptHandler extends ScriptLifecycleToolHandler {
     }
     if (brace != 0) {
       issues.add(
-        '${_isZh ? "花括号 {}" : "Braces {}"} ${_isZh ? "不匹配" : "unmatched"} (差值/$brace)',
+        '${appText("花括号 {}", "Braces {}")} ${appText("不匹配", "unmatched")} (差值/$brace)',
       );
     }
     if (bracket != 0) {
       issues.add(
-        '${_isZh ? "方括号 []" : "Brackets []"} ${_isZh ? "不匹配" : "unmatched"} (差值/$bracket)',
+        '${appText("方括号 []", "Brackets []")} ${appText("不匹配", "unmatched")} (差值/$bracket)',
       );
     }
     if (paren != 0) {
       issues.add(
-        '${_isZh ? "圆括号 ()" : "Parentheses ()"} ${_isZh ? "不匹配" : "unmatched"} (差值/$paren)',
+        '${appText("圆括号 ()", "Parentheses ()")} ${appText("不匹配", "unmatched")} (差值/$paren)',
       );
     }
   }
@@ -1060,26 +1047,22 @@ class ValidateScriptHandler extends ScriptLifecycleToolHandler {
         if (c == '`' && !inSingle && !inDouble) inBacktick = !inBacktick;
       }
     }
-    if (inSingle) issues.add(_isZh ? '单引号未闭合' : 'Unclosed single quote');
-    if (inDouble) issues.add(_isZh ? '双引号未闭合' : 'Unclosed double quote');
+    if (inSingle) issues.add(appText('单引号未闭合', 'Unclosed single quote'));
+    if (inDouble) issues.add(appText('双引号未闭合', 'Unclosed double quote'));
     if (inBacktick) {
-      issues.add(_isZh ? '模板字符串未闭合' : 'Unclosed template literal');
+      issues.add(appText('模板字符串未闭合', 'Unclosed template literal'));
     }
   }
 
   void _checkKeywords(String code, List<String> issues) {
     if (code.contains('```')) {
       issues.add(
-        _isZh
-            ? '脚本包含 Markdown 代码围栏，请只提交纯 JavaScript'
-            : 'Script contains Markdown fences; submit plain JavaScript only.',
+        appText('脚本包含 Markdown 代码围栏，请只提交纯 JavaScript', 'Script contains Markdown fences; submit plain JavaScript only.'),
       );
     }
     if (RegExp(r'\bTODO\b|自定义返回值|添加业务逻辑|处理参数|处理返回值').hasMatch(code)) {
       issues.add(
-        _isZh
-            ? '脚本仍包含 TODO 或占位逻辑，请提交完整可运行实现'
-            : 'Script still contains TODO or placeholder logic; submit a complete runnable implementation.',
+        appText('脚本仍包含 TODO 或占位逻辑，请提交完整可运行实现', 'Script still contains TODO or placeholder logic; submit a complete runnable implementation.'),
       );
     }
     // Fx 糖特有校验
@@ -1088,17 +1071,13 @@ class ValidateScriptHandler extends ScriptLifecycleToolHandler {
         code.contains('Java.cast(') ||
         code.contains('Interceptor.attach(')) {
       issues.add(
-        _isZh
-            ? '发现原生 Frida API，请使用 Fx 糖 API (Fx.use/Fx.hookNative/Fx.interceptor) 替代'
-            : 'Found raw Frida API. Use Fx sugar APIs (Fx.use/Fx.hookNative/Fx.interceptor) instead.',
+        appText('发现原生 Frida API，请使用 Fx 糖 API (Fx.use/Fx.hookNative/Fx.interceptor) 替代', 'Found raw Frida API. Use Fx sugar APIs (Fx.use/Fx.hookNative/Fx.interceptor) instead.'),
       );
     }
     // Jx 糖特有校验
     if (code.contains('XposedBridge') || code.contains('XposedHelpers')) {
       issues.add(
-        _isZh
-            ? '发现原生 Xposed API，请使用 Jx 糖 API (Jx.use) 替代'
-            : 'Found raw Xposed API. Use Jx sugar API (Jx.use) instead.',
+        appText('发现原生 Xposed API，请使用 Jx 糖 API (Jx.use) 替代', 'Found raw Xposed API. Use Jx sugar API (Jx.use) instead.'),
       );
     }
   }
@@ -1110,9 +1089,7 @@ class ValidateScriptHandler extends ScriptLifecycleToolHandler {
       // 不应出现在脚本体内容里。若模型把它写进代码，提示移除。
       if (code.contains('[tradition]')) {
         issues.add(
-          _isZh
-              ? '[tradition] 前缀由 save_script 自动添加，请从脚本内容中移除'
-              : 'The [tradition] prefix is added automatically by save_script; remove it from the script body',
+          appText('[tradition] 前缀由 save_script 自动添加，请从脚本内容中移除', 'The [tradition] prefix is added automatically by save_script; remove it from the script body'),
         );
       }
     }
@@ -1151,7 +1128,7 @@ class ReadScriptHandler extends ScriptLifecycleToolHandler {
     );
     if (_findScriptPath(scripts, fileName) == null) {
       throw ArgumentError(
-        '${_isZh ? "脚本 $fileName 不存在" : "Script $fileName not found"}',
+        appText('脚本 $fileName 不存在', 'Script $fileName not found', vi: 'Script $fileName không tồn tại'),
       );
     }
 
@@ -1192,13 +1169,13 @@ class DeleteScriptHandler extends ScriptLifecycleToolHandler {
     if (fileName.isEmpty) throw ArgumentError('fileName 不能为空');
     if (!confirm) {
       throw ArgumentError(
-        _isZh ? '删除操作需 confirm=true 确认' : 'Delete requires confirm=true',
+        appText('删除操作需 confirm=true 确认', 'Delete requires confirm=true'),
       );
     }
 
     if (_reservedNames.contains(fileName)) {
       throw ArgumentError(
-        _isZh ? '不能删除保留文件 $fileName' : 'Cannot delete reserved file $fileName',
+        appText('不能删除保留文件 $fileName', 'Cannot delete reserved file $fileName', vi: 'Không thể xóa tệp được bảo vệ $fileName'),
       );
     }
 
@@ -1209,7 +1186,7 @@ class DeleteScriptHandler extends ScriptLifecycleToolHandler {
     );
     if (_findScriptPath(scripts, fileName) == null) {
       throw ArgumentError(
-        '${_isZh ? "脚本 $fileName 不存在" : "Script $fileName not found"}',
+        appText('脚本 $fileName 不存在', 'Script $fileName not found', vi: 'Script $fileName không tồn tại'),
       );
     }
 
@@ -1242,6 +1219,6 @@ class DeleteScriptHandler extends ScriptLifecycleToolHandler {
       await _piniaNative.remove(key: contextKey);
     }
 
-    return _isZh ? '脚本 $fileName 已删除' : 'Script $fileName deleted';
+    return appText('脚本 $fileName 已删除', 'Script $fileName deleted', vi: 'Đã xóa script $fileName');
   }
 }

@@ -14,6 +14,7 @@ import 'package:JsxposedX/features/ai/domain/repositories/ai_catalog_repository.
 import 'package:JsxposedX/features/ai/domain/repositories/ai_conversation_repository.dart';
 import 'package:JsxposedX/features/ai/domain/services/ai_question_parser.dart';
 import 'package:JsxposedX/features/ai/presentation/providers/ask/ai_ask_provider.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class AiChatSessionController {
   AiChatSessionController({
@@ -207,7 +208,7 @@ class AiChatSessionController {
   Future<void> continueFromInterruption({required bool isZh}) async {
     await initialize();
     _ensureCanStart();
-    final keyword = isZh ? '继续' : 'Continue';
+    final keyword = appText('继续', 'Continue');
     final createdAt = _now().toUtc();
     final userMessage = AiMessage(
       id: _idFactory(),
