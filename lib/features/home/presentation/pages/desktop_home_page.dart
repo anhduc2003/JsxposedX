@@ -326,13 +326,17 @@ class _DesktopSettingsView extends HookConsumerWidget {
                           context.l10n.desktopSettingsDisplayLanguage,
                         ),
                         subtitle: Text(
-                          Localizations.localeOf(context).languageCode == 'en'
-                              ? context.l10n.english
-                              : context.l10n.chinese,
+                          AppLocale.nativeNames[context.languageCode] ??
+                              context.l10n.chinese,
                         ),
-                        trailing: const Icon(Icons.swap_horiz),
-                        onTap: () =>
-                            ref.read(desktopLocaleProvider.notifier).toggle(),
+                        trailing: const Icon(Icons.translate),
+                        onTap: () => LanguagePicker.show(
+                          context,
+                          currentCode: context.languageCode,
+                          onSelected: (code) => ref
+                              .read(desktopLocaleProvider.notifier)
+                              .setLanguage(code),
+                        ),
                       ),
                     ],
                   ),

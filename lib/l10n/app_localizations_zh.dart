@@ -397,6 +397,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get english => 'English';
 
   @override
+  String get vietnamese => '越南语';
+
+  @override
   String get confirm => '确认';
 
   @override

@@ -202,9 +202,15 @@
   "desktopDeviceSummary": "{manufacturer} · API {api} · {abi}",
   "@desktopDeviceSummary": {
     "placeholders": {
-      "manufacturer": {"type": "String"},
-      "api": {"type": "String"},
-      "abi": {"type": "String"}
+      "manufacturer": {
+        "type": "String"
+      },
+      "api": {
+        "type": "String"
+      },
+      "abi": {
+        "type": "String"
+      }
     }
   },
   "desktopDeviceCapabilities": "Capabilities",
@@ -229,7 +235,11 @@
   "desktopOutputEmpty": "Runtime logs will appear here in real time.",
   "desktopOutputRequestCompleted": "Request {requestId} completed",
   "@desktopOutputRequestCompleted": {
-    "placeholders": {"requestId": {"type": "String"}}
+    "placeholders": {
+      "requestId": {
+        "type": "String"
+      }
+    }
   },
   "desktopOutputExpand": "Expand output panel",
   "desktopOutputCollapse": "Collapse output panel",
@@ -247,8 +257,12 @@
   "desktopStatusDeviceInfo": "API {api} · {abi}",
   "@desktopStatusDeviceInfo": {
     "placeholders": {
-      "api": {"type": "String"},
-      "abi": {"type": "String"}
+      "api": {
+        "type": "String"
+      },
+      "abi": {
+        "type": "String"
+      }
     }
   },
   "appSubtitle": "Cross-platform Hook debugging tool based on Xposed Frida",
@@ -363,6 +377,7 @@
   "@english": {
     "description": "English"
   },
+  "vietnamese": "Vietnamese",
   "confirm": "Confirm",
   "@confirm": {
     "description": "Confirm button"
@@ -607,7 +622,6 @@
   "needRootPermission": "You must grant Root permission",
   "pleaseActivateXposed": "Please activate Xposed first",
   "initFrida": "Initialize Frida",
-
   "homeTitleAI": "AI",
   "homeTitleRoot": "Root",
   "homeTitleXposed": "Xposed",
@@ -634,8 +648,12 @@
   "loadedCount": "Loaded: {loaded} / Match: {total}",
   "@loadedCount": {
     "placeholders": {
-      "loaded": { "type": "int" },
-      "total": { "type": "int" }
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "systemAppLabel": "System",
@@ -653,22 +671,18 @@
   "fridaProject": "Frida Project",
   "quickFunctions": "Quick Functions",
   "aiReverse": "AI Cracker",
-
   "qfPageTitle": "Quick Functions",
   "qfSectionBasic": "Basic",
   "qfSectionEnv": "Environment",
   "qfSectionCrypto": "Crypto Analysis",
-
   "qfRemoveDialogs": "Remove Dialogs",
   "qfRemoveScreenshotDetection": "Bypass Screenshot/Recording Detection",
   "qfRemoveCaptureDetection": "Bypass Capture Detection",
   "qfInjectTip": "Injection Tip",
   "qfModifiedVersion": "Remove Updates",
-
   "qfHideXposed": "Hide Xposed",
   "qfHideRoot": "Hide Root",
   "qfHideApps": "Hide App List",
-
   "qfAlgorithmicTracking": "Algorithm Tracking",
   "keywordManagement": "Keyword Management",
   "addKeyword": "Add Keyword",
@@ -798,7 +812,11 @@
   "aiSearchNoResults": "No matching messages",
   "aiSearchResultCount": "{count} matches",
   "@aiSearchResultCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "aiSearchRoleUser": "Me",
   "aiSearchRoleAssistant": "AI",
@@ -807,13 +825,21 @@
   "aiSearchMessageNotFound": "This message is not in the loaded conversation",
   "aiToolUnknown": "Unknown tool: {toolName}",
   "@aiToolUnknown": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiToolCallFailed": "Tool call failed. Please send keyword 'continue' to retry",
   "aiToolCalling": "Calling tool...",
   "aiToolReading": "Reading {toolName}...",
   "@aiToolReading": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiToolNameManifest": "Manifest",
   "aiToolNameDecompile": "Decompile",
@@ -856,7 +882,11 @@
   "aiConfigDelete": "Delete config",
   "aiConfigDeleteConfirm": "Delete config '{name}'?",
   "@aiConfigDeleteConfirm": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "aiApiType": "API Type",
   "aiApiTypeOpenAI": "OpenAI Compatible",
@@ -872,13 +902,17 @@
   "aiCurrentStatus": "Status: {status}",
   "@aiCurrentStatus": {
     "placeholders": {
-      "status": { "type": "String" }
+      "status": {
+        "type": "String"
+      }
     }
   },
   "aiCurrentInterface": "Current endpoint: {name}",
   "@aiCurrentInterface": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "terminal": "Terminal",
@@ -925,13 +959,11 @@
   "apiManual": "Manual",
   "aiApiManualTitle": "API AI Assistant",
   "aiApiManualSubtitle": "Ask me about JsxposedX API usage",
-
   "visualEditorTab": "Visual",
   "codeEditorTab": "Code",
   "addBlock": "Add Block",
   "noBlocks": "No hook blocks yet",
   "noBlocksHint": "Tap the button below to add your first block",
-
   "blockHookMethod": "Hook Method",
   "blockHookMethodDesc": "Hook a method with before/after/replace callback",
   "blockHookConstructor": "Hook Constructor",
@@ -944,7 +976,6 @@
   "blockSetFieldDesc": "Modify a field value (static or instance)",
   "blockCustomCode": "Custom Code",
   "blockCustomCodeDesc": "Write free-form JavaScript code",
-
   "blockClassName": "Class Name",
   "blockClassNameHint": "e.g. com.example.MyClass",
   "blockMethodName": "Method Name",
@@ -1071,8 +1102,12 @@
   "@aiScriptSavedTo": {
     "description": "Toast shown when saving a script from AI bubble succeeds",
     "placeholders": {
-      "target": { "type": "String" },
-      "name": { "type": "String" }
+      "target": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
     }
   },
   "runScript": "Run",
@@ -1173,10 +1208,11 @@
   "@aiScriptSaveFailed": {
     "description": "Toast shown when saving a script from AI bubble fails",
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
-
   "manifestBasicInfo": "Basic Info",
   "manifestPackage": "Package",
   "manifestMinSdk": "Min SDK",
@@ -1185,7 +1221,11 @@
   "manifestAllowBackup": "Allow Backup",
   "manifestPermissions": "Permissions ({count})",
   "@manifestPermissions": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "manifestNoPermissions": "No permissions",
   "manifestActivities": "Activities",
@@ -1194,23 +1234,38 @@
   "manifestProviders": "Providers",
   "manifestNoItems": "No {name}",
   "@manifestNoItems": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "manifestExported": "exported",
-
   "apkNoAiSession": "No AI session linked",
   "apkAiAnalyze": "AI Analyze",
   "apkSentToAi": "Sent to AI: analyzing {name}",
   "@apkSentToAi": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "apkAnalyzeSmaliPrompt": "Please analyze the Smali code of {className}, explain the logic and suggest possible Hook points.",
   "@apkAnalyzeSmaliPrompt": {
-    "placeholders": { "className": { "type": "String" } }
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
   },
   "apkAnalyzeJavaPrompt": "Please analyze the decompiled Java code of {className}, explain the logic and suggest possible Hook points.",
   "@apkAnalyzeJavaPrompt": {
-    "placeholders": { "className": { "type": "String" } }
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
   },
   "undo": "Undo",
   "redo": "Redo",
@@ -1219,39 +1274,69 @@
   "apkAnalyzeSelectedCode": "The following is a {language} code snippet from {className}, please help me analyze it:\n\n{code}",
   "@apkAnalyzeSelectedCode": {
     "placeholders": {
-      "className": { "type": "String" },
-      "language": { "type": "String" },
-      "code": { "type": "String" }
+      "className": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
     }
   },
   "dexSearchHint": "Search class name...",
   "dexNoClassFound": "No class found containing \"{keyword}\"",
   "@dexNoClassFound": {
-    "placeholders": { "keyword": { "type": "String" } }
+    "placeholders": {
+      "keyword": {
+        "type": "String"
+      }
+    }
   },
   "dexCopied": "Copied: {name}",
   "@dexCopied": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "dexCopyShortName": "Copy Class Name",
   "dexCopyFullName": "Copy Fully Qualified Name",
   "soAskAi": "Ask AI",
   "soSentToAi": "Sent to AI: analyzing {name}",
   "@soSentToAi": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedNotAvailable": "LSPosed service unavailable. Make sure the module is activated in LSPosed and restart the app.",
   "lsposedAddingScope": "Requesting to add {name} to scope...",
   "@lsposedAddingScope": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedScopeRequestedCheckNotification": "Scope request sent for {name}. Check your notification bar to approve.",
   "@lsposedScopeRequestedCheckNotification": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedAddFailed": "Failed to add {name}",
   "@lsposedAddFailed": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedAddFailedService": "Add failed: LSPosed service unavailable",
   "aiMethodDetail": "Method Details",

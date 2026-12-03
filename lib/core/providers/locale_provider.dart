@@ -1,4 +1,5 @@
-﻿import 'package:JsxposedX/core/providers/pinia_provider.dart';
+import 'package:JsxposedX/core/providers/pinia_provider.dart';
+import 'package:JsxposedX/l10n/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,63 +12,87 @@ part 'locale_provider.g.dart';
 class LocaleNotifier extends _$LocaleNotifier {
   late final storage = ref.read(piniaStorageLocalProvider);
 
+  static const String _languageCodeKey = 'language_code';
+
   @override
   Locale build() {
     // 异步加载保存的语言设置，不阻塞初始化
     // 使用 Future.microtask 延迟执行，避免在 build 期间修改状态
     Future.microtask(() => loadLocale());
-    return const Locale('zh', 'CN'); // 默认中文
+    return _localeOf(AppLocale.chinese); // 默认中文
+  }
+
+  static Locale _localeOf(String code) {
+    switch (code) {
+      case AppLocale.english:
+        return const Locale('en', 'US');
+      case AppLocale.vietnamese:
+        return const Locale('vi', 'VN');
+      default:
+        return const Locale('zh', 'CN');
+    }
   }
 
   Future<void> loadLocale() async {
-    final isChinese = await _isChinese();
-    final result = isChinese
-        ? const Locale('zh', 'CN')
-        : const Locale('en', 'US');
-    debugPrint('Loaded locale: $result');
-    state = result;
+    final code = await _loadLanguageCode();
+    _apply(code);
+    debugPrint('Loaded locale: $code');
+  }
+
+  /// 从本地存储读取语言代码。
+  ///
+  /// 旧版本只保存 `zh` 布尔值，这里做一次性兼容读取，避免升级后语言被重置。
+  Future<String> _loadLanguageCode() async {
+    final stored = await storage.getString(_languageCodeKey);
+    if (stored.isNotEmpty) {
+      return AppLocale.normalize(stored);
+    }
+    final legacyIsChinese = await storage.getBool('zh', defaultValue: true);
+    return legacyIsChinese ? AppLocale.chinese : AppLocale.english;
+  }
+
+  /// 同步全局语言（供无 BuildContext 的领域层使用）并持久化。
+  void _apply(String code) {
+    final normalized = AppLocale.normalize(code);
+    AppLocale.set(normalized);
+    state = _localeOf(normalized);
+  }
+
+  /// 切换语言，[code] 取值见 [AppLocale.supportedCodes]。
+  Future<void> setLanguage(String code) async {
+    _apply(code); // 先立即更新 UI
+    await storage.setString(_languageCodeKey, AppLocale.code); // 异步保存
   }
 
   /// 切换到中文
-  Future<void> setZh() async {
-    const locale = Locale('zh', 'CN');
-    state = locale; // 先立即更新 UI
-    await storage.setBool('zh', true); // 异步保存
-  }
+  Future<void> setZh() => setLanguage(AppLocale.chinese);
 
   /// 切换到英文
-  Future<void> setEn() async {
-    const locale = Locale('en', 'US');
-    state = locale; // 先立即更新 UI
-    await storage.setBool('zh', false); // 异步保存
-  }
+  Future<void> setEn() => setLanguage(AppLocale.english);
 
-  /// 切换语言（中文 ⇄ 英文）
+  /// 切换到越南语
+  Future<void> setVi() => setLanguage(AppLocale.vietnamese);
+
+  /// 按 中文 → English → Tiếng Việt 的顺序轮换语言。
   void toggleLanguage() {
     // 立即返回，不阻塞当前帧
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (state.languageCode == 'zh') {
-        setEn();
-      } else {
-        setZh();
-      }
+      final current = AppLocale.supportedCodes.indexOf(state.languageCode);
+      final next =
+          AppLocale.supportedCodes[(current + 1) % AppLocale.supportedCodes.length];
+      setLanguage(next);
     });
-  }
-
-  /// 检查是否为中文
-  Future<bool> _isChinese() async {
-    // 先检查是否存储过语言设置
-    final hasKey = await storage.contains('zh');
-    if (!hasKey) return true; // 没存过，默认中文
-    return await storage.getBool('zh', defaultValue: true);
   }
 
   /// 获取当前语言代码
   String get languageCode => state.languageCode;
 
   /// 检查是否为中文
-  bool get isChinese => state.languageCode == 'zh';
+  bool get isChinese => state.languageCode == AppLocale.chinese;
 
   /// 检查是否为英文
-  bool get isEnglish => state.languageCode == 'en';
+  bool get isEnglish => state.languageCode == AppLocale.english;
+
+  /// 检查是否为越南语
+  bool get isVietnamese => state.languageCode == AppLocale.vietnamese;
 }

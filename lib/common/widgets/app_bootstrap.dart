@@ -32,18 +32,21 @@ class AppBootstrap extends ConsumerWidget {
   static const Iterable<Locale> supportedLocales = <Locale>[
     Locale('zh', 'CN'),
     Locale('en', 'US'),
+    Locale('vi', 'VN'),
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
     final theme = ref.watch(themeProvider);
-    final lightTheme = theme.brightness == Brightness.light
-        ? theme
-        : AppTheme.lightTheme(theme.colorScheme.primary);
-    final darkTheme = theme.brightness == Brightness.dark
-        ? theme
-        : AppTheme.darkTheme(theme.colorScheme.primary);
+    final lightTheme = (theme.brightness == Brightness.light
+            ? theme
+            : AppTheme.lightTheme(theme.colorScheme.primary))
+        .withLocaleFont(locale.languageCode);
+    final darkTheme = (theme.brightness == Brightness.dark
+            ? theme
+            : AppTheme.darkTheme(theme.colorScheme.primary))
+        .withLocaleFont(locale.languageCode);
     final themeMode = theme.brightness == Brightness.dark
         ? ThemeMode.dark
         : ThemeMode.light;

@@ -20,10 +20,10 @@ class OverlaySubApp extends ConsumerWidget {
     );
     final lightTheme = _buildOverlayTheme(
       AppTheme.lightTheme(Color(payload.primaryColorValue)),
-    );
+    ).withLocaleFont(locale.languageCode);
     final darkTheme = _buildOverlayTheme(
       AppTheme.darkTheme(Color(payload.primaryColorValue)),
-    );
+    ).withLocaleFont(locale.languageCode);
 
     return ScreenUtilInit(
       designSize: const Size(375, 812),

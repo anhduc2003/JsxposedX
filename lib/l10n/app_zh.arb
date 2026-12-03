@@ -202,9 +202,15 @@
   "desktopDeviceSummary": "{manufacturer} · API {api} · {abi}",
   "@desktopDeviceSummary": {
     "placeholders": {
-      "manufacturer": {"type": "String"},
-      "api": {"type": "String"},
-      "abi": {"type": "String"}
+      "manufacturer": {
+        "type": "String"
+      },
+      "api": {
+        "type": "String"
+      },
+      "abi": {
+        "type": "String"
+      }
     }
   },
   "desktopDeviceCapabilities": "设备能力",
@@ -229,7 +235,11 @@
   "desktopOutputEmpty": "运行日志将实时显示在此处。",
   "desktopOutputRequestCompleted": "请求 {requestId} 已完成",
   "@desktopOutputRequestCompleted": {
-    "placeholders": {"requestId": {"type": "String"}}
+    "placeholders": {
+      "requestId": {
+        "type": "String"
+      }
+    }
   },
   "desktopOutputExpand": "展开输出面板",
   "desktopOutputCollapse": "收起输出面板",
@@ -247,8 +257,12 @@
   "desktopStatusDeviceInfo": "API {api} · {abi}",
   "@desktopStatusDeviceInfo": {
     "placeholders": {
-      "api": {"type": "String"},
-      "abi": {"type": "String"}
+      "api": {
+        "type": "String"
+      },
+      "abi": {
+        "type": "String"
+      }
     }
   },
   "appSubtitle": "基于 Xposed Frida 的跨平台Hook调试工具",
@@ -362,6 +376,10 @@
   "english": "English",
   "@english": {
     "description": "英文"
+  },
+  "vietnamese": "越南语",
+  "@vietnamese": {
+    "description": "Language name: Vietnamese"
   },
   "confirm": "确认",
   "@confirm": {
@@ -636,8 +654,12 @@
   "loadedCount": "加载: {loaded} / 符合: {total}",
   "@loadedCount": {
     "placeholders": {
-      "loaded": { "type": "int" },
-      "total": { "type": "int" }
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "systemAppLabel": "系统",
@@ -655,22 +677,18 @@
   "fridaProject": "Frida 项目",
   "quickFunctions": "快捷功能",
   "aiReverse": "AI 逆向",
-
   "qfPageTitle": "快捷功能",
   "qfSectionBasic": "基础功能",
   "qfSectionEnv": "环境功能",
   "qfSectionCrypto": "加密分析",
-
   "qfRemoveDialogs": "去除弹窗",
   "qfRemoveScreenshotDetection": "去除截屏/录屏检测",
   "qfRemoveCaptureDetection": "去除抓包检测",
   "qfInjectTip": "注入提示",
   "qfModifiedVersion": "去除更新",
-
   "qfHideXposed": "隐藏 Xposed",
   "qfHideRoot": "隐藏 Root",
   "qfHideApps": "隐藏应用列表",
-
   "qfAlgorithmicTracking": "算法追踪",
   "keywordManagement": "关键词管理",
   "addKeyword": "添加关键词",
@@ -800,7 +818,11 @@
   "aiSearchNoResults": "没有找到匹配的消息",
   "aiSearchResultCount": "{count} 条匹配",
   "@aiSearchResultCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "aiSearchRoleUser": "我",
   "aiSearchRoleAssistant": "AI",
@@ -809,13 +831,21 @@
   "aiSearchMessageNotFound": "该消息不在当前已加载的会话中",
   "aiToolUnknown": "未知工具: {toolName}",
   "@aiToolUnknown": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiToolCallFailed": "工具调用失败，请发送关键词\"继续\"重试",
   "aiToolCalling": "正在调用工具...",
   "aiToolReading": "正在读取 {toolName}...",
   "@aiToolReading": {
-    "placeholders": { "toolName": { "type": "String" } }
+    "placeholders": {
+      "toolName": {
+        "type": "String"
+      }
+    }
   },
   "aiToolNameManifest": "清单",
   "aiToolNameDecompile": "反编译",
@@ -858,7 +888,11 @@
   "aiConfigDelete": "删除配置",
   "aiConfigDeleteConfirm": "确认删除 '{name}' 配置？",
   "@aiConfigDeleteConfirm": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "aiApiType": "API 类型",
   "aiApiTypeOpenAI": "OpenAI",
@@ -874,13 +908,17 @@
   "aiCurrentStatus": "当前状态：{status}",
   "@aiCurrentStatus": {
     "placeholders": {
-      "status": { "type": "String" }
+      "status": {
+        "type": "String"
+      }
     }
   },
   "aiCurrentInterface": "当前接口：{name}",
   "@aiCurrentInterface": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "terminal": "控制台",
@@ -927,13 +965,11 @@
   "apiManual": "手册",
   "aiApiManualTitle": "API AI 助手",
   "aiApiManualSubtitle": "向我提问 JsxposedX API 用法",
-
   "visualEditorTab": "可视化",
   "codeEditorTab": "代码",
   "addBlock": "添加 Block",
   "noBlocks": "暂无 Hook Block",
   "noBlocksHint": "点击下方按钮添加第一个 Block",
-
   "blockHookMethod": "Hook 方法",
   "blockHookMethodDesc": "Hook 一个方法，支持 before/after/replace 回调",
   "blockHookConstructor": "Hook 构造函数",
@@ -946,7 +982,6 @@
   "blockSetFieldDesc": "修改字段值（静态或实例）",
   "blockCustomCode": "自定义代码",
   "blockCustomCodeDesc": "编写自由 JavaScript 代码",
-
   "blockClassName": "类名",
   "blockClassNameHint": "如 com.example.MyClass",
   "blockMethodName": "方法名",
@@ -1184,7 +1219,6 @@
       }
     }
   },
-
   "manifestBasicInfo": "基本信息",
   "manifestPackage": "包名",
   "manifestMinSdk": "最低 SDK",
@@ -1193,7 +1227,11 @@
   "manifestAllowBackup": "允许备份",
   "manifestPermissions": "权限 ({count})",
   "@manifestPermissions": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "manifestNoPermissions": "无权限",
   "manifestActivities": "Activity",
@@ -1202,23 +1240,38 @@
   "manifestProviders": "Provider",
   "manifestNoItems": "无 {name}",
   "@manifestNoItems": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "manifestExported": "已导出",
-
   "apkNoAiSession": "未关联 AI 分析会话",
   "apkAiAnalyze": "AI分析",
   "apkSentToAi": "已发送到 AI：分析 {name}",
   "@apkSentToAi": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "apkAnalyzeSmaliPrompt": "请分析 {className} 的 Smali 代码，解释逻辑并给出可能的 Hook 点。",
   "@apkAnalyzeSmaliPrompt": {
-    "placeholders": { "className": { "type": "String" } }
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
   },
   "apkAnalyzeJavaPrompt": "请分析 {className} 的反编译 Java 代码，解释逻辑并给出可能的 Hook 点。",
   "@apkAnalyzeJavaPrompt": {
-    "placeholders": { "className": { "type": "String" } }
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
   },
   "undo": "撤销",
   "redo": "重做",
@@ -1227,39 +1280,69 @@
   "apkAnalyzeSelectedCode": "以下是 {className} 的 {language} 代码片段，请帮我分析：\n\n{code}",
   "@apkAnalyzeSelectedCode": {
     "placeholders": {
-      "className": { "type": "String" },
-      "language": { "type": "String" },
-      "code": { "type": "String" }
+      "className": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
     }
   },
   "dexSearchHint": "搜索类名...",
   "dexNoClassFound": "未找到包含 \"{keyword}\" 的类",
   "@dexNoClassFound": {
-    "placeholders": { "keyword": { "type": "String" } }
+    "placeholders": {
+      "keyword": {
+        "type": "String"
+      }
+    }
   },
   "dexCopied": "已复制: {name}",
   "@dexCopied": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "dexCopyShortName": "复制类名",
   "dexCopyFullName": "复制全限定类名",
   "soAskAi": "询问AI",
   "soSentToAi": "已发送给 AI：分析 {name}",
   "@soSentToAi": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedNotAvailable": "LSPosed 服务不可用，请确保模块已在 LSPosed 中激活并重启应用",
   "lsposedAddingScope": "正在请求添加 {name} 到作用域...",
   "@lsposedAddingScope": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedScopeRequestedCheckNotification": "已请求添加 {name} 到作用域，请查看通知栏并允许",
   "@lsposedScopeRequestedCheckNotification": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedAddFailed": "添加 {name} 失败",
   "@lsposedAddFailed": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "lsposedAddFailedService": "添加失败: LSPosed 服务不可用",
   "aiMethodDetail": "方法详情",

@@ -1,6 +1,7 @@
 import 'package:JsxposedX/common/pages/toast.dart';
 import 'package:JsxposedX/common/widgets/cache_image.dart';
 import 'package:JsxposedX/common/widgets/custom_dIalog.dart';
+import 'package:JsxposedX/common/widgets/language_picker.dart';
 import 'package:JsxposedX/core/constants/assets_constants.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/core/providers/locale_provider.dart';
@@ -8,6 +9,7 @@ import 'package:JsxposedX/core/providers/status_management_provider.dart';
 import 'package:JsxposedX/core/providers/theme_provider.dart';
 import 'package:JsxposedX/core/utils/procedure_utils.dart';
 import 'package:JsxposedX/core/utils/url_helper.dart';
+import 'package:JsxposedX/l10n/app_locale.dart';
 import 'package:JsxposedX/features/ai/presentation/pages/ai_config_page.dart';
 import 'package:JsxposedX/features/home/presentation/widgets/settings_community_card.dart';
 import 'package:JsxposedX/features/home/presentation/widgets/settings_section.dart';
@@ -99,16 +101,15 @@ class SettingsTab extends HookConsumerWidget {
               SettingsTile(
                 icon: Icons.translate,
                 title: context.l10n.language,
-                subtitle: context.isChinese
-                    ? context.l10n.chinese
-                    : context.l10n.english,
-                onTap: () {
-                  if (context.isChinese) {
-                    ref.read(localeProvider.notifier).setEn();
-                    return;
-                  }
-                  ref.read(localeProvider.notifier).setZh();
-                },
+                subtitle:
+                    AppLocale.nativeNames[context.languageCode] ??
+                    context.l10n.chinese,
+                onTap: () => LanguagePicker.show(
+                  context,
+                  currentCode: context.languageCode,
+                  onSelected: (code) =>
+                      ref.read(localeProvider.notifier).setLanguage(code),
+                ),
               ),
               const SettingsDivider(),
               SettingsTile(

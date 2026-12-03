@@ -410,6 +410,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
+  String get vietnamese => 'Vietnamese';
+
+  @override
   String get confirm => 'Confirm';
 
   @override

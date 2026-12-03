@@ -45,6 +45,7 @@ class DesktopApp extends ConsumerWidget {
         supportedLocales: const <Locale>[
           Locale('zh', 'CN'),
           Locale('en', 'US'),
+          Locale('vi', 'VN'),
         ],
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
           AppLocalizations.delegate,
@@ -52,8 +53,8 @@ class DesktopApp extends ConsumerWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        theme: lightTheme,
-        darkTheme: darkTheme,
+        theme: lightTheme.withLocaleFont(locale.languageCode),
+        darkTheme: darkTheme.withLocaleFont(locale.languageCode),
         themeMode: themeMode,
         builder: FlutterSmartDialog.init(),
         // 关闭主题过渡动画，避免切换时逐帧 lerp 两份 ThemeData 造成卡顿

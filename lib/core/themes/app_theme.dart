@@ -362,3 +362,28 @@ class AppTheme {
     );
   }
 }
+
+extension AppThemeLanguageFont on ThemeData {
+  /// Swaps the decorative CJK font for a Vietnamese-capable system font.
+  ///
+  /// AliMama Fang Yuan ships no Vietnamese diacritics, so Vietnamese text would
+  /// otherwise mix two typefaces on every accented glyph. Chinese and English
+  /// keep the branded font.
+  ThemeData withLocaleFont(String languageCode) {
+    if (languageCode != 'vi') return this;
+    return copyWith(
+      textTheme: textTheme.apply(fontFamily: AppFonts.vietnamese),
+      primaryTextTheme: primaryTextTheme.apply(
+        fontFamily: AppFonts.vietnamese,
+      ),
+      chipTheme: chipTheme.copyWith(
+        labelStyle: chipTheme.labelStyle?.copyWith(
+          fontFamily: AppFonts.vietnamese,
+        ),
+        secondaryLabelStyle: chipTheme.secondaryLabelStyle?.copyWith(
+          fontFamily: AppFonts.vietnamese,
+        ),
+      ),
+    );
+  }
+}
