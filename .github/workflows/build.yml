@@ -324,7 +324,9 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/V')
+    # 桌面端（尤其 macOS runner 下载 Flutter SDK）偶发失败不应连坐 Android 产物，
+    # 只要 APK 构建成功就照常发布 Release
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/V') && needs.android.result == 'success' }}
     needs: [android, desktop]
     runs-on: ubuntu-latest
     permissions:
