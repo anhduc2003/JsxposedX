@@ -208,7 +208,8 @@ class AiChatSessionController {
   Future<void> continueFromInterruption({required bool isZh}) async {
     await initialize();
     _ensureCanStart();
-    final keyword = appText('继续', 'Continue');
+    // 关键词跟随会话语言：中文会话用「继续」，英文用 Continue，越南语用字典译文。
+    final keyword = sessionText(isZh, '继续', 'Continue');
     final createdAt = _now().toUtc();
     final userMessage = AiMessage(
       id: _idFactory(),

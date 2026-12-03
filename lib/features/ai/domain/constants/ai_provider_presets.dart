@@ -160,12 +160,20 @@ const List<AiProviderPreset> aiProviderPresets = <AiProviderPreset>[
 
 /// 根据服务地址推断命中的预设，未命中返回 null。
 AiProviderPreset? matchAiProviderPreset(String apiUrl) {
-  final normalized = apiUrl.trim().toLowerCase();
+  final normalized = _normalizeUrl(apiUrl);
   if (normalized.isEmpty) return null;
   for (final preset in aiProviderPresets) {
-    if (preset.apiUrl.toLowerCase() == normalized) return preset;
+    if (_normalizeUrl(preset.apiUrl) == normalized) return preset;
   }
   return null;
+}
+
+String _normalizeUrl(String url) {
+  var value = url.trim().toLowerCase();
+  while (value.endsWith('/')) {
+    value = value.substring(0, value.length - 1);
+  }
+  return value;
 }
 
 /// 合并「服务端目录」与「预设建议」，去重且保留目录顺序。

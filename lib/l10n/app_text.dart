@@ -24,6 +24,17 @@ String localeText(String code, String zh, String en, {String? vi}) {
 String appText(String zh, String en, {String? vi}) =>
     localeText(AppLocale.code, zh, en, vi: vi);
 
+/// Resolves inline text for a helper that carries an explicit `isZh` flag.
+///
+/// Domain helpers (tool handlers, prompt builders, message codecs) receive the
+/// session prompt language instead of reading the widget locale. Vietnamese
+/// sessions run the English prompt, so their output text is still Vietnamese.
+String sessionText(bool isZh, String zh, String en, {String? vi}) {
+  if (isZh) return zh;
+  if (AppLocale.isVietnamese) return vi ?? viInlineStrings[zh] ?? en;
+  return en;
+}
+
 /// Translates a Chinese-only literal, leaving non-Vietnamese languages intact.
 ///
 /// [viInlineStrings] wins, then the explicit [vi] override, then the source.

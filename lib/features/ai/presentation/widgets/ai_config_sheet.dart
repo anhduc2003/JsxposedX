@@ -26,6 +26,8 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:JsxposedX/l10n/app_text.dart';
+import 'package:JsxposedX/features/ai/domain/constants/ai_provider_presets.dart';
+import 'package:JsxposedX/features/ai/presentation/widgets/ai_brand_icon.dart';
 
 final _sheetFeedbackProvider =
     Provider.autoDispose<ValueNotifier<_SheetFeedback?>>((ref) {
@@ -1076,6 +1078,41 @@ class AIConfigSheet extends HookConsumerWidget {
                             zh: '连接',
                             en: 'Connection',
                           ),
+                          Text(
+                            context.tr(
+                              '选择服务商可自动填写地址与接口类型',
+                              'Pick a provider to prefill the URL and API type',
+                            ),
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              color: context.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          Wrap(
+                            spacing: 8.w,
+                            runSpacing: 8.h,
+                            children: aiProviderPresets
+                                .map(
+                                  (preset) => ActionChip(
+                                    avatar: AiBrandIcon(
+                                      brand: AiBrand.resolve(
+                                        apiUrl: preset.apiUrl,
+                                        name: preset.label,
+                                      ),
+                                      size: 18,
+                                    ),
+                                    label: Text(preset.label),
+                                    onPressed: () => formKey.currentState
+                                        ?.patchValue({
+                                          'api': preset.apiUrl,
+                                          'api_type': preset.apiType.name,
+                                        }),
+                                  ),
+                                )
+                                .toList(growable: false),
+                          ),
+                          SizedBox(height: 12.h),
                           CustomTextField.formBuilder(
                             name: 'name',
                             labelText: context.l10n.aiConfigName,

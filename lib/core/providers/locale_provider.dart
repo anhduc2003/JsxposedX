@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:JsxposedX/core/providers/pinia_provider.dart';
 import 'package:JsxposedX/l10n/app_locale.dart';
 import 'package:flutter/material.dart';
@@ -47,8 +49,12 @@ class LocaleNotifier extends _$LocaleNotifier {
     if (stored.isNotEmpty) {
       return AppLocale.normalize(stored);
     }
-    final legacyIsChinese = await storage.getBool('zh', defaultValue: true);
-    return legacyIsChinese ? AppLocale.chinese : AppLocale.english;
+    if (await storage.contains('zh')) {
+      final legacyIsChinese = await storage.getBool('zh', defaultValue: true);
+      return legacyIsChinese ? AppLocale.chinese : AppLocale.english;
+    }
+    // 首次启动跟随系统语言，系统语言不在支持列表时回落中文。
+    return AppLocale.normalize(PlatformDispatcher.instance.locale.languageCode);
   }
 
   /// 同步全局语言（供无 BuildContext 的领域层使用）并持久化。

@@ -87,7 +87,7 @@ const List<BuiltinAiConfigSpec> builtinAiConfigSpecs = [
     apiType: AiApiType.openai,
     apiKeyStorageKey: 'ai_builtin_api_key',
     statusLabel: 'GPT-MAX',
-    badgeLabels: ['Claude', 'ChatGPT', '国产'],
+    badgeLabels: ['Claude', 'ChatGPT', 'Gemini'],
     purchaseUrl: 'https://muxueai.pro',
   ),
 ];

@@ -51,7 +51,7 @@ class ReadFileToolHandler extends SystemControlHandler {
   }) async {
     final path = call.getString('path').trim();
     if (path.isEmpty) {
-      throw ArgumentError(appText('path 不能为空', 'path is required'));
+      throw ArgumentError(sessionText(_isZh, 'path 不能为空', 'path is required'));
     }
     final maxBytes = call.getInt('maxBytes', 65536).clamp(1024, 2 * 1024 * 1024);
 
@@ -67,7 +67,7 @@ class ReadFileToolHandler extends SystemControlHandler {
     }
     final statOut = stat.stdout.trim();
     if (statOut == 'MISSING') {
-      return appText('文件不存在: $path', 'File not found: $path', vi: 'Tệp không tồn tại: $path');
+      return sessionText(_isZh, '文件不存在: $path', 'File not found: $path', vi: 'Tệp không tồn tại: $path');
     }
     if (statOut == 'DIR') {
       final ls = await _executeRootShell('ls -la "$path"');
@@ -119,12 +119,12 @@ class GetDeviceInfoHandler extends SystemControlHandler {
     AiToolProgressCallback? onProgress,
   }) async {
     final buf = StringBuffer();
-    buf.writeln(appText('## 设备信息\n', '## Device Info\n'));
+    buf.writeln(sessionText(_isZh, '## 设备信息\n', '## Device Info\n'));
 
-    buf.writeln(appText('- **目标包**: $_pkg', '- **Target**: $_pkg', vi: '- **Gói đích**: $_pkg'));
+    buf.writeln(sessionText(_isZh, '- **目标包**: $_pkg', '- **Target**: $_pkg', vi: '- **Gói đích**: $_pkg'));
 
     buf.writeln(
-      appText('- **设备架构/ABI**: arm64-v8a (默认)', '- **Arch/ABI**: arm64-v8a (default)'),
+      sessionText(_isZh, '- **设备架构/ABI**: arm64-v8a (默认)', '- **Arch/ABI**: arm64-v8a (default)'),
     );
     final result = await _executeRootShell(
       'printf "ANDROID_VERSION="; getprop ro.build.version.release; '
@@ -157,7 +157,7 @@ class TargetAppControlHandler extends SystemControlHandler {
     AiToolProgressCallback? onProgress,
   }) async {
     if (_pkg.isEmpty) {
-      throw ArgumentError(appText('当前无目标应用', 'No target app'));
+      throw ArgumentError(sessionText(_isZh, '当前无目标应用', 'No target app'));
     }
 
     final action = call.getString('action', 'launch');
@@ -168,14 +168,14 @@ class TargetAppControlHandler extends SystemControlHandler {
       'restart' =>
         'am force-stop $_pkg; monkey -p $_pkg -c android.intent.category.LAUNCHER 1',
       _ => throw ArgumentError(
-        appText('action 仅支持 launch/stop/restart', 'action must be launch/stop/restart'),
+        sessionText(_isZh, 'action 仅支持 launch/stop/restart', 'action must be launch/stop/restart'),
       ),
     };
     final result = await _executeRootShell(command);
     if (result.exitCode != 0) {
       return _formatShellFailure(result, isZh: _isZh);
     }
-    return appText('$action $_pkg 执行成功', '$action $_pkg succeeded', vi: '$action $_pkg thực thi thành công');
+    return sessionText(_isZh, '$action $_pkg 执行成功', '$action $_pkg succeeded', vi: '$action $_pkg thực thi thành công');
   }
 }
 
@@ -214,7 +214,7 @@ class ListInstalledAppsHandler extends SystemControlHandler {
         .toList();
     packages.sort();
     return packages.isEmpty
-        ? (appText('未找到匹配的已装应用', 'No matching installed apps'))
+        ? (sessionText(_isZh, '未找到匹配的已装应用', 'No matching installed apps'))
         : packages.join('\n');
   }
 }
@@ -233,7 +233,7 @@ class ReadTargetLogsHandler extends SystemControlHandler {
     AiToolProgressCallback? onProgress,
   }) async {
     if (_pkg.isEmpty) {
-      throw ArgumentError(appText('当前无目标应用', 'No target app'));
+      throw ArgumentError(sessionText(_isZh, '当前无目标应用', 'No target app'));
     }
 
     final keyword = call.getString('keyword').trim();
@@ -289,7 +289,7 @@ class ReadTargetLogsHandler extends SystemControlHandler {
         )
         .toList();
     if (lines.isEmpty) {
-      return appText('未找到匹配的日志', 'No matching logs found');
+      return sessionText(_isZh, '未找到匹配的日志', 'No matching logs found');
     }
     final start = lines.length > limit ? lines.length - limit : 0;
     return lines.sublist(start).join('\n');
@@ -360,7 +360,7 @@ class ReadFrameworkLogsHandler extends SystemControlHandler {
         .toList();
 
     if (lines.isEmpty) {
-      return appText('未找到匹配的框架日志\n提示：确保 Xposed/Frida 框架正在运行且脚本已启用', 'No matching framework logs found\nTip: Ensure Xposed/Frida framework is running and scripts are enabled');
+      return sessionText(_isZh, '未找到匹配的框架日志\n提示：确保 Xposed/Frida 框架正在运行且脚本已启用', 'No matching framework logs found\nTip: Ensure Xposed/Frida framework is running and scripts are enabled');
     }
     final start = lines.length > limit ? lines.length - limit : 0;
     return lines.sublist(start).join('\n');

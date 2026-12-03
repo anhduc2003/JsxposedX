@@ -42,7 +42,7 @@ class MemoryAiOverlayPromptBuilder {
       final processInfo = _processInfo!;
       buffer
         ..writeln()
-        ..writeln(appText('【当前目标进程】', '[Current Target Process]'))
+        ..writeln(sessionText(_isZh, '【当前目标进程】', '[Current Target Process]'))
         ..writeln(
           _isZh
               ? '进程名: ${processInfo.name}'
@@ -61,7 +61,7 @@ class MemoryAiOverlayPromptBuilder {
     if (_runtimeSummary != null && _runtimeSummary!.trim().isNotEmpty) {
       buffer
         ..writeln()
-        ..writeln(appText('【当前运行时状态】', '[Current Runtime State]'))
+        ..writeln(sessionText(_isZh, '【当前运行时状态】', '[Current Runtime State]'))
         ..writeln(_runtimeSummary!.trim());
     }
 

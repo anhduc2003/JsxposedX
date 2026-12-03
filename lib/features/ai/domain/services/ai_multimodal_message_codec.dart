@@ -615,8 +615,8 @@ class _AiMultimodalAttachment {
     required bool isZh,
   }) {
     final kindLabel = switch (kind) {
-      _AiAttachmentKind.image => appText('图片', 'Image'),
-      _AiAttachmentKind.text => appText('文本文件', 'Text file'),
+      _AiAttachmentKind.image => sessionText(isZh, '图片', 'Image'),
+      _AiAttachmentKind.text => sessionText(isZh, '文本文件', 'Text file'),
     };
     return '$kindLabel $fileName (${_formatSize(size)})';
   }
@@ -625,8 +625,8 @@ class _AiMultimodalAttachment {
     required bool isZh,
   }) {
     final kindLabel = switch (kind) {
-      _AiAttachmentKind.image => appText('图片', 'image'),
-      _AiAttachmentKind.text => appText('文本文件', 'text file'),
+      _AiAttachmentKind.image => sessionText(isZh, '图片', 'image'),
+      _AiAttachmentKind.text => sessionText(isZh, '文本文件', 'text file'),
     };
     return '$kindLabel $fileName';
   }
@@ -634,8 +634,8 @@ class _AiMultimodalAttachment {
   String toTextBlock({
     required bool isZh,
   }) {
-    final label = appText('附件文本', 'Attached file');
-    final contentLabel = appText('文件内容', 'File content');
+    final label = sessionText(isZh, '附件文本', 'Attached file');
+    final contentLabel = sessionText(isZh, '文件内容', 'File content');
     final normalizedContent = (textContent ?? '').trim();
     return '[$label: $fileName]\n$contentLabel:\n$normalizedContent';
   }
