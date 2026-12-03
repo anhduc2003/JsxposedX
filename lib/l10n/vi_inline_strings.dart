@@ -1,8 +1,10 @@
 /// Vietnamese translations for inline bilingual literals that predate the ARB
 /// catalog, keyed by their Chinese source string.
 ///
-/// Generated file: regenerate with `tool/l10n/legacy_strings.dart` instead of
-/// editing by hand. New user-facing strings belong in `lib/l10n/app_vi.arb`.
+/// Legacy UI code still carries `zh ? '中文' : 'English'` literals outside the
+/// ARB catalog; this map is the Vietnamese side of those pairs, keyed by the
+/// Chinese source so a single entry serves every call site. Add new
+/// user-facing strings to `lib/l10n/app_vi.arb` instead of growing this map.
 const Map<String, String> viInlineStrings = <String, String>{
   '\n**SO 证据:**': '\n**Bằng chứng SO:**',
   '\n**导出 Activity:**': '\n**Activity được xuất:**',
