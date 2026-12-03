@@ -4,7 +4,6 @@ import 'package:JsxposedX/l10n/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 语言选择弹窗，移动端与桌面端共用。
 class LanguagePicker {
@@ -31,7 +30,7 @@ class LanguagePicker {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final code in AppLocale.supportedCodes)
-            _LanguageOption(
+            LanguageOptionTile(
               code: code,
               selected: code == currentCode,
               onTap: () {
@@ -45,8 +44,10 @@ class LanguagePicker {
   }
 }
 
-class _LanguageOption extends StatelessWidget {
-  const _LanguageOption({
+/// 语言选项行，抽成公有组件便于单独测试与复用。
+class LanguageOptionTile extends StatelessWidget {
+  const LanguageOptionTile({
+    super.key,
     required this.code,
     required this.selected,
     required this.onTap,
@@ -76,36 +77,24 @@ class _LanguageOption extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(
-              _flag(code),
-              style: TextStyle(fontSize: 20.sp),
-            ),
+            Text(_flag(code), style: TextStyle(fontSize: 20.sp)),
             SizedBox(width: 12.w),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocale.nativeNames[code] ?? code,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                      color: selected ? scheme.primary : scheme.onSurface,
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    _description(code),
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+              child: Text(
+                AppLocale.nativeNames[code] ?? code,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? scheme.primary : scheme.onSurface,
+                ),
               ),
             ),
             if (selected)
-              Icon(Icons.check_circle_rounded, color: scheme.primary, size: 20.sp),
+              Icon(
+                Icons.check_circle_rounded,
+                color: scheme.primary,
+                size: 20.sp,
+              ),
           ],
         ),
       ),
@@ -117,12 +106,5 @@ class _LanguageOption extends StatelessWidget {
     AppLocale.english => '🇬🇧',
     AppLocale.vietnamese => '🇻🇳',
     _ => '🌐',
-  };
-
-  static String _description(String code) => switch (code) {
-    AppLocale.chinese => trZh('简体中文'),
-    AppLocale.english => 'English',
-    AppLocale.vietnamese => 'Tiếng Việt (chuẩn)',
-    _ => '',
   };
 }

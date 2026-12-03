@@ -146,7 +146,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get desktopSettingsAppearance => 'Giao diện';
 
   @override
-  String get desktopSettingsColorTheme => 'Màu chủ đề';
+  String get desktopSettingsColorTheme => 'Bảng màu';
 
   @override
   String get desktopSettingsThemeDark => 'Tối';
@@ -171,7 +171,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get desktopSettingsCommunityForum => 'Muxue AI';
 
   @override
-  String get desktopSettingsOfficialMirror => 'Bản sao chính thức';
+  String get desktopSettingsOfficialMirror => 'Nguồn tải chính thức';
 
   @override
   String get desktopSettingsJoinDiscord => 'Tham gia Discord';
@@ -215,7 +215,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get desktopDeviceCapabilities => 'Khả năng';
 
   @override
-  String get desktopExplorerTitle => 'TRÌNH KHÁM PHÁ';
+  String get desktopExplorerTitle => 'TRÌNH DUYỆT TỆP';
 
   @override
   String get desktopExplorerNewScript => 'Script mới';
