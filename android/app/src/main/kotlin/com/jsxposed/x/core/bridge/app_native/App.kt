@@ -21,17 +21,20 @@ class App(private val context: Context) {
     fun getAppCount(includeSystemApps: Boolean, query: String): Int {
         val packages = pm.getInstalledPackages(0)
         return packages.count { pkg ->
-            val appInfo = pkg.applicationInfo ?: return@count false
-            val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-            if (!includeSystemApps && isSystem) return@count false
+            // 单个应用读取失败（资源损坏、被卸载但仍残留记录等）不能拖垮整个列表
+            try {
+                val appInfo = pkg.applicationInfo ?: return@count false
+                val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                if (!includeSystemApps && isSystem) return@count false
 
-            if (query.isNotEmpty()) {
+                if (query.isEmpty()) return@count true
+
                 val name = appInfo.loadLabel(pm).toString().lowercase()
                 val pName = appInfo.packageName.lowercase()
                 val q = query.lowercase()
                 name.contains(q) || pName.contains(q)
-            } else {
-                true
+            } catch (e: Exception) {
+                false
             }
         }
     }
@@ -51,65 +54,71 @@ class App(private val context: Context) {
         var sentCount = 0
 
         for (pkg in packages) {
-            val app = pkg.applicationInfo ?: continue
+            // 单个应用读取失败（资源损坏、残留记录等）不能中断整页结果，
+            // 否则下拉列表会一直停在加载状态
+            try {
+                val app = pkg.applicationInfo ?: continue
 
-            val isSystemApp = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-            if (!includeSystemApps && isSystemApp) continue
+                val isSystemApp = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                if (!includeSystemApps && isSystemApp) continue
 
-            val appName = app.loadLabel(pm).toString()
-            val packageName = app.packageName
+                val appName = app.loadLabel(pm).toString()
+                val packageName = app.packageName
 
-            if (query.isNotEmpty()) {
-                val lowerQuery = query.lowercase()
-                if (!appName.lowercase().contains(lowerQuery) &&
-                    !packageName.lowercase().contains(lowerQuery)
-                ) {
+                if (query.isNotEmpty()) {
+                    val lowerQuery = query.lowercase()
+                    if (!appName.lowercase().contains(lowerQuery) &&
+                        !packageName.lowercase().contains(lowerQuery)
+                    ) {
+                        continue
+                    }
+                }
+
+                if (currentCount < offset) {
+                    currentCount++
                     continue
                 }
-            }
 
-            if (currentCount < offset) {
-                currentCount++
+                if (sentCount >= limit) break
+
+                var versionName = ""
+                var versionCode = 0L
+                try {
+                    val pInfo = pm.getPackageInfo(app.packageName, 0)
+                    versionName = pInfo.versionName ?: ""
+                    versionCode =
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                            pInfo.longVersionCode
+                        } else {
+                            @Suppress("DEPRECATION")
+                            pInfo.versionCode.toLong()
+                        }
+                } catch (e: Exception) {
+                    versionName = ""
+                    versionCode = 0
+                }
+
+                val iconBytes = try {
+                    val icon = app.loadIcon(pm)
+                    drawableToByteArray(icon)
+                } catch (e: Exception) {
+                    null
+                }
+
+                resultList.add(
+                    AppInfo(
+                        name = appName,
+                        packageName = packageName,
+                        versionName = versionName,
+                        versionCode = versionCode,
+                        isSystemApp = isSystemApp,
+                        icon = iconBytes
+                    )
+                )
+                sentCount++
+            } catch (e: Exception) {
                 continue
             }
-
-            if (sentCount >= limit) break
-
-            var versionName: String
-            var versionCode: Long
-            try {
-                val pInfo = pm.getPackageInfo(app.packageName, 0)
-                versionName = pInfo.versionName ?: ""
-                versionCode =
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                        pInfo.longVersionCode
-                    } else {
-                        @Suppress("DEPRECATION")
-                        pInfo.versionCode.toLong()
-                    }
-            } catch (e: Exception) {
-                versionName = ""
-                versionCode = 0
-            }
-
-            val iconBytes = try {
-                val icon = app.loadIcon(pm)
-                drawableToByteArray(icon)
-            } catch (e: Exception) {
-                null
-            }
-
-            resultList.add(
-                AppInfo(
-                    name = appName,
-                    packageName = packageName,
-                    versionName = versionName,
-                    versionCode = versionCode,
-                    isSystemApp = isSystemApp,
-                    icon = iconBytes
-                )
-            )
-            sentCount++
         }
         return resultList
     }

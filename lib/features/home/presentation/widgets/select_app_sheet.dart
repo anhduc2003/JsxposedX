@@ -49,6 +49,7 @@ class SelectAppSheet extends HookConsumerWidget {
     final totalCount = useState(0);
     final isLoading = useState(false);
     final currentOffset = useState(0);
+    final loadError = useState<Object?>(null);
     const pageSize = 15;
 
     // 定时器用于搜索防抖
@@ -64,31 +65,41 @@ class SelectAppSheet extends HookConsumerWidget {
       }
 
       isLoading.value = true;
+      loadError.value = null;
       final repo = ref.read(appQueryRepositoryProvider);
       final currentQuery = searchQuery.value;
 
-      if (reset) {
-        displayedApps.value = [];
-        currentOffset.value = 0;
-        totalCount.value = await repo.getAppCount(
+      try {
+        if (reset) {
+          displayedApps.value = [];
+          currentOffset.value = 0;
+          totalCount.value = await repo.getAppCount(
+            includeSystemApps: showSystemApps.value,
+            query: currentQuery,
+          );
+        }
+
+        final newBatch = await repo.getInstalledApps(
           includeSystemApps: showSystemApps.value,
+          offset: currentOffset.value,
+          limit: pageSize,
           query: currentQuery,
         );
+
+        // 如果请求还没回来搜索词就变了，则丢弃这批结果，防止竞态
+        if (currentQuery != searchQuery.value) return;
+
+        displayedApps.value = [...displayedApps.value, ...newBatch];
+        currentOffset.value += newBatch.length;
+        if (newBatch.isEmpty) totalCount.value = displayedApps.value.length;
+      } catch (error, stackTrace) {
+        // 原生查询失败时必须把错误抛到界面上，否则加载状态会永远停住
+        debugPrint('[SelectApp] 获取应用列表失败: $error');
+        debugPrint('[SelectApp] $stackTrace');
+        loadError.value = error;
+      } finally {
+        isLoading.value = false;
       }
-
-      final newBatch = await repo.getInstalledApps(
-        includeSystemApps: showSystemApps.value,
-        offset: currentOffset.value,
-        limit: pageSize,
-        query: currentQuery,
-      );
-
-      // 如果请求还没回来搜索词就变了，则丢弃这批结果，防止竞态
-      if (currentQuery != searchQuery.value) return;
-
-      displayedApps.value = [...displayedApps.value, ...newBatch];
-      currentOffset.value += pageSize;
-      isLoading.value = false;
     }
 
     // 监控系统应用开关变化
@@ -158,7 +169,12 @@ class SelectAppSheet extends HookConsumerWidget {
           ),
         ),
         Expanded(
-          child: displayedApps.value.isEmpty && !isLoading.value
+          child: loadError.value != null
+              ? _LoadError(
+                  error: loadError.value!,
+                  onRetry: () => loadNextPage(reset: true),
+                )
+              : displayedApps.value.isEmpty && !isLoading.value
               ? _EmptyResult()
               : NotificationListener<ScrollNotification>(
                   onNotification: (scrollInfo) {
@@ -275,6 +291,51 @@ class SelectAppSheet extends HookConsumerWidget {
     }
     
     onSelected?.call(app);
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  final Object error;
+  final VoidCallback onRetry;
+
+  const _LoadError({required this.error, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 48.sp,
+              color: context.colorScheme.error,
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              context.l10n.loadFailedMessage,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              '$error',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 10.sp,
+                color: context.colorScheme.outline,
+              ),
+            ),
+            SizedBox(height: 12.h),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.retry),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
