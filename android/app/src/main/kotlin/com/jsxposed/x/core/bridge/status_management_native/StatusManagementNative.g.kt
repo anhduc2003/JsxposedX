@@ -108,12 +108,100 @@ data class FridaStatusData (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/**
+ * Root 方案、Zygisk 提供者与 Hook 通道的快照。
+ *
+ * [hookEngine] 取值 `xposed`、`frida` 或 `none`：
+ * LSPosed/Vector 提供 Xposed 通道，zygisk-frida 模块提供无需 Xposed 的
+ * 进程内 Frida 通道（SukiSU Nova 的 NyaZygisk 可直接加载该模块）。
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class HookEnvironmentData (
+  /** 是否已获得 Root 权限。 */
+  val rooted: Boolean,
+  /**
+   * 稳定的 Root 管理器标识：magisk / kernelsu / kernelsu-next / sukisu /
+   * sukisu-nova / apatch / kernelsu-family / unknown / none。
+   */
+  val rootManagerId: String,
+  /** Root 管理器展示名称，未知时为通用描述。 */
+  val rootManagerName: String,
+  /**
+   * 稳定的 Zygisk 提供者标识：nya / zygisk-next / rezygisk / neozygisk /
+   * magisk / unknown / none。
+   */
+  val zygiskProviderId: String,
+  /** Zygisk 提供者展示名称。 */
+  val zygiskProviderName: String,
+  /** libxposed 服务是否已连接（LSPosed / Vector 等框架）。 */
+  val xposedActive: Boolean,
+  /** 框架名称，来自 libxposed 服务；未连接时为空字符串。 */
+  val xposedFrameworkName: String,
+  /** 框架版本，来自 libxposed 服务；未连接时为空字符串。 */
+  val xposedFrameworkVersion: String,
+  /** zygisk-frida 模块是否已安装。 */
+  val fridaInstalled: Boolean,
+  /** zygisk-frida 模块是否已就绪（已写入目标配置）。 */
+  val fridaReady: Boolean,
+  /** 当前可用的 Hook 通道：xposed / frida / none。 */
+  val hookEngine: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): HookEnvironmentData {
+      val rooted = pigeonVar_list[0] as Boolean
+      val rootManagerId = pigeonVar_list[1] as String
+      val rootManagerName = pigeonVar_list[2] as String
+      val zygiskProviderId = pigeonVar_list[3] as String
+      val zygiskProviderName = pigeonVar_list[4] as String
+      val xposedActive = pigeonVar_list[5] as Boolean
+      val xposedFrameworkName = pigeonVar_list[6] as String
+      val xposedFrameworkVersion = pigeonVar_list[7] as String
+      val fridaInstalled = pigeonVar_list[8] as Boolean
+      val fridaReady = pigeonVar_list[9] as Boolean
+      val hookEngine = pigeonVar_list[10] as String
+      return HookEnvironmentData(rooted, rootManagerId, rootManagerName, zygiskProviderId, zygiskProviderName, xposedActive, xposedFrameworkName, xposedFrameworkVersion, fridaInstalled, fridaReady, hookEngine)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      rooted,
+      rootManagerId,
+      rootManagerName,
+      zygiskProviderId,
+      zygiskProviderName,
+      xposedActive,
+      xposedFrameworkName,
+      xposedFrameworkVersion,
+      fridaInstalled,
+      fridaReady,
+      hookEngine,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is HookEnvironmentData) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StatusManagementNativePigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StatusManagementNativePigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           FridaStatusData.fromList(it)
+        }
+      }
+      130.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          HookEnvironmentData.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -125,16 +213,28 @@ private open class StatusManagementNativePigeonCodec : StandardMessageCodec() {
         stream.write(129)
         writeValue(stream, value.toList())
       }
+      is HookEnvironmentData -> {
+        stream.write(130)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
 }
+
 
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface StatusManagementNative {
   fun isHook(): Boolean
   fun isRoot(): Boolean
   fun isFrida(): FridaStatusData
+  /**
+   * 探测当前设备的 Root 管理器、Zygisk 提供者与可用的 Hook 通道。
+   *
+   * 需要读取 /data/adb，因此是异步的；没有 Root 时只返回包名可判断的信息。
+   * [forceRefresh] 为 true 时跳过 Root / 模块列表缓存（用户手动「重新检测」）。
+   */
+  fun getHookEnvironment(forceRefresh: Boolean, callback: (Result<HookEnvironmentData>) -> Unit)
 
   companion object {
     /** The codec used by StatusManagementNative. */
@@ -185,6 +285,26 @@ interface StatusManagementNative {
               StatusManagementNativePigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.JsxposedX.StatusManagementNative.getHookEnvironment$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val forceRefreshArg = args[0] as Boolean
+            api.getHookEnvironment(forceRefreshArg) { result: Result<HookEnvironmentData> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(StatusManagementNativePigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(StatusManagementNativePigeonUtils.wrapResult(data))
+              }
+            }
           }
         } else {
           channel.setMessageHandler(null)

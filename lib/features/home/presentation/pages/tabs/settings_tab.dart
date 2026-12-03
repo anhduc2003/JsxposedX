@@ -1,11 +1,9 @@
-import 'package:JsxposedX/common/pages/toast.dart';
 import 'package:JsxposedX/common/widgets/cache_image.dart';
 import 'package:JsxposedX/common/widgets/custom_dIalog.dart';
 import 'package:JsxposedX/common/widgets/language_picker.dart';
 import 'package:JsxposedX/core/constants/assets_constants.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/core/providers/locale_provider.dart';
-import 'package:JsxposedX/core/providers/status_management_provider.dart';
 import 'package:JsxposedX/core/providers/theme_provider.dart';
 import 'package:JsxposedX/core/utils/procedure_utils.dart';
 import 'package:JsxposedX/core/utils/url_helper.dart';
@@ -133,14 +131,9 @@ class SettingsTab extends HookConsumerWidget {
               SettingsTile(
                 icon: Icons.smart_toy_rounded,
                 title: context.l10n.aiConfig,
-                onTap: () {
-                  final isHook = ref.read(isHookProvider).value ?? false;
-                  if (!isHook) {
-                    ToastMessage.show(context.l10n.pleaseActivateXposed);
-                    return;
-                  }
-                  AiConfigPage.show(context);
-                },
+                // AI 配置只依赖网络与本地存储，不依赖 Root 或 Hook 通道，
+                // 因此在没有 Xposed / LSPosed 的设备上也必须可以打开。
+                onTap: () => AiConfigPage.show(context),
               ),
             ],
           ),

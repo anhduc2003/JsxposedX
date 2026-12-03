@@ -3,8 +3,10 @@ import 'package:JsxposedX/common/widgets/app_bottom_sheet.dart';
 import 'package:JsxposedX/common/widgets/beauty_button.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/core/models/app_info.dart';
+import 'package:JsxposedX/core/models/hook_environment.dart';
 import 'package:JsxposedX/core/providers/status_management_provider.dart';
 import 'package:JsxposedX/core/routes/routes/home_route.dart';
+import 'package:JsxposedX/features/home/presentation/widgets/hook_engine_sheet.dart';
 import 'package:JsxposedX/generated/zygisk_frida.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -26,9 +28,28 @@ class ProjectMenuSheet extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isHookAsync = ref.watch(isHookProvider);
+    final environment =
+        ref.watch(hookEnvironmentStatusProvider).value ??
+        HookEnvironment.unknown;
+    final hasXposed = environment.hasXposedHooks;
+    final navigator = Navigator.of(context, rootNavigator: true);
 
-    final isHooked = isHookAsync.value ?? false;
+    void closeMenu() => navigator.pop();
+
+    // Xposed 专属入口在缺少通道时给出环境说明，而不是一句「请激活 Xposed」。
+    bool ensureXposed() {
+      if (hasXposed) return true;
+      ToastMessage.show(
+        context.tr(
+          '该功能需要 Xposed 通道',
+          'This feature needs the Xposed channel',
+          vi: 'Tính năng này cần kênh Xposed',
+        ),
+      );
+      closeMenu();
+      HookEngineSheet.show(navigator.context);
+      return false;
+    }
 
     final menuItems = [
       _MenuData(
@@ -36,11 +57,8 @@ class ProjectMenuSheet extends HookConsumerWidget {
         label: context.l10n.quickFunctions,
         color: Colors.amber,
         onTap: () {
-          final isHook = ref.read(isHookProvider).value ?? false;
-          if (!isHook) {
-            ToastMessage.show(context.l10n.pleaseActivateXposed);
-            return;
-          }
+          if (!ensureXposed()) return;
+          closeMenu();
           context.push(
             HomeRoute.toQuickFunctions(app: app),
             extra: app,
@@ -52,15 +70,8 @@ class ProjectMenuSheet extends HookConsumerWidget {
         label: context.l10n.aiReverse,
         color: Colors.deepPurpleAccent,
         onTap: () {
-          final isHook = ref.read(isHookProvider).value ?? false;
-          if (!isHook) {
-            ToastMessage.show(context.l10n.pleaseActivateXposed);
-            return;
-          }
-          // if (!hasAi) {
-          //   ToastMessage.show(context.l10n.aiNotActivated);
-          //   return;
-          // }
+          if (!ensureXposed()) return;
+          closeMenu();
           context.push(HomeRoute.toAiReverse(packageName: app.packageName));
         },
       ),
@@ -69,10 +80,8 @@ class ProjectMenuSheet extends HookConsumerWidget {
         label: context.l10n.xposedProject,
         color: Colors.indigo,
         onTap: () {
-          if (!isHooked) {
-            ToastMessage.show(context.l10n.pleaseActivateXposed);
-            return;
-          }
+          if (!ensureXposed()) return;
+          closeMenu();
           context.push(HomeRoute.toXposedProject(packageName: app.packageName));
         },
       ),
@@ -81,11 +90,15 @@ class ProjectMenuSheet extends HookConsumerWidget {
         label: context.l10n.fridaProject,
         color: Colors.blueGrey,
         onTap: () {
+          closeMenu();
           Future.microtask(() async {
             final installed = await ZygiskFridaNative().isModuleInstalled();
             if (!context.mounted) return;
             if (!installed) {
               ToastMessage.show(context.l10n.zygiskFridaModuleNotInstalled);
+              if (navigator.mounted) {
+                HookEngineSheet.show(navigator.context);
+              }
               return;
             }
             context.push(HomeRoute.toFridaProject(packageName: app.packageName));

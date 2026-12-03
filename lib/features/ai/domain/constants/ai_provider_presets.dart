@@ -12,9 +12,10 @@ class AiProviderPreset {
     required this.apiType,
     this.models = const <String>[],
     this.local = false,
+    this.custom = false,
   });
 
-  /// 稳定标识，用于图标推断与测试。
+  /// 稳定标识，用于图标推断与测试。自定义服务商以 `custom:` 前缀区分。
   final String id;
 
   /// 展示名称（品牌名，保持原文）。
@@ -28,6 +29,60 @@ class AiProviderPreset {
 
   /// 本地推理服务（Ollama / LM Studio），无需 API Key。
   final bool local;
+
+  /// 用户自行添加的服务商（可编辑、可删除）。
+  final bool custom;
+
+  /// 自定义服务商标识前缀。
+  static const String customIdPrefix = 'custom:';
+
+  factory AiProviderPreset.fromJson(Map<String, dynamic> json) {
+    final rawModels = json['models'];
+    return AiProviderPreset(
+      id: json['id']?.toString() ?? '',
+      label: json['label']?.toString() ?? '',
+      apiUrl: json['apiUrl']?.toString() ?? '',
+      apiType: AiApiType.fromString(json['apiType']?.toString() ?? ''),
+      models: rawModels is List
+          ? rawModels
+                .map((item) => item?.toString().trim() ?? '')
+                .where((item) => item.isNotEmpty)
+                .toList(growable: false)
+          : const <String>[],
+      local: json['local'] == true,
+      custom: true,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'label': label,
+    'apiUrl': apiUrl,
+    'apiType': apiType.name,
+    'models': models,
+    'local': local,
+    'custom': custom,
+  };
+
+  AiProviderPreset copyWith({
+    String? id,
+    String? label,
+    String? apiUrl,
+    AiApiType? apiType,
+    List<String>? models,
+    bool? local,
+    bool? custom,
+  }) {
+    return AiProviderPreset(
+      id: id ?? this.id,
+      label: label ?? this.label,
+      apiUrl: apiUrl ?? this.apiUrl,
+      apiType: apiType ?? this.apiType,
+      models: models ?? this.models,
+      local: local ?? this.local,
+      custom: custom ?? this.custom,
+    );
+  }
 }
 
 /// 内置服务商预设。
@@ -159,10 +214,19 @@ const List<AiProviderPreset> aiProviderPresets = <AiProviderPreset>[
 ];
 
 /// 根据服务地址推断命中的预设，未命中返回 null。
-AiProviderPreset? matchAiProviderPreset(String apiUrl) {
+///
+/// [extra] 传入用户自定义的服务商，使匹配与「是否需要 API Key」判断同样
+/// 覆盖用户新加的端点。
+AiProviderPreset? matchAiProviderPreset(
+  String apiUrl, {
+  Iterable<AiProviderPreset> extra = const <AiProviderPreset>[],
+}) {
   final normalized = _normalizeUrl(apiUrl);
   if (normalized.isEmpty) return null;
   for (final preset in aiProviderPresets) {
+    if (_normalizeUrl(preset.apiUrl) == normalized) return preset;
+  }
+  for (final preset in extra) {
     if (_normalizeUrl(preset.apiUrl) == normalized) return preset;
   }
   return null;
@@ -172,8 +236,11 @@ AiProviderPreset? matchAiProviderPreset(String apiUrl) {
 ///
 /// 本地推理服务（Ollama / LM Studio）以及回环地址默认无鉴权，不应强制填写
 /// Key；云端服务商仍需凭证。
-bool aiProviderNeedsApiKey(String apiUrl) {
-  final preset = matchAiProviderPreset(apiUrl);
+bool aiProviderNeedsApiKey(
+  String apiUrl, {
+  Iterable<AiProviderPreset> extra = const <AiProviderPreset>[],
+}) {
+  final preset = matchAiProviderPreset(apiUrl, extra: extra);
   if (preset != null) return !preset.local;
   final host = Uri.tryParse(apiUrl.trim())?.host.toLowerCase();
   return !(host == '127.0.0.1' || host == 'localhost' || host == '::1');

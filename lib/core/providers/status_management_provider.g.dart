@@ -99,6 +99,70 @@ final class IsHookProvider
 
 String _$isHookHash() => r'c0d301b359a17e9236325dae601804d9776e2613';
 
+/// 设备 Hook 环境 Provider：Root 方案、Zygisk 提供者与可用通道。
+///
+/// LSPosed 的服务绑定是异步的，因此首次探测失败后会短暂重试；桌面端不存在
+/// 原生实现，异常时回退到 [HookEnvironment.unknown]，界面按「无通道」处理。
+
+@ProviderFor(HookEnvironmentStatus)
+const hookEnvironmentStatusProvider = HookEnvironmentStatusProvider._();
+
+/// 设备 Hook 环境 Provider：Root 方案、Zygisk 提供者与可用通道。
+///
+/// LSPosed 的服务绑定是异步的，因此首次探测失败后会短暂重试；桌面端不存在
+/// 原生实现，异常时回退到 [HookEnvironment.unknown]，界面按「无通道」处理。
+final class HookEnvironmentStatusProvider
+    extends $AsyncNotifierProvider<HookEnvironmentStatus, HookEnvironment> {
+  /// 设备 Hook 环境 Provider：Root 方案、Zygisk 提供者与可用通道。
+  ///
+  /// LSPosed 的服务绑定是异步的，因此首次探测失败后会短暂重试；桌面端不存在
+  /// 原生实现，异常时回退到 [HookEnvironment.unknown]，界面按「无通道」处理。
+  const HookEnvironmentStatusProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hookEnvironmentStatusProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hookEnvironmentStatusHash();
+
+  @$internal
+  @override
+  HookEnvironmentStatus create() => HookEnvironmentStatus();
+}
+
+String _$hookEnvironmentStatusHash() =>
+    r'062a4a015e1119e6897a6e81ccebe3ee2a71b613';
+
+/// 设备 Hook 环境 Provider：Root 方案、Zygisk 提供者与可用通道。
+///
+/// LSPosed 的服务绑定是异步的，因此首次探测失败后会短暂重试；桌面端不存在
+/// 原生实现，异常时回退到 [HookEnvironment.unknown]，界面按「无通道」处理。
+
+abstract class _$HookEnvironmentStatus extends $AsyncNotifier<HookEnvironment> {
+  FutureOr<HookEnvironment> build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final created = build();
+    final ref = this.ref as $Ref<AsyncValue<HookEnvironment>, HookEnvironment>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<HookEnvironment>, HookEnvironment>,
+              AsyncValue<HookEnvironment>,
+              Object?,
+              Object?
+            >;
+    element.handleValue(ref, created);
+  }
+}
+
 /// Root 状态 Provider（轮询检测）
 
 @ProviderFor(IsRoot)

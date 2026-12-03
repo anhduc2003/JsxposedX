@@ -18,11 +18,9 @@ class BeautyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 导航由调用方决定：部分入口需要先保留当前面板再弹出说明。
     return InkWell(
-      onTap: () {
-        Navigator.pop(context);
-        onTap();
-      },
+      onTap: onTap,
       borderRadius: BorderRadius.circular(16.r),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

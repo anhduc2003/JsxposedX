@@ -75,6 +75,115 @@ class FridaStatusData {
 ;
 }
 
+/// Root 方案、Zygisk 提供者与 Hook 通道的快照。
+///
+/// [hookEngine] 取值 `xposed`、`frida` 或 `none`：
+/// LSPosed/Vector 提供 Xposed 通道，zygisk-frida 模块提供无需 Xposed 的
+/// 进程内 Frida 通道（SukiSU Nova 的 NyaZygisk 可直接加载该模块）。
+class HookEnvironmentData {
+  HookEnvironmentData({
+    required this.rooted,
+    required this.rootManagerId,
+    required this.rootManagerName,
+    required this.zygiskProviderId,
+    required this.zygiskProviderName,
+    required this.xposedActive,
+    required this.xposedFrameworkName,
+    required this.xposedFrameworkVersion,
+    required this.fridaInstalled,
+    required this.fridaReady,
+    required this.hookEngine,
+  });
+
+  /// 是否已获得 Root 权限。
+  bool rooted;
+
+  /// 稳定的 Root 管理器标识：magisk / kernelsu / kernelsu-next / sukisu /
+  /// sukisu-nova / apatch / kernelsu-family / unknown / none。
+  String rootManagerId;
+
+  /// Root 管理器展示名称，未知时为通用描述。
+  String rootManagerName;
+
+  /// 稳定的 Zygisk 提供者标识：nya / zygisk-next / rezygisk / neozygisk /
+  /// magisk / unknown / none。
+  String zygiskProviderId;
+
+  /// Zygisk 提供者展示名称。
+  String zygiskProviderName;
+
+  /// libxposed 服务是否已连接（LSPosed / Vector 等框架）。
+  bool xposedActive;
+
+  /// 框架名称，来自 libxposed 服务；未连接时为空字符串。
+  String xposedFrameworkName;
+
+  /// 框架版本，来自 libxposed 服务；未连接时为空字符串。
+  String xposedFrameworkVersion;
+
+  /// zygisk-frida 模块是否已安装。
+  bool fridaInstalled;
+
+  /// zygisk-frida 模块是否已就绪（已写入目标配置）。
+  bool fridaReady;
+
+  /// 当前可用的 Hook 通道：xposed / frida / none。
+  String hookEngine;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      rooted,
+      rootManagerId,
+      rootManagerName,
+      zygiskProviderId,
+      zygiskProviderName,
+      xposedActive,
+      xposedFrameworkName,
+      xposedFrameworkVersion,
+      fridaInstalled,
+      fridaReady,
+      hookEngine,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static HookEnvironmentData decode(Object result) {
+    result as List<Object?>;
+    return HookEnvironmentData(
+      rooted: result[0]! as bool,
+      rootManagerId: result[1]! as String,
+      rootManagerName: result[2]! as String,
+      zygiskProviderId: result[3]! as String,
+      zygiskProviderName: result[4]! as String,
+      xposedActive: result[5]! as bool,
+      xposedFrameworkName: result[6]! as String,
+      xposedFrameworkVersion: result[7]! as String,
+      fridaInstalled: result[8]! as bool,
+      fridaReady: result[9]! as bool,
+      hookEngine: result[10]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! HookEnvironmentData || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -86,6 +195,9 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is FridaStatusData) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
+    }    else if (value is HookEnvironmentData) {
+      buffer.putUint8(130);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -96,6 +208,8 @@ class _PigeonCodec extends StandardMessageCodec {
     switch (type) {
       case 129: 
         return FridaStatusData.decode(readValue(buffer)!);
+      case 130: 
+        return HookEnvironmentData.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -196,6 +310,38 @@ class StatusManagementNative {
       );
     } else {
       return (pigeonVar_replyList[0] as FridaStatusData?)!;
+    }
+  }
+
+  /// 探测当前设备的 Root 管理器、Zygisk 提供者与可用的 Hook 通道。
+  ///
+  /// 需要读取 /data/adb，因此是异步的；没有 Root 时只返回包名可判断的信息。
+  /// [forceRefresh] 为 true 时跳过 Root / 模块列表缓存（用户手动「重新检测」）。
+  Future<HookEnvironmentData> getHookEnvironment(bool forceRefresh) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.JsxposedX.StatusManagementNative.getHookEnvironment$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[forceRefresh]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as HookEnvironmentData?)!;
     }
   }
 }

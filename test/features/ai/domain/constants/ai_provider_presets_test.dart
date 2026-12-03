@@ -66,6 +66,74 @@ void main() {
     });
   });
 
+  group('custom providers', () {
+    const custom = AiProviderPreset(
+      id: 'custom:abc',
+      label: 'My relay',
+      apiUrl: 'https://relay.example.com/v1',
+      apiType: AiApiType.openai,
+      models: <String>['relay-model'],
+      custom: true,
+    );
+
+    test('matchAiProviderPreset falls back to custom providers', () {
+      expect(matchAiProviderPreset(custom.apiUrl, extra: [custom])?.id,
+          'custom:abc');
+    });
+
+    test('builtin presets win over custom ones with the same URL', () {
+      const duplicate = AiProviderPreset(
+        id: 'custom:dup',
+        label: 'DeepSeek copy',
+        apiUrl: 'https://api.deepseek.com/v1',
+        apiType: AiApiType.openai,
+      );
+      expect(
+        matchAiProviderPreset('https://api.deepseek.com/v1', extra: [duplicate])
+            ?.id,
+        'deepseek',
+      );
+    });
+
+    test('json round-trip keeps protocol, models and local flag', () {
+      const provider = AiProviderPreset(
+        id: 'custom:xyz',
+        label: 'Local relay',
+        apiUrl: 'http://127.0.0.1:8080/v1',
+        apiType: AiApiType.anthropic,
+        models: <String>['m1', 'm2'],
+        local: true,
+      );
+      final restored = AiProviderPreset.fromJson(provider.toJson());
+
+      expect(restored.id, provider.id);
+      expect(restored.label, provider.label);
+      expect(restored.apiType, AiApiType.anthropic);
+      expect(restored.models, provider.models);
+      expect(restored.local, isTrue);
+      expect(restored.custom, isTrue);
+    });
+
+    test('remote custom providers still require an API key', () {
+      expect(aiProviderNeedsApiKey(custom.apiUrl, extra: [custom]), isTrue);
+    });
+
+    test('local custom providers do not require an API key', () {
+      const localCustom = AiProviderPreset(
+        id: 'custom:local',
+        label: 'Local relay',
+        apiUrl: 'http://127.0.0.1:8080/v1',
+        apiType: AiApiType.openai,
+        local: true,
+        custom: true,
+      );
+      expect(
+        aiProviderNeedsApiKey(localCustom.apiUrl, extra: [localCustom]),
+        isFalse,
+      );
+    });
+  });
+
   group('mergeModelSuggestions', () {
     test('keeps discovered order, drops duplicates and blanks', () {
       expect(
