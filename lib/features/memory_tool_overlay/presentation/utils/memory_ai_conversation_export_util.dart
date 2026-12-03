@@ -6,6 +6,7 @@ import 'package:JsxposedX/features/overlay_window/presentation/providers/overlay
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:JsxposedX/l10n/app_text.dart';
 
 /// 悬浮窗内的 AI 会话导出。
 ///
@@ -63,9 +64,7 @@ Future<File?> exportOverlayAiConversation({
     }
 
     ref.read(overlayWindowHostRuntimeProvider.notifier).showToast(
-      context.isZh
-          ? '已导出到: ${_formatDisplayPath(context, exportFile.path)}'
-          : 'Exported to: ${_formatDisplayPath(context, exportFile.path)}',
+      sessionText(context.isZh, '已导出到: ${_formatDisplayPath(context, exportFile.path)}', 'Exported to: ${_formatDisplayPath(context, exportFile.path)}', vi: 'Đã xuất tới: ${_formatDisplayPath(context, exportFile.path)}'),
       durationMs: 2600,
     );
     return exportFile;

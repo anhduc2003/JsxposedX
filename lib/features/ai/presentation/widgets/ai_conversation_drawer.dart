@@ -281,9 +281,7 @@ class AiConversationDrawer extends HookConsumerWidget {
                                     ),
                                     SizedBox(height: 12.h),
                                     Text(
-                                      isZh 
-                                        ? '确定要删除对话 "${session.name}" 吗？此操作不可撤销。'
-                                        : 'Are you sure you want to delete conversation "${session.name}"? This action cannot be undone.',
+                                      sessionText(isZh, '确定要删除对话 "${session.name}" 吗？此操作不可撤销。', 'Are you sure you want to delete conversation "${session.name}"? This action cannot be undone.', vi: 'Bạn có chắc muốn xóa hội thoại "${session.name}" không? Thao tác này không thể hoàn tác.'),
                                       style: TextStyle(
                                         fontSize: 14.sp,
                                         color: context.theme.hintColor,

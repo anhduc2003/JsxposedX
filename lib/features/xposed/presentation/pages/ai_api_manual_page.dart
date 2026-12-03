@@ -119,9 +119,7 @@ class AiApiManualPage extends HookConsumerWidget {
                 customTitle: apiType.value == 'frida'
                     ? (appText('Frida API 助手', 'Frida API Assistant'))
                     : (appText('JsxposedX API 助手', 'JsxposedX API Assistant')),
-                customSubtitle: isZh
-                    ? '有任何关于 ${apiType.value == 'frida' ? 'Frida' : 'JsxposedX'} API 的问题都可以问我'
-                    : 'Ask me anything about ${apiType.value == 'frida' ? 'Frida' : 'JsxposedX'} API',
+                customSubtitle: sessionText(isZh, '有任何关于 ${apiType.value == 'frida' ? 'Frida' : 'JsxposedX'} API 的问题都可以问我', 'Ask me anything about ${apiType.value == 'frida' ? 'Frida' : 'JsxposedX'} API', vi: 'Bạn có thể hỏi tôi bất cứ điều gì về API của ${apiType.value == 'frida' ? 'Frida' : 'JsxposedX'}'),
               ),
             ),
             AiChatInput(

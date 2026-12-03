@@ -546,11 +546,15 @@ class AIConfigSheet extends HookConsumerWidget {
               final values = formState.value;
               final apiUrl = values['api']?.toString().trim() ?? '';
               final apiKey = values['api_key']?.toString().trim() ?? '';
-              if (apiUrl.isEmpty || apiKey.isEmpty) {
+              if (apiUrl.isEmpty ||
+                  (apiKey.isEmpty && aiProviderNeedsApiKey(apiUrl))) {
                 _showSheetFeedback(
                   ref,
                   'models',
-                  context.tr('请先填写 API 地址和 API Key', 'Enter API URL and API key first'),
+                  context.tr(
+                    '请先填写 API 地址和 API Key',
+                    'Enter API URL and API key first',
+                  ),
                   isError: true,
                 );
                 return;
@@ -609,9 +613,7 @@ class AIConfigSheet extends HookConsumerWidget {
                 _showSheetFeedback(
                   ref,
                   'models',
-                  context.isZh
-                      ? '获取模型列表失败：$error'
-                      : 'Failed to load models: $error',
+                  sessionText(context.isZh, '获取模型列表失败：$error', 'Failed to load models: $error', vi: 'Tải danh sách mô hình thất bại: $error'),
                   isError: true,
                 );
               } finally {
@@ -1177,13 +1179,17 @@ class AIConfigSheet extends HookConsumerWidget {
                             labelText: 'API Key',
                             hintText: context.l10n.aiApiKeyHint,
                             keyboardType: TextInputType.visiblePassword,
-                            validator: FormBuilderValidators.compose([
-                              FormBuilderValidators.required(
-                                errorText: context.l10n.cannotBeEmpty(
-                                  'API Key',
-                                ),
-                              ),
-                            ]),
+                            validator: (value) {
+                              final apiUrl =
+                                  formKey.currentState?.fields['api']?.value
+                                      ?.toString() ??
+                                  '';
+                              if (!aiProviderNeedsApiKey(apiUrl)) return null;
+                              if (value == null || value.trim().isEmpty) {
+                                return context.l10n.cannotBeEmpty('API Key');
+                              }
+                              return null;
+                            },
                           ),
                           SizedBox(height: 12.h),
                           AIConfigSheet._sectionHeader(

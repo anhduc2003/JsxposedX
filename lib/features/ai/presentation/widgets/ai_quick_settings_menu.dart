@@ -217,9 +217,7 @@ class _MenuContent extends HookConsumerWidget {
                 SizedBox(height: 4.h),
                 Text(
                   isBuiltin
-                      ? (isZh
-                            ? '内置配置 - $currentModelId'
-                            : 'Built-in - $currentModelId')
+                      ? (sessionText(isZh, '内置配置 - $currentModelId', 'Built-in - $currentModelId', vi: 'Cấu hình tích hợp sẵn - $currentModelId'))
                       : config.name,
                   style: TextStyle(
                     fontSize: 12.sp,
@@ -993,9 +991,7 @@ class _ToolList extends HookConsumerWidget {
                             .toggleTool(configId, tool.name);
                         if (context.mounted) {
                           ToastMessage.show(
-                            isZh
-                                ? '${tool.name} ${isEnabled ? trZh("已禁用") : trZh("已启用")}'
-                                : '${tool.name} ${isEnabled ? "disabled" : "enabled"}',
+                            sessionText(isZh, '${tool.name} ${isEnabled ? trZh("已禁用") : trZh("已启用")}', '${tool.name} ${isEnabled ? "disabled" : "enabled"}', vi: '${tool.name} ${isEnabled ? "đã tắt" : "đã bật"}'),
                           );
                         }
                       } catch (e) {
@@ -1020,9 +1016,7 @@ class _ToolList extends HookConsumerWidget {
                             .setRisky(configId, tool.name, !isRisky);
                         if (context.mounted) {
                           ToastMessage.show(
-                            isZh
-                                ? '${tool.name} ${isRisky ? trZh("标记为安全") : trZh("标记为危险")}'
-                                : '${tool.name} ${isRisky ? "marked safe" : "marked risky"}',
+                            sessionText(isZh, '${tool.name} ${isRisky ? trZh("标记为安全") : trZh("标记为危险")}', '${tool.name} ${isRisky ? "marked safe" : "marked risky"}', vi: '${tool.name} ${isRisky ? "đã đánh dấu an toàn" : "đã đánh dấu nguy hiểm"}'),
                           );
                         }
                       } catch (e) {

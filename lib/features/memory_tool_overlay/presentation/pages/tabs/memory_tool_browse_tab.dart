@@ -34,6 +34,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class MemoryToolBrowseTab extends HookConsumerWidget {
   const MemoryToolBrowseTab({
@@ -485,9 +486,7 @@ class MemoryToolBrowseTab extends HookConsumerWidget {
       }
 
       await ToastOverlayMessage.show(
-        context.isZh
-            ? '已撤回$restoredCount条指令'
-            : 'Restored $restoredCount instructions',
+        sessionText(context.isZh, '已撤回$restoredCount条指令', 'Restored $restoredCount instructions', vi: 'Đã hoàn tác $restoredCount lệnh'),
         duration: const Duration(milliseconds: 1400),
       );
     }

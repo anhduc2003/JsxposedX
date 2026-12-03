@@ -2310,9 +2310,7 @@ String _displayTaskValue(BuildContext context, String key, String value) {
     }
     if (milliseconds >= 1000) {
       final seconds = milliseconds / 1000;
-      return context.isZh
-          ? '${seconds.toStringAsFixed(seconds >= 10 ? 0 : 1)} 秒'
-          : '${seconds.toStringAsFixed(seconds >= 10 ? 0 : 1)} s';
+      return sessionText(context.isZh, '${seconds.toStringAsFixed(seconds >= 10 ? 0 : 1)} 秒', '${seconds.toStringAsFixed(seconds >= 10 ? 0 : 1)} s', vi: '${seconds.toStringAsFixed(seconds >= 10 ? 0 : 1)} giây');
     }
     return context.tr('${milliseconds} 毫秒', '${milliseconds} ms', vi: '${milliseconds} mili giây');
   }

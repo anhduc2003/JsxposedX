@@ -168,6 +168,17 @@ AiProviderPreset? matchAiProviderPreset(String apiUrl) {
   return null;
 }
 
+/// 该服务地址是否需要 API Key。
+///
+/// 本地推理服务（Ollama / LM Studio）以及回环地址默认无鉴权，不应强制填写
+/// Key；云端服务商仍需凭证。
+bool aiProviderNeedsApiKey(String apiUrl) {
+  final preset = matchAiProviderPreset(apiUrl);
+  if (preset != null) return !preset.local;
+  final host = Uri.tryParse(apiUrl.trim())?.host.toLowerCase();
+  return !(host == '127.0.0.1' || host == 'localhost' || host == '::1');
+}
+
 String _normalizeUrl(String url) {
   var value = url.trim().toLowerCase();
   while (value.endsWith('/')) {

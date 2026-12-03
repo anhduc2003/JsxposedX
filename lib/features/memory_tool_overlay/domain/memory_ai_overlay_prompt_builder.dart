@@ -44,14 +44,10 @@ class MemoryAiOverlayPromptBuilder {
         ..writeln()
         ..writeln(sessionText(_isZh, '【当前目标进程】', '[Current Target Process]'))
         ..writeln(
-          _isZh
-              ? '进程名: ${processInfo.name}'
-              : 'Process Name: ${processInfo.name}',
+          sessionText(_isZh, '进程名: ${processInfo.name}', 'Process Name: ${processInfo.name}', vi: 'Tên tiến trình: ${processInfo.name}'),
         )
         ..writeln(
-          _isZh
-              ? '包名: ${processInfo.packageName}'
-              : 'Package: ${processInfo.packageName}',
+          sessionText(_isZh, '包名: ${processInfo.packageName}', 'Package: ${processInfo.packageName}', vi: 'Tên gói: ${processInfo.packageName}'),
         )
         ..writeln(
           'PID: ${processInfo.pid}',

@@ -115,9 +115,7 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
           buf.writeln(appText('无导出组件', 'No exported components'));
         } else {
           buf.writeln(
-            _isZh
-                ? '共 $total 个导出组件：Activity ${exportedActivities.length} / Service ${exportedServices.length} / Receiver ${exportedReceivers.length} / Provider ${exportedProviders.length}'
-                : 'Total $total exported components: Activity ${exportedActivities.length} / Service ${exportedServices.length} / Receiver ${exportedReceivers.length} / Provider ${exportedProviders.length}',
+            sessionText(_isZh, '共 $total 个导出组件：Activity ${exportedActivities.length} / Service ${exportedServices.length} / Receiver ${exportedReceivers.length} / Provider ${exportedProviders.length}', 'Total $total exported components: Activity ${exportedActivities.length} / Service ${exportedServices.length} / Receiver ${exportedReceivers.length} / Provider ${exportedProviders.length}', vi: 'Tổng cộng $total thành phần được xuất: Activity ${exportedActivities.length} / Service ${exportedServices.length} / Receiver ${exportedReceivers.length} / Provider ${exportedProviders.length}'),
           );
 
           if (exportedActivities.isNotEmpty) {
@@ -127,9 +125,7 @@ class AnalyzeManifestHandler extends DataAnalysisHandler {
             }
             if (exportedActivities.length > 10) {
               buf.writeln(
-                _isZh
-                    ? '  ... 还有 ${exportedActivities.length - 10} 个'
-                    : '  ... and ${exportedActivities.length - 10} more',
+                sessionText(_isZh, '  ... 还有 ${exportedActivities.length - 10} 个', '  ... and ${exportedActivities.length - 10} more', vi: '  ... và ${exportedActivities.length - 10} mục nữa'),
               );
             }
           }
@@ -238,9 +234,7 @@ class DetectPackersHandler extends DataAnalysisHandler {
       } else {
         buf.writeln(appText('## 加固检测\n', '## Packer Detection\n'));
         buf.writeln(
-          _isZh
-              ? '**检测结果**: 发现 ${allPackerNames.length} 个匹配\n'
-              : '**Result**: ${allPackerNames.length} match(es) found\n',
+          sessionText(_isZh, '**检测结果**: 发现 ${allPackerNames.length} 个匹配\n', '**Result**: ${allPackerNames.length} match(es) found\n', vi: '**Kết quả phát hiện**: tìm thấy ${allPackerNames.length} kết quả khớp\n'),
         );
         for (final name in allPackerNames) {
           buf.writeln('- $name');
@@ -255,9 +249,7 @@ class DetectPackersHandler extends DataAnalysisHandler {
 
         if (appMatches.isNotEmpty) {
           buf.writeln(
-            _isZh
-                ? '\n**Application 标签证据**: ${appLabel ?? "未知"}'
-                : '\n**Application Label Evidence**: ${appLabel ?? "unknown"}',
+            sessionText(_isZh, '\n**Application 标签证据**: ${appLabel ?? "未知"}', '\n**Application Label Evidence**: ${appLabel ?? "unknown"}', vi: '\n**Bằng chứng nhãn Application**: ${appLabel ?? "không rõ"}'),
           );
         }
 

@@ -232,9 +232,7 @@ class AiMultimodalMessageCodec {
         .toList(growable: false);
     if (summaries.isNotEmpty) {
       lines.add(
-        isZh
-            ? '附件: ${summaries.join(' | ')}'
-            : 'Attachments: ${summaries.join(' | ')}',
+        sessionText(isZh, '附件: ${summaries.join(' | ')}', 'Attachments: ${summaries.join(' | ')}', vi: 'Tệp đính kèm: ${summaries.join(' | ')}'),
       );
     }
 
@@ -265,9 +263,7 @@ class AiMultimodalMessageCodec {
         buffer.write('\n');
       }
       buffer.write(
-        isZh
-            ? '附件信息: ${summaries.join('；')}'
-            : 'Attachment summary: ${summaries.join('; ')}',
+        sessionText(isZh, '附件信息: ${summaries.join('；')}', 'Attachment summary: ${summaries.join('; ')}', vi: 'Thông tin tệp đính kèm: ${summaries.join('；')}'),
       );
     }
 

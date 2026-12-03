@@ -651,9 +651,13 @@ class AiConfigEditPage extends HookConsumerWidget {
       final values = formState.value;
       final apiUrl = values['api']?.toString().trim() ?? '';
       final apiKey = values['api_key']?.toString().trim() ?? '';
-      if (apiUrl.isEmpty || apiKey.isEmpty) {
+      if (apiUrl.isEmpty ||
+          (apiKey.isEmpty && aiProviderNeedsApiKey(apiUrl))) {
         ToastMessage.show(
-          context.tr('请先填写 API 地址和 API Key', 'Enter the API URL and API key first'),
+          context.tr(
+            '请先填写 API 地址和 API Key',
+            'Enter the API URL and API key first',
+          ),
         );
         return;
       }
@@ -698,15 +702,24 @@ class AiConfigEditPage extends HookConsumerWidget {
 
     /// 拉取模型并测试连通性；成功返回可用配置，失败返回 null。
     Future<AiConfig?> verify(AiConfig config) async {
-      final emptyModelHint = context.tr('服务端没有返回可用模型', 'The service returned no usable model');
+      final emptyModelHint = context.tr(
+        '服务端没有返回可用模型',
+        'The service returned no usable model',
+      );
       conn.value = const _ConnStatus(_ConnState.testing);
       try {
-        final models = await fetchModels(config);
-        if (models.isEmpty) {
-          throw Exception(emptyModelHint);
+        // 目录接口是可选能力：模型由用户手填时，即使 /models 不可用也直接测试。
+        var models = const <AiModel>[];
+        try {
+          models = await fetchModels(config);
+        } catch (_) {
+          models = const <AiModel>[];
         }
         var resolved = config;
-        if (!models.any((model) => model.id == resolved.moduleName)) {
+        if (resolved.moduleName.trim().isEmpty) {
+          if (models.isEmpty) {
+            throw Exception(emptyModelHint);
+          }
           resolved = resolved.copyWith(moduleName: models.first.id);
           formKey.currentState?.patchValue({
             'module_name': resolved.moduleName,
@@ -874,7 +887,7 @@ class AiConfigEditPage extends HookConsumerWidget {
                 ),
                 SizedBox(height: 16.h),
               ],
-              _connectionSection(context, isNew),
+              _connectionSection(context, isNew, formKey),
               SizedBox(height: 16.h),
               _modelSection(
                 context,
@@ -1009,7 +1022,11 @@ class AiConfigEditPage extends HookConsumerWidget {
     );
   }
 
-  Widget _connectionSection(BuildContext context, bool isNew) {
+  Widget _connectionSection(
+    BuildContext context,
+    bool isNew,
+    GlobalKey<FormBuilderState> formKey,
+  ) {
     return _sectionCard(
       context,
       title: context.tr('连接服务', 'Connection'),
@@ -1071,9 +1088,15 @@ class AiConfigEditPage extends HookConsumerWidget {
           labelText: 'API Key',
           hintText: context.l10n.aiApiKeyHint,
           keyboardType: TextInputType.visiblePassword,
-          validator: FormBuilderValidators.required(
-            errorText: context.l10n.cannotBeEmpty('API Key'),
-          ),
+          validator: (value) {
+            final apiUrl =
+                formKey.currentState?.fields['api']?.value?.toString() ?? '';
+            if (!aiProviderNeedsApiKey(apiUrl)) return null;
+            if (value == null || value.trim().isEmpty) {
+              return context.l10n.cannotBeEmpty('API Key');
+            }
+            return null;
+          },
         ),
       ],
     );

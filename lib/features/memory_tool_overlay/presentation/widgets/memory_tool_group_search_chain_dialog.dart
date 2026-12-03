@@ -13,6 +13,7 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:JsxposedX/l10n/app_text.dart';
 
 class MemoryToolGroupSearchChainDialog extends HookConsumerWidget {
   const MemoryToolGroupSearchChainDialog({
@@ -359,9 +360,7 @@ String? _resolveLocalError({
     return context.tr('窗口不能超过 4096 字节', 'Window cannot exceed 4096 bytes.');
   }
   if (window < minWindow) {
-    return context.isZh
-        ? '窗口至少需要 $minWindow 字节'
-        : 'Window must be at least $minWindow bytes.';
+    return sessionText(context.isZh, '窗口至少需要 $minWindow 字节', 'Window must be at least $minWindow bytes.', vi: 'Cửa sổ cần tối thiểu $minWindow byte');
   }
   return null;
 }

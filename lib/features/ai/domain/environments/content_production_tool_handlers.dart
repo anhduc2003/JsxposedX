@@ -75,9 +75,7 @@ class ExportConversationHandler extends ContentProductionHandler {
         fileName: fileName,
       );
 
-      return _isZh
-          ? '会话已导出到: ${file.path}\n格式: ${format == "markdown" ? "Markdown" : "JSON"}\n文件大小: ${(content.length / 1024).toStringAsFixed(2)} KB'
-          : 'Conversation exported to: ${file.path}\nFormat: ${format == "markdown" ? "Markdown" : "JSON"}\nFile size: ${(content.length / 1024).toStringAsFixed(2)} KB';
+      return sessionText(_isZh, '会话已导出到: ${file.path}\n格式: ${format == "markdown" ? "Markdown" : "JSON"}\n文件大小: ${(content.length / 1024).toStringAsFixed(2)} KB', 'Conversation exported to: ${file.path}\nFormat: ${format == "markdown" ? "Markdown" : "JSON"}\nFile size: ${(content.length / 1024).toStringAsFixed(2)} KB', vi: 'Đã xuất hội thoại tới: ${file.path}\nĐịnh dạng: ${format == "markdown" ? "Markdown" : "JSON"}\nKích thước tệp: ${(content.length / 1024).toStringAsFixed(2)} KB');
     } catch (e) {
       return appText('导出失败: $e', 'Export failed: $e', vi: 'Xuất thất bại: $e');
     }
@@ -140,14 +138,10 @@ class GenerateAnalysisReportHandler extends ContentProductionHandler {
           fileName: fileName,
           content: content,
         );
-        return _isZh
-            ? '分析报告已保存到: ${file.path}\n文件大小: ${(content.length / 1024).toStringAsFixed(2)} KB'
-            : 'Report saved to: ${file.path}\nFile size: ${(content.length / 1024).toStringAsFixed(2)} KB';
+        return sessionText(_isZh, '分析报告已保存到: ${file.path}\n文件大小: ${(content.length / 1024).toStringAsFixed(2)} KB', 'Report saved to: ${file.path}\nFile size: ${(content.length / 1024).toStringAsFixed(2)} KB', vi: 'Đã lưu báo cáo phân tích tại: ${file.path}\nKích thước tệp: ${(content.length / 1024).toStringAsFixed(2)} KB');
       }
 
-      return _isZh
-          ? '以下是会话汇总的分析报告内容（可用 format=save 落盘）：\n\n$content'
-          : 'Analysis report content (use format=save to persist):\n\n$content';
+      return sessionText(_isZh, '以下是会话汇总的分析报告内容（可用 format=save 落盘）：\n\n$content', 'Analysis report content (use format=save to persist):\n\n$content', vi: 'Dưới đây là nội dung báo cáo phân tích tổng hợp của phiên (dùng format=save để lưu vào tệp):\n\n$content');
     } catch (e) {
       return appText('报告生成失败: $e', 'Report generation failed: $e', vi: 'Tạo báo cáo thất bại: $e');
     }
@@ -198,8 +192,6 @@ class SaveNoteHandler extends ContentProductionHandler {
       content: body.toString(),
     );
 
-    return _isZh
-        ? '笔记已保存到: ${file.path}'
-        : 'Note saved to: ${file.path}';
+    return sessionText(_isZh, '笔记已保存到: ${file.path}', 'Note saved to: ${file.path}', vi: 'Đã lưu ghi chú tại: ${file.path}');
   }
 }

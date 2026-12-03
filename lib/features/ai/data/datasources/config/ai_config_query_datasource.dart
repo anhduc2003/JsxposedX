@@ -8,6 +8,7 @@ import 'package:JsxposedX/features/ai/domain/constants/builtin_ai_config.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
+import 'package:JsxposedX/core/utils/ai_endpoint_url.dart';
 
 /// AI 配置查询数据源
 class AiConfigQueryDatasource {
@@ -199,25 +200,26 @@ class AiConfigQueryDatasource {
         ? rawBaseUrl.substring(0, rawBaseUrl.length - 1)
         : rawBaseUrl;
 
-    if (normalizedBaseUrl.endsWith('/v1/models')) {
+    if (normalizedBaseUrl.endsWith('/models')) {
       return normalizedBaseUrl;
     }
-    if (normalizedBaseUrl.endsWith('/chat/completions')) {
-      return normalizedBaseUrl.replaceFirst(
-        RegExp(r'/chat/completions$'),
-        '/models',
-      );
+    // 用户可能把完整端点（而不是基地址）粘进配置里，先回退到基地址再拼。
+    for (final endpoint in const [
+      '/chat/completions',
+      '/responses',
+      '/messages',
+    ]) {
+      if (normalizedBaseUrl.endsWith(endpoint)) {
+        return appendAiEndpoint(
+          normalizedBaseUrl.substring(
+            0,
+            normalizedBaseUrl.length - endpoint.length,
+          ),
+          'models',
+        );
+      }
     }
-    if (normalizedBaseUrl.endsWith('/responses')) {
-      return normalizedBaseUrl.replaceFirst(RegExp(r'/responses$'), '/models');
-    }
-    if (normalizedBaseUrl.endsWith('/messages')) {
-      return normalizedBaseUrl.replaceFirst(RegExp(r'/messages$'), '/models');
-    }
-    if (normalizedBaseUrl.endsWith('/v1')) {
-      return '$normalizedBaseUrl/models';
-    }
-    return '$normalizedBaseUrl/v1/models';
+    return appendAiEndpoint(normalizedBaseUrl, 'models');
   }
 
   String _modelsCacheKeyOf(AiConfigDto config) {

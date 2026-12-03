@@ -15,9 +15,7 @@ String _formatShellFailure(ShellResult result, {required bool isZh}) {
   final detail = result.stderr.trim().isNotEmpty
       ? result.stderr.trim()
       : result.stdout.trim();
-  return isZh
-      ? 'root shell 执行失败（退出码 ${result.exitCode}）：$detail'
-      : 'Root shell failed (exit code ${result.exitCode}): $detail';
+  return sessionText(isZh, 'root shell 执行失败（退出码 ${result.exitCode}）：$detail', 'Root shell failed (exit code ${result.exitCode}): $detail', vi: 'Thực thi root shell thất bại (mã thoát ${result.exitCode}): $detail');
 }
 
 // ═══ 基类 ═══
@@ -71,15 +69,11 @@ class ReadFileToolHandler extends SystemControlHandler {
     }
     if (statOut == 'DIR') {
       final ls = await _executeRootShell('ls -la "$path"');
-      return _isZh
-          ? '这是一目录，其内容如下：\n\n${ls.stdout.trim()}'
-          : 'This is a directory. Contents:\n\n${ls.stdout.trim()}';
+      return sessionText(_isZh, '这是一目录，其内容如下：\n\n${ls.stdout.trim()}', 'This is a directory. Contents:\n\n${ls.stdout.trim()}', vi: 'Đây là một thư mục, nội dung như sau:\n\n${ls.stdout.trim()}');
     }
 
     if (isImage) {
-      return _isZh
-          ? '这是一个图片文件: $path\n大小: ${_humanSize(int.tryParse(statOut) ?? 0)}\n提示：图片无法以文本返回，可在对话中点击该路径查看。'
-          : 'This is an image file: $path\nSize: ${_humanSize(int.tryParse(statOut) ?? 0)}\nTip: images cannot be returned as text; tap the path in chat to view.';
+      return sessionText(_isZh, '这是一个图片文件: $path\n大小: ${_humanSize(int.tryParse(statOut) ?? 0)}\n提示：图片无法以文本返回，可在对话中点击该路径查看。', 'This is an image file: $path\nSize: ${_humanSize(int.tryParse(statOut) ?? 0)}\nTip: images cannot be returned as text; tap the path in chat to view.', vi: 'Đây là tệp ảnh: $path\nKích thước: ${_humanSize(int.tryParse(statOut) ?? 0)}\nGợi ý: Ảnh không thể trả về dạng văn bản, hãy nhấn vào đường dẫn trong cuộc trò chuyện để xem.');
     }
 
     // 文本类：截断到 maxBytes，避免超大文件撑爆上下文
@@ -92,9 +86,7 @@ class ReadFileToolHandler extends SystemControlHandler {
       return _formatShellFailure(result, isZh: _isZh);
     }
     final truncated = total > maxBytes;
-    final header = _isZh
-        ? '文件: $path\n大小: ${_humanSize(total)}${truncated ? "（已截断至 ${_humanSize(maxBytes)}）" : ""}\n\n'
-        : 'File: $path\nSize: ${_humanSize(total)}${truncated ? " (truncated to ${_humanSize(maxBytes)})" : ""}\n\n';
+    final header = sessionText(_isZh, '文件: $path\n大小: ${_humanSize(total)}${truncated ? "（已截断至 ${_humanSize(maxBytes)}）" : ""}\n\n', 'File: $path\nSize: ${_humanSize(total)}${truncated ? " (truncated to ${_humanSize(maxBytes)})" : ""}\n\n', vi: 'Tệp: $path\nKích thước: ${_humanSize(total)}${truncated ? "（đã cắt bớt còn ${_humanSize(maxBytes)}）" : ""}\n\n');
     return '$header${result.stdout}';
   }
 
@@ -243,9 +235,7 @@ class ReadTargetLogsHandler extends SystemControlHandler {
 
     final pidResult = await _executeRootShell('pidof $_pkg');
     if (pidResult.exitCode != 0 || pidResult.stdout.trim().isEmpty) {
-      return _isZh
-          ? '目标应用当前未运行，无法按进程读取日志：$_pkg'
-          : 'Target app is not running; cannot read process logs: $_pkg';
+      return sessionText(_isZh, '目标应用当前未运行，无法按进程读取日志：$_pkg', 'Target app is not running; cannot read process logs: $_pkg', vi: 'Ứng dụng đích hiện không chạy, không thể đọc nhật ký theo tiến trình: $_pkg');
     }
     final pids = pidResult.stdout.trim().split(RegExp(r'\s+')).toSet();
     final captureLimit = (limit * 10).clamp(200, 5000);

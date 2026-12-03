@@ -313,9 +313,7 @@ abstract class ScriptLifecycleToolHandler implements AiChatToolHandler {
             return (runId: existingRunId, created: false);
           }
           throw StateError(
-            _isZh
-                ? '脚本 $scriptName 已在其他会话中运行，请先停用'
-                : 'Script $scriptName is already running in another conversation.',
+            sessionText(_isZh, '脚本 $scriptName 已在其他会话中运行，请先停用', 'Script $scriptName is already running in another conversation.', vi: 'Script $scriptName đang chạy trong hội thoại khác, hãy tắt trước'),
           );
         }
       }
@@ -526,9 +524,7 @@ class GenerateXposedHookHandler extends ScriptLifecycleToolHandler {
         .replaceAll('{className}', cls)
         .replaceAll(
           '{methodList}',
-          _isZh
-              ? '请先用 decompile_class 或 list_classes 查看 $cls 的方法列表，然后带 methodName 重新调用本工具'
-              : 'Use decompile_class or list_classes to view methods of $cls, then call this tool again with methodName',
+          sessionText(_isZh, '请先用 decompile_class 或 list_classes 查看 $cls 的方法列表，然后带 methodName 重新调用本工具', 'Use decompile_class or list_classes to view methods of $cls, then call this tool again with methodName', vi: 'Hãy dùng decompile_class hoặc list_classes để xem danh sách phương thức của $cls, rồi gọi lại công cụ này kèm methodName'),
         )
         .replaceAll(
           '{methodSkeletons}',
@@ -687,9 +683,7 @@ class SaveScriptHandler extends ScriptLifecycleToolHandler {
     if (scriptType == 'frida' && _reservedFrida.contains(fileName) ||
         scriptType == 'xposed' && _reservedXposed.contains(fileName)) {
       throw ArgumentError(
-        _isZh
-            ? '$fileName 是保留文件名，请换一个 / $fileName is a reserved name'
-            : '$fileName is a reserved name, please choose another',
+        sessionText(_isZh, '$fileName 是保留文件名，请换一个 / $fileName is a reserved name', '$fileName is a reserved name, please choose another', vi: '$fileName là tên được bảo lưu, vui lòng chọn tên khác'),
       );
     }
 
@@ -733,9 +727,7 @@ class SaveScriptHandler extends ScriptLifecycleToolHandler {
           : await context.conversationBinding.logs.getRun(currentRunId);
       if (currentRun?.status == 'running') {
         throw StateError(
-          _isZh
-              ? '脚本 $finalName 正在运行，不能覆盖'
-              : 'Cannot overwrite $finalName while it is running.',
+          sessionText(_isZh, '脚本 $finalName 正在运行，不能覆盖', 'Cannot overwrite $finalName while it is running.', vi: 'Script $finalName đang chạy, không thể ghi đè'),
         );
       }
     }
@@ -743,9 +735,7 @@ class SaveScriptHandler extends ScriptLifecycleToolHandler {
     // 建立日志归属后再启用，失败时不留下已启用但无 run 的状态。
     final run = await _startScriptRun(scriptType, finalName);
     if (!run.created) {
-      return _isZh
-          ? '脚本 $finalName 已在当前会话中运行'
-          : 'Script $finalName is already running in this conversation.';
+      return sessionText(_isZh, '脚本 $finalName 已在当前会话中运行', 'Script $finalName is already running in this conversation.', vi: 'Script $finalName đã đang chạy trong hội thoại hiện tại');
     }
     final toggleKey = _switchKey(scriptType, finalName);
     try {
@@ -773,9 +763,7 @@ class SaveScriptHandler extends ScriptLifecycleToolHandler {
       rethrow;
     }
 
-    return _isZh
-        ? '脚本 $finalName 已保存并启用'
-        : 'Script $finalName saved and enabled';
+    return sessionText(_isZh, '脚本 $finalName 已保存并启用', 'Script $finalName saved and enabled', vi: 'Đã lưu và bật script $finalName');
   }
 }
 
@@ -898,9 +886,7 @@ class ToggleScriptHandler extends ScriptLifecycleToolHandler {
     );
     if (_findScriptPath(scripts, fileName) == null) {
       throw ArgumentError(
-        _isZh
-            ? '脚本 $fileName 不存在 / Script $fileName not found'
-            : 'Script $fileName not found',
+        sessionText(_isZh, '脚本 $fileName 不存在 / Script $fileName not found', 'Script $fileName not found', vi: 'Không tìm thấy script $fileName'),
       );
     }
 
@@ -908,9 +894,7 @@ class ToggleScriptHandler extends ScriptLifecycleToolHandler {
     if (enabled) {
       final run = await _startScriptRun(scriptType, fileName);
       if (!run.created) {
-        return _isZh
-            ? '脚本 $fileName 已在当前会话中运行'
-            : 'Script $fileName is already running in this conversation.';
+        return sessionText(_isZh, '脚本 $fileName 已在当前会话中运行', 'Script $fileName is already running in this conversation.', vi: 'Script $fileName đã đang chạy trong hội thoại hiện tại');
       }
       try {
         await _piniaNative.setBool(key: toggleKey, value: true);
@@ -931,9 +915,7 @@ class ToggleScriptHandler extends ScriptLifecycleToolHandler {
       }
     }
 
-    return _isZh
-        ? '脚本 $fileName 已${enabled ? "启用" : "停用"}'
-        : 'Script $fileName ${enabled ? "enabled" : "disabled"}';
+    return sessionText(_isZh, '脚本 $fileName 已${enabled ? "启用" : "停用"}', 'Script $fileName ${enabled ? "enabled" : "disabled"}', vi: 'Script $fileName đã ${enabled ? "bật" : "tắt"}');
   }
 }
 
@@ -1203,9 +1185,7 @@ class DeleteScriptHandler extends ScriptLifecycleToolHandler {
           : await context.conversationBinding.logs.getRun(runId);
       if (run?.status == 'running') {
         throw StateError(
-          _isZh
-              ? '脚本 $fileName 正在运行，请先停用'
-              : 'Script $fileName is running. Stop it before deleting it.',
+          sessionText(_isZh, '脚本 $fileName 正在运行，请先停用', 'Script $fileName is running. Stop it before deleting it.', vi: 'Script $fileName đang chạy, hãy tắt trước'),
         );
       }
     }

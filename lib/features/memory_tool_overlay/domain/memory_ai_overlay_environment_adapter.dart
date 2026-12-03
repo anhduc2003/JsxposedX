@@ -230,9 +230,7 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       final session = await _memoryQueryRepository.getSearchSessionState();
       if (session.hasActiveSession) {
         lines.add(
-          isZh
-              ? '搜索会话: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}'
-              : 'Search session: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}',
+          sessionText(isZh, '搜索会话: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}', 'Search session: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}', vi: 'Phiên tìm kiếm: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}'),
         );
       } else {
         lines.add(sessionText(isZh, '搜索会话: 无活动会话', 'Search session: none'));
@@ -245,9 +243,7 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       final breakpointState = await _memoryQueryRepository
           .getMemoryBreakpointState(pid: processInfo.pid);
       lines.add(
-        isZh
-            ? '断点状态: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}'
-            : 'Breakpoints: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}',
+        sessionText(isZh, '断点状态: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}', 'Breakpoints: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}', vi: 'Điểm dừng: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}'),
       );
     } catch (error) {
       lines.add(sessionText(isZh, '断点状态读取失败: $error', 'Breakpoint state failed: $error', vi: 'Đọc trạng thái điểm dừng thất bại: $error'));
@@ -258,9 +254,7 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
           .getPointerScanSessionState();
       if (pointerSession.hasActiveSession) {
         lines.add(
-          isZh
-              ? '指针扫描: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}'
-              : 'Pointer scan: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}',
+          sessionText(isZh, '指针扫描: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}', 'Pointer scan: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}', vi: 'Quét con trỏ: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}'),
         );
       } else {
         lines.add(sessionText(isZh, '指针扫描: 无活动会话', 'Pointer scan: none'));
@@ -273,9 +267,7 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       final autoChase = await _memoryPointerAutoChaseQueryRepository
           .getPointerAutoChaseState();
       lines.add(
-        isZh
-            ? '自动追链: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}'
-            : 'Auto chase: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}',
+        sessionText(isZh, '自动追链: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}', 'Auto chase: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}', vi: 'Tự động truy vết chuỗi: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}'),
       );
     } catch (error) {
       lines.add(sessionText(isZh, '自动追链读取失败: $error', 'Auto chase failed: $error', vi: 'Đọc tự động truy vết thất bại: $error'));

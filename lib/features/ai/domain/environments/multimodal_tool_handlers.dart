@@ -16,9 +16,7 @@ String _formatShellFailure(ShellResult result, {required bool isZh}) {
   final detail = result.stderr.trim().isNotEmpty
       ? result.stderr.trim()
       : result.stdout.trim();
-  return isZh
-      ? 'root shell 执行失败（退出码 ${result.exitCode}）：$detail'
-      : 'Root shell failed (exit code ${result.exitCode}): $detail';
+  return sessionText(isZh, 'root shell 执行失败（退出码 ${result.exitCode}）：$detail', 'Root shell failed (exit code ${result.exitCode}): $detail', vi: 'Thực thi root shell thất bại (mã thoát ${result.exitCode}): $detail');
 }
 
 // ═══ 基类 ═══
@@ -70,9 +68,7 @@ class CaptureScreenshotHandler extends MultimodalHandler {
     }
 
     final sizeKb = (bytes.length / 1024).toStringAsFixed(1);
-    return _isZh
-        ? '截图已保存到: $targetPath\n文件大小: $sizeKb KB\n提示：该文件为 PNG 图像，可使用图片查看器打开。'
-        : 'Screenshot saved to: $targetPath\nFile size: $sizeKb KB\nTip: PNG image; open with an image viewer.';
+    return sessionText(_isZh, '截图已保存到: $targetPath\n文件大小: $sizeKb KB\n提示：该文件为 PNG 图像，可使用图片查看器打开。', 'Screenshot saved to: $targetPath\nFile size: $sizeKb KB\nTip: PNG image; open with an image viewer.', vi: 'Ảnh chụp màn hình đã lưu tại: $targetPath\nKích thước tệp: $sizeKb KB\nGợi ý: Tệp là ảnh PNG, có thể mở bằng trình xem ảnh.');
   }
 }
 
@@ -116,9 +112,7 @@ class DumpUiHierarchyHandler extends MultimodalHandler {
       content: xml,
     );
 
-    final header = _isZh
-        ? 'UI 层级已 dump（完整 XML 已保存到: ${file.path}）：\n\n'
-        : 'UI hierarchy dumped (full XML saved to: ${file.path}):\n\n';
+    final header = sessionText(_isZh, 'UI 层级已 dump（完整 XML 已保存到: ${file.path}）：\n\n', 'UI hierarchy dumped (full XML saved to: ${file.path}):\n\n', vi: 'Đã dump cây UI (XML đầy đủ đã lưu tại: ${file.path}):\n\n');
     return '$header$formatted';
   }
 
@@ -224,21 +218,15 @@ class ExtractApkResourceHandler extends MultimodalHandler {
       timeoutSeconds: 30,
     );
     if (unzip.exitCode != 0) {
-      return _isZh
-          ? '资源提取失败：APK 中可能不存在 "$resourcePath"（或设备缺 unzip）'
-          : 'Extraction failed: "$resourcePath" not found in APK (or unzip missing)';
+      return sessionText(_isZh, '资源提取失败：APK 中可能不存在 "$resourcePath"（或设备缺 unzip）', 'Extraction failed: "$resourcePath" not found in APK (or unzip missing)', vi: 'Trích xuất tài nguyên thất bại: có thể APK không có "$resourcePath" (hoặc thiết bị thiếu unzip)');
     }
 
     final bytes = await AiToolFileStore.readBytes(targetPath);
     if (bytes == null || bytes.isEmpty) {
-      return _isZh
-          ? '资源提取失败：APK 中未找到 "$resourcePath"'
-          : 'Extraction failed: "$resourcePath" not found in APK';
+      return sessionText(_isZh, '资源提取失败：APK 中未找到 "$resourcePath"', 'Extraction failed: "$resourcePath" not found in APK', vi: 'Trích xuất tài nguyên thất bại: không tìm thấy "$resourcePath" trong APK');
     }
 
     final sizeKb = (bytes.length / 1024).toStringAsFixed(1);
-    return _isZh
-        ? '资源已提取到: $targetPath\n来源 APK: $apkPath\n内部路径: $innerPath\n文件大小: $sizeKb KB'
-        : 'Resource extracted to: $targetPath\nSource APK: $apkPath\nInner path: $innerPath\nFile size: $sizeKb KB';
+    return sessionText(_isZh, '资源已提取到: $targetPath\n来源 APK: $apkPath\n内部路径: $innerPath\n文件大小: $sizeKb KB', 'Resource extracted to: $targetPath\nSource APK: $apkPath\nInner path: $innerPath\nFile size: $sizeKb KB', vi: 'Đã trích xuất tài nguyên tới: $targetPath\nAPK nguồn: $apkPath\nĐường dẫn bên trong: $innerPath\nKích thước tệp: $sizeKb KB');
   }
 }
