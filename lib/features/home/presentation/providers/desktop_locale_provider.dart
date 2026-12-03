@@ -22,7 +22,9 @@ class DesktopLocaleNotifier extends Notifier<Locale> {
     // 异步恢复已保存的语言，不阻塞初始化
     Future.microtask(_restore);
     // 默认跟随系统语言
-    final system = 'vi';
+    final system = AppLocale.normalize(
+      PlatformDispatcher.instance.locale.languageCode,
+    );
     AppLocale.set(system);
     return Locale(system);
   }
