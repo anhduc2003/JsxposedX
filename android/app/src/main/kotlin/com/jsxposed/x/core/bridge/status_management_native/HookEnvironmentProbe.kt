@@ -16,9 +16,16 @@ import java.util.concurrent.TimeUnit
  */
 class HookEnvironmentProbe(private val context: Context) {
 
+    private class RootManager(
+        val id: String,
+        val name: String,
+        val packageName: String,
+    )
+
     private class RootSnapshot(
-        val manager: Pair<String, String>?,
+        val manager: RootManager?,
         val zygisk: Pair<String, String>,
+        val moduleIds: List<String>,
         val at: Long,
     )
 
@@ -29,9 +36,27 @@ class HookEnvironmentProbe(private val context: Context) {
         /** Root / 模块列表走 su，缓存久一点，避免每次刷新都重复执行。 */
         private const val ROOT_CACHE_TTL_MS = 10_000L
 
+        /** 已知 Zygisk 提供者的模块 id。 */
+        private val ZYGISK_PROVIDER_IDS = setOf(
+            "zygisksu",
+            "zygisknext",
+            "zygisk_next",
+            "rezygisk",
+            "neozygisk",
+        )
+
+        /** 名称里出现 zygisk 但不是提供者的模块（挂载/隐藏/助手类）。 */
+        private val ZYGISK_EXCLUDED_KEYWORDS = listOf(
+            "mount",
+            "assistant",
+            "hide",
+            "frida",
+        )
+
         /** 已安装的 Root 管理器包名 → (稳定标识, 展示名称)。 */
         private val ROOT_MANAGER_PACKAGES = listOf(
             Triple("com.sukisu.nova", "sukisu-nova", "SukiSU Nova"),
+            Triple("com.sukisu.nova.pr", "sukisu-nova", "SukiSU Nova"),
             Triple("com.suki.su", "sukisu", "SukiSU Ultra"),
             Triple("com.suki.su.debug", "sukisu", "SukiSU Ultra"),
             Triple("com.rifsxd.ksunext", "kernelsu-next", "KernelSU Next"),
@@ -39,6 +64,14 @@ class HookEnvironmentProbe(private val context: Context) {
             Triple("com.topjohnwu.magisk", "magisk", "Magisk"),
             Triple("me.bmax.apatch", "apatch", "APatch"),
         )
+
+        /** 已安装的 Xposed 框架管理器包名 → 展示名称。 */
+        private val XPOSED_MANAGER_PACKAGES = listOf(
+            "org.matrix.vector.manager" to "Vector",
+            "org.lsposed.vector" to "Vector",
+            "org.lsposed.manager" to "LSPosed",
+        )
+
 
         private val MODULE_PROP_SCRIPT = """
             for d in /data/adb/modules/*; do
@@ -65,6 +98,7 @@ class HookEnvironmentProbe(private val context: Context) {
 
         // Xposed 绑定与 Frida 模块状态变化比 Root 方案频繁，每次都重新读取。
         val xposedActive = ensureXposedService()
+        val xposedManager = detectXposedManager()
         val frida = ZygiskFrida()
         val fridaInstalled = snapshot.manager != null && frida.isModuleInstalled()
         val fridaReady = fridaInstalled && frida.isModuleReady()
@@ -77,21 +111,27 @@ class HookEnvironmentProbe(private val context: Context) {
 
         val data = HookEnvironmentData(
             rooted = snapshot.manager != null,
-            rootManagerId = snapshot.manager?.first ?: "none",
-            rootManagerName = snapshot.manager?.second ?: "",
+            rootManagerId = snapshot.manager?.id ?: "none",
+            rootManagerName = snapshot.manager?.name ?: "",
+            rootManagerPackage = snapshot.manager?.packageName ?: "",
             zygiskProviderId = snapshot.zygisk.first,
             zygiskProviderName = snapshot.zygisk.second,
             xposedActive = xposedActive,
             xposedFrameworkName = LSPosed.getFrameworkName(),
             xposedFrameworkVersion = LSPosed.getFrameworkVersion(),
+            xposedManagerInstalled = xposedManager != null,
+            xposedManagerName = xposedManager?.second ?: "",
+            xposedManagerPackage = xposedManager?.first ?: "",
             fridaInstalled = fridaInstalled,
             fridaReady = fridaReady,
+            moduleIds = snapshot.moduleIds,
             hookEngine = engine,
         )
         LogX.d(
             TAG,
             "probe root=${data.rootManagerName} zygisk=${data.zygiskProviderName} " +
-                "xposed=${data.xposedActive} fridaReady=$fridaReady engine=$engine",
+                "xposed=${data.xposedActive} manager=${data.xposedManagerName} " +
+                "fridaReady=$fridaReady engine=$engine",
         )
         return data
     }
@@ -105,7 +145,12 @@ class HookEnvironmentProbe(private val context: Context) {
 
         val manager = detectRootManager()
         val modules = if (manager != null) readModuleProps() else emptyMap()
-        val snapshot = RootSnapshot(manager, detectZygisk(manager, modules), now)
+        val snapshot = RootSnapshot(
+            manager = manager,
+            zygisk = detectZygisk(manager, modules),
+            moduleIds = modules.keys.sorted(),
+            at = now,
+        )
         rootCache = snapshot
         rootCacheAt = now
         return snapshot
@@ -118,20 +163,34 @@ class HookEnvironmentProbe(private val context: Context) {
         return LSPosed.isServiceConnected()
     }
 
-    /** 返回 (标识, 展示名称)；没有 Root 时返回 null。 */
-    private fun detectRootManager(): Pair<String, String>? {
+    /** 框架管理器已安装时返回 (包名, 展示名)；未安装返回 null。 */
+    private fun detectXposedManager(): Pair<String, String>? {
+        for ((packageName, label) in XPOSED_MANAGER_PACKAGES) {
+            if (isInstalled(packageName)) return packageName to label
+        }
+        return null
+    }
+
+    /** 没有 Root 时返回 null。 */
+    private fun detectRootManager(): RootManager? {
         if (!canExecuteSu()) return null
 
         for ((packageName, id, name) in ROOT_MANAGER_PACKAGES) {
-            if (isInstalled(packageName)) return id to name
+            if (isInstalled(packageName)) {
+                return RootManager(id = id, name = name, packageName = packageName)
+            }
         }
 
         // 管理器可能被隐藏或改名，退回文件系统标记。
         val markers = runRoot("ls -d /data/adb/ksu /data/adb/ap /data/adb/magisk 2>/dev/null")
-        if (markers.contains("/data/adb/ksu")) return "kernelsu-family" to "KernelSU / SukiSU"
-        if (markers.contains("/data/adb/ap")) return "apatch" to "APatch"
-        if (markers.contains("/data/adb/magisk")) return "magisk" to "Magisk"
-        return "unknown" to ""
+        if (markers.contains("/data/adb/ksu")) {
+            return RootManager("kernelsu-family", "KernelSU / SukiSU", "")
+        }
+        if (markers.contains("/data/adb/ap")) return RootManager("apatch", "APatch", "me.bmax.apatch")
+        if (markers.contains("/data/adb/magisk")) {
+            return RootManager("magisk", "Magisk", "com.topjohnwu.magisk")
+        }
+        return RootManager("unknown", "", "")
     }
 
     private fun isInstalled(packageName: String): Boolean {
@@ -184,32 +243,52 @@ class HookEnvironmentProbe(private val context: Context) {
 
     /** 返回 (提供者标识, 展示名称)；没有可用 Zygisk 时标识为 none。 */
     private fun detectZygisk(
-        manager: Pair<String, String>?,
+        manager: RootManager?,
         modules: Map<String, String>,
     ): Pair<String, String> {
         for ((id, name) in modules) {
             val lowerId = id.lowercase()
             val lowerName = name.lowercase()
             val haystack = "$lowerId $lowerName"
-            // Zygisk Assistant 是隐藏模块，不提供注入能力。
-            if (haystack.contains("assistant")) continue
+            // 挂载、隐藏、Frida 模块也常带 zygisk 字样，但都不是提供者。
+            if (ZYGISK_EXCLUDED_KEYWORDS.any { haystack.contains(it) }) continue
             if (haystack.contains("nyazygisk") || haystack.contains("nya-zygisk")) {
                 return "nya" to name.ifBlank { "NyaZygisk" }
             }
-            if (lowerId == "zygisksu" || lowerId == "zygisknext" || haystack.contains("zygisk next")) {
-                return "zygisk-next" to name.ifBlank { "Zygisk Next" }
+            if (lowerId in ZYGISK_PROVIDER_IDS || haystack.contains("zygisk next")) {
+                val friendly = when {
+                    haystack.contains("rezygisk") -> "ReZygisk"
+                    haystack.contains("neozygisk") -> "NeoZygisk"
+                    haystack.contains("zygisk next") -> "Zygisk Next"
+                    else -> name.ifBlank { "Zygisk Next" }
+                }
+                val providerId = when {
+                    haystack.contains("rezygisk") -> "rezygisk"
+                    haystack.contains("neozygisk") -> "neozygisk"
+                    else -> "zygisk-next"
+                }
+                return providerId to friendly
             }
-            if (lowerId == "rezygisk") return "rezygisk" to name.ifBlank { "ReZygisk" }
-            if (lowerId == "neozygisk") return "neozygisk" to name.ifBlank { "NeoZygisk" }
-            if (haystack.contains("zygisk")) return lowerId to name.ifBlank { id }
         }
 
         // SukiSU Nova 内置 NyaZygisk，无需额外安装模块。
-        if (manager?.first == "sukisu-nova") return "nya" to "NyaZygisk"
-        if (manager?.first == "magisk" && isMagiskZygiskEnabled()) {
+        if (manager?.id == "sukisu-nova") return "nya" to "NyaZygisk"
+
+        // 管理器被隐藏时无法按包名区分 SukiSU 变体，但 Zygisk 守护进程可以说明它正在运行。
+        if (isZygiskDaemonRunning()) return "zygisk" to "Zygisk"
+
+        if (manager?.id == "magisk" && isMagiskZygiskEnabled()) {
             return "magisk" to "Magisk Zygisk"
         }
         return "none" to ""
+    }
+
+    private fun isZygiskDaemonRunning(): Boolean {
+        val output = runRoot("ps -A -o NAME 2>/dev/null | grep -i zygisk")
+        return output.lineSequence().any { line ->
+            val name = line.trim().lowercase()
+            name.isNotEmpty() && !name.contains("grep") && name.contains("zygisk")
+        }
     }
 
     private fun isMagiskZygiskEnabled(): Boolean {

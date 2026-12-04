@@ -85,13 +85,18 @@ class HookEnvironmentData {
     required this.rooted,
     required this.rootManagerId,
     required this.rootManagerName,
+    required this.rootManagerPackage,
     required this.zygiskProviderId,
     required this.zygiskProviderName,
     required this.xposedActive,
     required this.xposedFrameworkName,
     required this.xposedFrameworkVersion,
+    required this.xposedManagerInstalled,
+    required this.xposedManagerName,
+    required this.xposedManagerPackage,
     required this.fridaInstalled,
     required this.fridaReady,
+    required this.moduleIds,
     required this.hookEngine,
   });
 
@@ -104,6 +109,9 @@ class HookEnvironmentData {
 
   /// Root 管理器展示名称，未知时为通用描述。
   String rootManagerName;
+
+  /// Root 管理器包名，未识别时为空字符串（用于直接打开管理器）。
+  String rootManagerPackage;
 
   /// 稳定的 Zygisk 提供者标识：nya / zygisk-next / rezygisk / neozygisk /
   /// magisk / unknown / none。
@@ -121,11 +129,24 @@ class HookEnvironmentData {
   /// 框架版本，来自 libxposed 服务；未连接时为空字符串。
   String xposedFrameworkVersion;
 
+  /// 设备上是否安装了 Xposed 框架管理器（Vector / LSPosed），
+  /// 用于区分「没装框架」和「装了但模块还没启用」。
+  bool xposedManagerInstalled;
+
+  /// 已安装的框架管理器名称（Vector / LSPosed），未安装时为空字符串。
+  String xposedManagerName;
+
+  /// 已安装的框架管理器包名，未安装时为空字符串。
+  String xposedManagerPackage;
+
   /// zygisk-frida 模块是否已安装。
   bool fridaInstalled;
 
   /// zygisk-frida 模块是否已就绪（已写入目标配置）。
   bool fridaReady;
+
+  /// 已安装的模块 id 列表（/data/adb/modules），用于排查模块是否真的装上。
+  List<String> moduleIds;
 
   /// 当前可用的 Hook 通道：xposed / frida / none。
   String hookEngine;
@@ -135,13 +156,18 @@ class HookEnvironmentData {
       rooted,
       rootManagerId,
       rootManagerName,
+      rootManagerPackage,
       zygiskProviderId,
       zygiskProviderName,
       xposedActive,
       xposedFrameworkName,
       xposedFrameworkVersion,
+      xposedManagerInstalled,
+      xposedManagerName,
+      xposedManagerPackage,
       fridaInstalled,
       fridaReady,
+      moduleIds,
       hookEngine,
     ];
   }
@@ -155,14 +181,19 @@ class HookEnvironmentData {
       rooted: result[0]! as bool,
       rootManagerId: result[1]! as String,
       rootManagerName: result[2]! as String,
-      zygiskProviderId: result[3]! as String,
-      zygiskProviderName: result[4]! as String,
-      xposedActive: result[5]! as bool,
-      xposedFrameworkName: result[6]! as String,
-      xposedFrameworkVersion: result[7]! as String,
-      fridaInstalled: result[8]! as bool,
-      fridaReady: result[9]! as bool,
-      hookEngine: result[10]! as String,
+      rootManagerPackage: result[3]! as String,
+      zygiskProviderId: result[4]! as String,
+      zygiskProviderName: result[5]! as String,
+      xposedActive: result[6]! as bool,
+      xposedFrameworkName: result[7]! as String,
+      xposedFrameworkVersion: result[8]! as String,
+      xposedManagerInstalled: result[9]! as bool,
+      xposedManagerName: result[10]! as String,
+      xposedManagerPackage: result[11]! as String,
+      fridaInstalled: result[12]! as bool,
+      fridaReady: result[13]! as bool,
+      moduleIds: (result[14] as List<Object?>?)!.cast<String>(),
+      hookEngine: result[15]! as String,
     );
   }
 

@@ -20,23 +20,33 @@ HookEnvironment _environment({
   bool rooted = true,
   String rootManagerId = 'sukisu-nova',
   String rootManagerName = 'SukiSU Nova',
+  String rootManagerPackage = 'com.sukisu.nova',
   String zygiskProviderName = 'NyaZygisk',
   bool xposedActive = false,
   String frameworkName = '',
   bool fridaReady = true,
   HookEngine engine = HookEngine.frida,
+  bool xposedManagerInstalled = false,
+  String xposedManagerName = '',
+  String xposedManagerPackage = '',
+  List<String> moduleIds = const <String>['jsxposedx-frida'],
 }) {
   return HookEnvironment(
     rooted: rooted,
     rootManagerId: rootManagerId,
     rootManagerName: rootManagerName,
+    rootManagerPackage: rootManagerPackage,
     zygiskProviderId: zygiskProviderName.isEmpty ? 'none' : 'nya',
     zygiskProviderName: zygiskProviderName,
     xposedActive: xposedActive,
     xposedFrameworkName: frameworkName,
     xposedFrameworkVersion: '',
+    xposedManagerInstalled: xposedManagerInstalled,
+    xposedManagerName: xposedManagerName,
+    xposedManagerPackage: xposedManagerPackage,
     fridaInstalled: fridaReady,
     fridaReady: fridaReady,
+    moduleIds: moduleIds,
     engine: engine,
   );
 }
@@ -99,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('SukiSU Nova: dùng kênh Frida, không cần Xposed'),
+      find.text('KernelSU / SukiSU: dùng kênh Frida, không cần Xposed'),
       findsOneWidget,
     );
     expect(
@@ -131,5 +141,55 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Đã có kênh không cần Xposed'), findsNothing);
+  });
+
+  testWidgets('explains an installed framework that is not enabled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        _environment(
+          rootManagerId: 'kernelsu-family',
+          rootManagerName: 'KernelSU / SukiSU',
+          zygiskProviderName: 'Zygisk',
+          fridaReady: false,
+          engine: HookEngine.none,
+          xposedManagerInstalled: true,
+          xposedManagerName: 'Vector',
+          moduleIds: const <String>['rvmm-zygisk-mount'],
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã cài Vector nhưng module chưa bật'), findsOneWidget);
+    expect(
+      find.text('Đã cài Vector nhưng module JsxposedX chưa được bật'),
+      findsOneWidget,
+    );
+    expect(find.text('Module đã cài (1)'), findsOneWidget);
+  });
+
+  testWidgets('warns when only a foreign Frida module is installed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        _environment(
+          fridaReady: false,
+          engine: HookEngine.none,
+          moduleIds: const <String>['zygisk-frida', 'zygisk_next'],
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Chỉ có module Frida khác, cần jsxposedx-frida'),
+      findsOneWidget,
+    );
+    expect(find.text('Phát hiện module Frida khác'), findsOneWidget);
   });
 }
