@@ -3,6 +3,7 @@ import 'package:JsxposedX/common/widgets/loading.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
 import 'package:JsxposedX/core/models/hook_environment.dart';
 import 'package:JsxposedX/core/providers/status_management_provider.dart';
+import 'package:JsxposedX/core/utils/procedure_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -74,9 +75,20 @@ class _HookEngineContent extends ConsumerWidget {
         ),
         _StatusRow(
           label: 'Xposed',
-          value:
-              environment.frameworkLabel ??
-              context.tr('未连接', 'Not connected', vi: 'Chưa kết nối'),
+          value: environment.hasXposedHooks
+              ? (environment.frameworkLabel ?? 'Xposed')
+              : environment.xposedInstalledButInactive
+              ? context.tr(
+                  '已安装 ${environment.xposedManagerName}，但模块未启用',
+                  '${environment.xposedManagerName} installed, module not enabled',
+                  vi:
+                      'Đã cài ${environment.xposedManagerName} nhưng module chưa bật',
+                )
+              : context.tr(
+                  '未安装框架',
+                  'No framework installed',
+                  vi: 'Chưa cài framework',
+                ),
           active: environment.hasXposedHooks,
         ),
         _StatusRow(
@@ -84,8 +96,22 @@ class _HookEngineContent extends ConsumerWidget {
           value: environment.fridaReady
               ? context.tr('模块就绪', 'Module ready', vi: 'Module sẵn sàng')
               : environment.fridaInstalled
-              ? context.tr('已安装未就绪', 'Installed, not ready', vi: 'Đã cài, chưa sẵn sàng')
-              : context.tr('未安装模块', 'Module missing', vi: 'Chưa có module'),
+              ? context.tr(
+                  '已安装未就绪',
+                  'Installed, not ready',
+                  vi: 'Đã cài, chưa sẵn sàng',
+                )
+              : environment.hasForeignFridaModule
+              ? context.tr(
+                  '只有其它 Frida 模块，需要 jsxposedx-frida',
+                  'Other Frida module found, jsxposedx-frida required',
+                  vi: 'Chỉ có module Frida khác, cần jsxposedx-frida',
+                )
+              : context.tr(
+                  '未安装 jsxposedx-frida',
+                  'jsxposedx-frida missing',
+                  vi: 'Chưa có jsxposedx-frida',
+                ),
           active: environment.fridaReady,
         ),
         SizedBox(height: 12.h),
@@ -101,8 +127,50 @@ class _HookEngineContent extends ConsumerWidget {
             style: TextStyle(fontSize: 12.sp, color: scheme.onSurfaceVariant),
           ),
         ),
+        if (environment.rootManagerPackage.isNotEmpty ||
+            environment.xposedManagerPackage.isNotEmpty) ...[
+          SizedBox(height: 12.h),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 6.h,
+            children: [
+              if (environment.rootManagerPackage.isNotEmpty)
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      ProcedureUtils.openApp(environment.rootManagerPackage),
+                  icon: const Icon(Icons.shield_outlined, size: 16),
+                  label: Text(
+                    environment.rootManagerName.isEmpty
+                        ? context.tr('打开 Root 管理器', 'Open root manager', vi: 'Mở quản lý Root')
+                        : context.tr(
+                            '打开 ${environment.rootManagerName}',
+                            'Open ${environment.rootManagerName}',
+                            vi: 'Mở ${environment.rootManagerName}',
+                          ),
+                  ),
+                ),
+              if (environment.xposedManagerPackage.isNotEmpty)
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      ProcedureUtils.openApp(environment.xposedManagerPackage),
+                  icon: const Icon(Icons.extension_outlined, size: 16),
+                  label: Text(
+                    context.tr(
+                      '打开 ${environment.xposedManagerName}',
+                      'Open ${environment.xposedManagerName}',
+                      vi: 'Mở ${environment.xposedManagerName}',
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
         SizedBox(height: 16.h),
         ..._guidance(context, environment),
+        if (environment.moduleIds.isNotEmpty) ...[
+          SizedBox(height: 4.h),
+          _InstalledModules(moduleIds: environment.moduleIds),
+        ],
         SizedBox(height: 8.h),
         Align(
           alignment: Alignment.centerRight,
@@ -199,18 +267,51 @@ class _HookEngineContent extends ConsumerWidget {
       return items;
     }
 
-    if (environment.isSukiSu && !environment.hasFridaHooks) {
+    if (environment.xposedInstalledButInactive) {
       addStep(
         context.tr(
-          'SukiSU Nova：改用无需 Xposed 的 Frida 通道',
-          'SukiSU Nova: use the Frida channel without Xposed',
-          vi: 'SukiSU Nova: dùng kênh Frida, không cần Xposed',
+          '已安装 ${environment.xposedManagerName}，但模块没有启用',
+          '${environment.xposedManagerName} is installed but the module is disabled',
+          vi:
+              'Đã cài ${environment.xposedManagerName} nhưng module JsxposedX chưa được bật',
         ),
         context.tr(
-          '在 SukiSU Nova 首页确认 NyaZygisk 已启用，然后安装 jsxposedx-frida 模块并重启；在应用内打开「Frida 项目」即可。',
-          'Confirm NyaZygisk is enabled on the SukiSU Nova home screen, install the jsxposedx-frida module and reboot, then open Frida Project in this app.',
+          '打开 ${environment.xposedManagerName} → 模块 → 启用 JsxposedX → 勾选目标应用 → 重启手机（或重启目标应用）。只有启用后本页的 Xposed 才会变成已连接。',
+          'Open ${environment.xposedManagerName} → Modules → enable JsxposedX → tick the target apps → reboot (or restart the target app). Xposed only shows as connected after the module is enabled.',
           vi:
-              'Xác nhận NyaZygisk đã bật ở màn hình chính SukiSU Nova, cài module jsxposedx-frida rồi khởi động lại; sau đó mở "Dự án Frida" trong ứng dụng.',
+              'Mở ${environment.xposedManagerName} → Modules → bật JsxposedX → chọn ứng dụng mục tiêu → khởi động lại máy (hoặc khởi động lại ứng dụng đích). Chỉ sau khi bật, mục Xposed ở đây mới chuyển sang đã kết nối.',
+        ),
+      );
+    }
+
+    if (environment.isKernelSuFamily && !environment.hasFridaHooks) {
+      addStep(
+        context.tr(
+          'KernelSU / SukiSU：改用无需 Xposed 的 Frida 通道',
+          'KernelSU / SukiSU: use the Frida channel without Xposed',
+          vi: 'KernelSU / SukiSU: dùng kênh Frida, không cần Xposed',
+        ),
+        context.tr(
+          '确认 Zygisk 已启用，刷入 jsxposedx-frida 模块并重启，再回到「Frida 项目」。其它 Frida 模块（如 ZygiskFrida）不会被本应用使用。',
+          'Make sure Zygisk is enabled, flash the jsxposedx-frida module, reboot, then open Frida Project. Other Frida modules (such as ZygiskFrida) are not used by this app.',
+          vi:
+              'Chắc chắn Zygisk đang bật, cài module jsxposedx-frida rồi khởi động lại, sau đó mở "Dự án Frida". Các module Frida khác (như ZygiskFrida) không được ứng dụng này dùng.',
+        ),
+      );
+    }
+
+    if (environment.hasForeignFridaModule) {
+      addStep(
+        context.tr(
+          '检测到其它 Frida 模块',
+          'A different Frida module was detected',
+          vi: 'Phát hiện module Frida khác',
+        ),
+        context.tr(
+          '本应用的 Frida 通道只读取 /data/adb/modules/jsxposedx-frida。请安装该模块（或先移除同名冲突模块）后重启。',
+          'This app only reads /data/adb/modules/jsxposedx-frida. Install that module (and remove conflicting ones) then reboot.',
+          vi:
+              'Kênh Frida của ứng dụng chỉ đọc /data/adb/modules/jsxposedx-frida. Hãy cài đúng module đó (và gỡ module trùng) rồi khởi động lại.',
         ),
       );
     }
@@ -291,6 +392,78 @@ class _StatusRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// 已安装模块列表：排查「模块到底装没装」最直接的信息。
+class _InstalledModules extends StatefulWidget {
+  const _InstalledModules({required this.moduleIds});
+
+  final List<String> moduleIds;
+
+  @override
+  State<_InstalledModules> createState() => _InstalledModulesState();
+}
+
+class _InstalledModulesState extends State<_InstalledModules> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 6.h),
+            child: Row(
+              children: [
+                Icon(
+                  _expanded
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                  size: 18.sp,
+                  color: scheme.onSurfaceVariant,
+                ),
+                SizedBox(width: 4.w),
+                Text(
+                  context.tr(
+                    '已安装模块（${widget.moduleIds.length}）',
+                    'Installed modules (${widget.moduleIds.length})',
+                    vi: 'Module đã cài (${widget.moduleIds.length})',
+                  ),
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_expanded)
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Text(
+              widget.moduleIds.join('\n'),
+              style: TextStyle(
+                fontSize: 11.sp,
+                fontFamily: 'monospace',
+                height: 1.4,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

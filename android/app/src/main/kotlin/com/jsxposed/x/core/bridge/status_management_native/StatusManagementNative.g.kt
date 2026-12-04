@@ -128,6 +128,8 @@ data class HookEnvironmentData (
   val rootManagerId: String,
   /** Root 管理器展示名称，未知时为通用描述。 */
   val rootManagerName: String,
+  /** Root 管理器包名，未识别时为空字符串（用于直接打开管理器）。 */
+  val rootManagerPackage: String,
   /**
    * 稳定的 Zygisk 提供者标识：nya / zygisk-next / rezygisk / neozygisk /
    * magisk / unknown / none。
@@ -141,10 +143,21 @@ data class HookEnvironmentData (
   val xposedFrameworkName: String,
   /** 框架版本，来自 libxposed 服务；未连接时为空字符串。 */
   val xposedFrameworkVersion: String,
+  /**
+   * 设备上是否安装了 Xposed 框架管理器（Vector / LSPosed），
+   * 用于区分「没装框架」和「装了但模块还没启用」。
+   */
+  val xposedManagerInstalled: Boolean,
+  /** 已安装的框架管理器名称（Vector / LSPosed），未安装时为空字符串。 */
+  val xposedManagerName: String,
+  /** 已安装的框架管理器包名，未安装时为空字符串。 */
+  val xposedManagerPackage: String,
   /** zygisk-frida 模块是否已安装。 */
   val fridaInstalled: Boolean,
   /** zygisk-frida 模块是否已就绪（已写入目标配置）。 */
   val fridaReady: Boolean,
+  /** 已安装的模块 id 列表（/data/adb/modules），用于排查模块是否真的装上。 */
+  val moduleIds: List<String>,
   /** 当前可用的 Hook 通道：xposed / frida / none。 */
   val hookEngine: String
 )
@@ -154,15 +167,20 @@ data class HookEnvironmentData (
       val rooted = pigeonVar_list[0] as Boolean
       val rootManagerId = pigeonVar_list[1] as String
       val rootManagerName = pigeonVar_list[2] as String
-      val zygiskProviderId = pigeonVar_list[3] as String
-      val zygiskProviderName = pigeonVar_list[4] as String
-      val xposedActive = pigeonVar_list[5] as Boolean
-      val xposedFrameworkName = pigeonVar_list[6] as String
-      val xposedFrameworkVersion = pigeonVar_list[7] as String
-      val fridaInstalled = pigeonVar_list[8] as Boolean
-      val fridaReady = pigeonVar_list[9] as Boolean
-      val hookEngine = pigeonVar_list[10] as String
-      return HookEnvironmentData(rooted, rootManagerId, rootManagerName, zygiskProviderId, zygiskProviderName, xposedActive, xposedFrameworkName, xposedFrameworkVersion, fridaInstalled, fridaReady, hookEngine)
+      val rootManagerPackage = pigeonVar_list[3] as String
+      val zygiskProviderId = pigeonVar_list[4] as String
+      val zygiskProviderName = pigeonVar_list[5] as String
+      val xposedActive = pigeonVar_list[6] as Boolean
+      val xposedFrameworkName = pigeonVar_list[7] as String
+      val xposedFrameworkVersion = pigeonVar_list[8] as String
+      val xposedManagerInstalled = pigeonVar_list[9] as Boolean
+      val xposedManagerName = pigeonVar_list[10] as String
+      val xposedManagerPackage = pigeonVar_list[11] as String
+      val fridaInstalled = pigeonVar_list[12] as Boolean
+      val fridaReady = pigeonVar_list[13] as Boolean
+      val moduleIds = pigeonVar_list[14] as List<String>
+      val hookEngine = pigeonVar_list[15] as String
+      return HookEnvironmentData(rooted, rootManagerId, rootManagerName, rootManagerPackage, zygiskProviderId, zygiskProviderName, xposedActive, xposedFrameworkName, xposedFrameworkVersion, xposedManagerInstalled, xposedManagerName, xposedManagerPackage, fridaInstalled, fridaReady, moduleIds, hookEngine)
     }
   }
   fun toList(): List<Any?> {
@@ -170,13 +188,18 @@ data class HookEnvironmentData (
       rooted,
       rootManagerId,
       rootManagerName,
+      rootManagerPackage,
       zygiskProviderId,
       zygiskProviderName,
       xposedActive,
       xposedFrameworkName,
       xposedFrameworkVersion,
+      xposedManagerInstalled,
+      xposedManagerName,
+      xposedManagerPackage,
       fridaInstalled,
       fridaReady,
+      moduleIds,
       hookEngine,
     )
   }

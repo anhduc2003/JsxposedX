@@ -6,6 +6,7 @@ HookEnvironmentData _data({
   bool rooted = true,
   String rootManagerId = 'sukisu-nova',
   String rootManagerName = 'SukiSU Nova',
+  String rootManagerPackage = 'com.sukisu.nova',
   String zygiskProviderId = 'nya',
   String zygiskProviderName = 'NyaZygisk',
   bool xposedActive = false,
@@ -14,18 +15,27 @@ HookEnvironmentData _data({
   bool fridaInstalled = true,
   bool fridaReady = true,
   String hookEngine = 'frida',
+  bool xposedManagerInstalled = false,
+  String xposedManagerName = '',
+  String xposedManagerPackage = '',
+  List<String> moduleIds = const <String>['jsxposedx-frida'],
 }) {
   return HookEnvironmentData(
     rooted: rooted,
     rootManagerId: rootManagerId,
     rootManagerName: rootManagerName,
+    rootManagerPackage: rootManagerPackage,
     zygiskProviderId: zygiskProviderId,
     zygiskProviderName: zygiskProviderName,
     xposedActive: xposedActive,
     xposedFrameworkName: xposedFrameworkName,
     xposedFrameworkVersion: xposedFrameworkVersion,
+    xposedManagerInstalled: xposedManagerInstalled,
+    xposedManagerName: xposedManagerName,
+    xposedManagerPackage: xposedManagerPackage,
     fridaInstalled: fridaInstalled,
     fridaReady: fridaReady,
+    moduleIds: moduleIds,
     hookEngine: hookEngine,
   );
 }
@@ -94,6 +104,35 @@ void main() {
 
       expect(environment.engine, HookEngine.none);
     });
+  });
+
+  test('detects an installed framework that is not enabled yet', () {
+    final environment = HookEnvironment.fromNative(
+      _data(
+        xposedManagerInstalled: true,
+        xposedManagerName: 'Vector',
+        fridaInstalled: false,
+        fridaReady: false,
+        hookEngine: 'none',
+      ),
+    );
+
+    expect(environment.xposedInstalledButInactive, isTrue);
+    expect(environment.hasForeignFridaModule, isFalse);
+  });
+
+  test('flags a foreign frida module when jsxposedx-frida is missing', () {
+    final environment = HookEnvironment.fromNative(
+      _data(
+        fridaInstalled: false,
+        fridaReady: false,
+        hookEngine: 'none',
+        moduleIds: const <String>['zygisk-frida', 'zygisk_next'],
+      ),
+    );
+
+    expect(environment.hasZygiskFridaModule, isFalse);
+    expect(environment.hasForeignFridaModule, isTrue);
   });
 
   test('installed but not ready frida does not count as a channel', () {
