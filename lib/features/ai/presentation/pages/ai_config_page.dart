@@ -13,7 +13,9 @@ import 'package:JsxposedX/features/ai/domain/constants/builtin_ai_config.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_model.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_system_models.dart';
 import 'package:JsxposedX/features/ai/presentation/providers/chat/ai_chat_action_provider.dart';
+import 'package:JsxposedX/features/ai/presentation/pages/ai_provider_page.dart';
 import 'package:JsxposedX/features/ai/presentation/providers/config/ai_config_action_provider.dart';
+import 'package:JsxposedX/features/ai/presentation/providers/config/ai_custom_provider_store.dart';
 import 'package:JsxposedX/features/ai/presentation/providers/config/ai_config_query_provider.dart';
 import 'package:JsxposedX/features/ai/presentation/providers/runtime/ai_chat_runtime_provider.dart';
 import 'package:JsxposedX/features/ai/presentation/providers/system/ai_system_providers.dart';
@@ -106,6 +108,15 @@ class AiConfigPage extends HookConsumerWidget {
       appBar: AppBar(
         title: Text(context.l10n.aiConfigTitle),
         actions: [
+          IconButton(
+            tooltip: context.tr(
+              '管理 AI 服务商 / 添加 API',
+              'Manage AI providers / add API',
+              vi: 'Quản lý nhà cung cấp AI / thêm API',
+            ),
+            onPressed: () => AiProviderPage.show(context),
+            icon: const Icon(Icons.dns_rounded),
+          ),
           IconButton(
             tooltip: context.l10n.aiTutorial,
             onPressed: () => UrlHelper.openUrlInBrowser(url: _tutorialUrl),
@@ -568,7 +579,11 @@ class AiConfigEditPage extends HookConsumerWidget {
       conn.value = const _ConnStatus(_ConnState.idle);
       availableModels.value = const [];
       suggestedModels.value =
-          matchAiProviderPreset(baseConfig.apiUrl)?.models ?? const [];
+          matchAiProviderPreset(
+            baseConfig.apiUrl,
+            extra: ref.read(aiCustomProviderStoreProvider),
+          )?.models ??
+          const [];
       modelsSourceKey.value = [
         baseConfig.apiUrl.trim(),
         baseConfig.apiKey.trim(),
@@ -652,7 +667,11 @@ class AiConfigEditPage extends HookConsumerWidget {
       final apiUrl = values['api']?.toString().trim() ?? '';
       final apiKey = values['api_key']?.toString().trim() ?? '';
       if (apiUrl.isEmpty ||
-          (apiKey.isEmpty && aiProviderNeedsApiKey(apiUrl))) {
+          (apiKey.isEmpty &&
+              aiProviderNeedsApiKey(
+                apiUrl,
+                extra: ref.read(aiCustomProviderStoreProvider),
+              ))) {
         ToastMessage.show(
           context.tr(
             '请先填写 API 地址和 API Key',
@@ -884,10 +903,16 @@ class AiConfigEditPage extends HookConsumerWidget {
                   conn,
                   suggestedModels,
                   availableModels,
+                  ref.watch(aiCustomProviderStoreProvider),
                 ),
                 SizedBox(height: 16.h),
               ],
-              _connectionSection(context, isNew, formKey),
+              _connectionSection(
+                context,
+                isNew,
+                formKey,
+                ref.watch(aiCustomProviderStoreProvider),
+              ),
               SizedBox(height: 16.h),
               _modelSection(
                 context,
@@ -962,8 +987,53 @@ class AiConfigEditPage extends HookConsumerWidget {
     ValueNotifier<_ConnStatus> conn,
     ValueNotifier<List<String>> suggestedModels,
     ValueNotifier<List<AiModel>> availableModels,
+    List<AiProviderPreset> customProviders,
   ) {
     final scheme = context.colorScheme;
+
+    // 自定义服务商与内置预设的填充逻辑完全一致，只有标签样式不同。
+    Widget buildChip(AiProviderPreset preset, {bool highlighted = false}) {
+      return ActionChip(
+        avatar: AiBrandIcon(
+          brand: AiBrand.resolve(
+            apiUrl: preset.apiUrl,
+            modelName: preset.models.isEmpty ? null : preset.models.first,
+            name: preset.label,
+          ),
+          size: 18,
+        ),
+        label: highlighted
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.star_rounded, size: 14.sp, color: Colors.amber),
+                  SizedBox(width: 4.w),
+                  Text(preset.label),
+                ],
+              )
+            : Text(preset.label),
+        onPressed: () {
+          final formState = formKey.currentState;
+          final currentName =
+              formState?.fields['name']?.value?.toString().trim() ?? '';
+          formState?.patchValue({
+            'api': preset.apiUrl,
+            'api_type': preset.apiType.name,
+            if (currentName.isEmpty) 'name': preset.label,
+          });
+          suggestedModels.value = preset.models;
+          availableModels.value = const [];
+          // 新配置直接带上首个建议模型，省去用户再选一次。
+          final modelField = formState?.fields['module_name'];
+          final currentModel = modelField?.value?.toString().trim() ?? '';
+          if (currentModel.isEmpty && preset.models.isNotEmpty) {
+            modelField?.didChange(preset.models.first);
+          }
+          conn.value = const _ConnStatus(_ConnState.idle);
+        },
+      );
+    }
+
     return _sectionCard(
       context,
       title: context.tr('快速开始', 'Quick start'),
@@ -980,43 +1050,21 @@ class AiConfigEditPage extends HookConsumerWidget {
         Wrap(
           spacing: 8.w,
           runSpacing: 8.h,
-          children: aiProviderPresets
-              .map((preset) {
-                return ActionChip(
-                  avatar: AiBrandIcon(
-                    brand: AiBrand.resolve(
-                      apiUrl: preset.apiUrl,
-                      modelName: preset.models.isEmpty
-                          ? null
-                          : preset.models.first,
-                      name: preset.label,
-                    ),
-                    size: 18,
-                  ),
-                  label: Text(preset.label),
-                  onPressed: () {
-                    final formState = formKey.currentState;
-                    final currentName =
-                        formState?.fields['name']?.value?.toString().trim() ?? '';
-                    formState?.patchValue({
-                      'api': preset.apiUrl,
-                      'api_type': preset.apiType.name,
-                      if (currentName.isEmpty) 'name': preset.label,
-                    });
-                    suggestedModels.value = preset.models;
-                    availableModels.value = const [];
-                    // 新配置直接带上首个建议模型，省去用户再选一次。
-                    final modelField = formState?.fields['module_name'];
-                    final currentModel =
-                        modelField?.value?.toString().trim() ?? '';
-                    if (currentModel.isEmpty && preset.models.isNotEmpty) {
-                      modelField?.didChange(preset.models.first);
-                    }
-                    conn.value = const _ConnStatus(_ConnState.idle);
-                  },
-                );
-              })
-              .toList(growable: false),
+          children: <Widget>[
+            ...customProviders.map(
+              (preset) => buildChip(preset, highlighted: true),
+            ),
+            ...aiProviderPresets.map(buildChip),
+            ActionChip(
+              avatar: Icon(
+                Icons.add_rounded,
+                size: 18,
+                color: scheme.primary,
+              ),
+              label: Text(context.tr('添加 API', 'Add API', vi: 'Thêm API')),
+              onPressed: () => AiProviderPage.show(context),
+            ),
+          ],
         ),
       ],
     );
@@ -1026,6 +1074,7 @@ class AiConfigEditPage extends HookConsumerWidget {
     BuildContext context,
     bool isNew,
     GlobalKey<FormBuilderState> formKey,
+    List<AiProviderPreset> customProviders,
   ) {
     return _sectionCard(
       context,
@@ -1091,7 +1140,9 @@ class AiConfigEditPage extends HookConsumerWidget {
           validator: (value) {
             final apiUrl =
                 formKey.currentState?.fields['api']?.value?.toString() ?? '';
-            if (!aiProviderNeedsApiKey(apiUrl)) return null;
+            if (!aiProviderNeedsApiKey(apiUrl, extra: customProviders)) {
+              return null;
+            }
             if (value == null || value.trim().isEmpty) {
               return context.l10n.cannotBeEmpty('API Key');
             }

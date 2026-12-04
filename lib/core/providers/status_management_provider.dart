@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:JsxposedX/core/models/hook_environment.dart';
 import 'package:JsxposedX/generated/status_management.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -23,6 +24,42 @@ Future<bool> isHook(Ref ref) async {
     await Future.delayed(const Duration(milliseconds: 350));
   }
   return false;
+}
+
+/// 设备 Hook 环境 Provider：Root 方案、Zygisk 提供者与可用通道。
+///
+/// LSPosed 的服务绑定是异步的，因此首次探测失败后会短暂重试；桌面端不存在
+/// 原生实现，异常时回退到 [HookEnvironment.unknown]，界面按「无通道」处理。
+@Riverpod(keepAlive: true)
+class HookEnvironmentStatus extends _$HookEnvironmentStatus {
+  static const int _maxAttempts = 5;
+
+  @override
+  Future<HookEnvironment> build() => _probe();
+
+  Future<HookEnvironment> _probe({bool forceRefresh = false}) async {
+    final native = ref.read(statusManagementNativeProvider);
+    var environment = HookEnvironment.unknown;
+    for (var attempt = 0; attempt < _maxAttempts; attempt++) {
+      try {
+        environment = HookEnvironment.fromNative(
+          await native.getHookEnvironment(forceRefresh),
+        );
+      } catch (_) {
+        return HookEnvironment.unknown;
+      }
+      // 没有 Root 时重试也不会解锁通道，直接返回。
+      if (environment.hasXposedHooks || !environment.rooted) break;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    }
+    return environment;
+  }
+
+  /// 重新探测（例如用户刚从管理器中启用了模块）。
+  Future<void> refresh() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _probe(forceRefresh: true));
+  }
 }
 
 /// Root 状态 Provider（轮询检测）

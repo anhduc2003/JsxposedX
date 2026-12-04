@@ -1,9 +1,7 @@
-import 'package:JsxposedX/common/pages/toast.dart';
 import 'package:JsxposedX/common/widgets/custom_dIalog.dart';
 import 'package:JsxposedX/common/widgets/loading.dart';
 import 'package:JsxposedX/common/widgets/ref_error.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
-import 'package:JsxposedX/core/providers/status_management_provider.dart';
 import 'package:JsxposedX/features/app/presentation/widgets/app_item.dart';
 import 'package:JsxposedX/features/project/presentation/providers/project_action_provider.dart';
 import 'package:JsxposedX/features/project/presentation/providers/project_query_provider.dart';
@@ -57,17 +55,13 @@ class ProjectTab extends HookConsumerWidget {
                   delegate: SliverChildBuilderDelegate((context, index) {
                     return AppItem(
                       app: projects[index],
-                      onTap: () {
-                        final isHook = ref.read(isHookProvider).value ?? false;
-                        if (!isHook) {
-                          ToastMessage.show(context.l10n.pleaseActivateXposed);
-                          return;
-                        }
-                        ProjectMenuSheet.show(
-                          context,
-                          app: projects[index],
-                        );
-                      },
+                      // 项目菜单始终可以打开：Frida 项目在 SukiSU Nova 等
+                      // 没有 Xposed 的环境里同样可用，具体入口在菜单内
+                      // 按实际可用的通道判断。
+                      onTap: () => ProjectMenuSheet.show(
+                        context,
+                        app: projects[index],
+                      ),
                       onLongPress: () => CustomDialog.show(
                         title: Text(context.l10n.confirmDelete),
                         actionButtons: [

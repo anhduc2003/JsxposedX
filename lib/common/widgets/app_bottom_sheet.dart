@@ -86,17 +86,18 @@ class AppBottomSheet extends StatelessWidget {
                 ),
               ),
 
-              // 标题
+              // 标题（长标题换行而不是撑破横排）
               Row(
                 children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   if (action != null) ...action!,
                 ],
               ),

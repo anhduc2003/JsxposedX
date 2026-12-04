@@ -22,8 +22,10 @@ class Pinia(val context: Context) {
         if (type == TYPE_REMOTE) {
             val remote = LSPosed.getRemotePreferences(space)
             if (remote != null) return remote
-            LogX.e(TAG, "XposedService not connected for remote prefs: space=$space")
-            throw IllegalStateException("XposedService not connected for remote prefs: $space")
+            // 没有 Xposed 通道（例如 SukiSU Nova + Zygisk + Frida）时退回应用内
+            // SharedPreferences：LSPosed 环境里两者指向同一份 pinia 文件，
+            // 无 Xposed 时则始终使用本地文件，功能不会因为缺少服务而崩溃。
+            LogX.w(TAG, "XposedService not connected, using local prefs: space=$space")
         }
         return context.getSharedPreferences(space, Context.MODE_PRIVATE)
     }

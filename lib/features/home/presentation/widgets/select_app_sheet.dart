@@ -210,86 +210,42 @@ class SelectAppSheet extends HookConsumerWidget {
     );
   }
 
-  /// 处理添加应用到 LSPosed scope
+  /// 添加应用到 LSPosed scope，并在完成后回调 [onSelected]。
+  ///
+  /// scope 申请只是锦上添花：设备上没有 LSPosed（例如只用 SukiSU Nova 的
+  /// Zygisk + Frida）时仍然要创建项目，否则用户会在选应用这一步被卡住。
   Future<void> _handleLSPosedScopeAdd(BuildContext context, AppInfo app) async {
-    debugPrint('[LSPosed] 开始处理添加 ${app.packageName} 到作用域');
     final lsposedApi = LSPosedNative();
-    
-    // 先检查 LSPosed 是否可用
     try {
       final isAvailable = await lsposedApi.isLSPosedAvailable();
-      debugPrint('[LSPosed] LSPosed 可用性: $isAvailable');
-      
-      if (isAvailable == false) {
+      if (!isAvailable) {
+        // 没有 Xposed 通道是正常环境，不是错误；项目照常创建。
+        debugPrint('[LSPosed] not available, creating project without scope');
+      } else {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.lsposedNotAvailable),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 3),
-            ),
+            SnackBar(content: Text(context.l10n.lsposedAddingScope(app.name))),
           );
         }
-        return;
-      }
-    } catch (e) {
-      debugPrint('[LSPosed] 检查可用性失败: $e');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.lsposedNotAvailable),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
-      return;
-    }
-    
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.lsposedAddingScope(app.name))),
-      );
-    }
-    
-    try {
-      debugPrint('[LSPosed] 调用 addModuleScope: ${app.packageName}');
-      final result = await lsposedApi.addModuleScope(app.packageName, 0);
-      debugPrint('[LSPosed] addModuleScope 返回结果: $result');
-      
-      if (context.mounted) {
-        if (result) {
+        final result = await lsposedApi.addModuleScope(app.packageName, 0);
+        if (context.mounted && result) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(context.l10n.lsposedScopeRequestedCheckNotification(app.name)),
+              content: Text(
+                context.l10n.lsposedScopeRequestedCheckNotification(app.name),
+              ),
               backgroundColor: Colors.orange,
               duration: const Duration(seconds: 3),
             ),
           );
           Navigator.of(context).pop();
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.lsposedAddFailed(app.name)),
-              backgroundColor: Colors.red,
-            ),
-          );
         }
       }
-    } catch (e, stackTrace) {
-      debugPrint('[LSPosed] 添加失败: $e');
-      debugPrint('[LSPosed] 堆栈: $stackTrace');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.lsposedAddFailedService),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
+    } catch (e) {
+      // 服务异常同样不应阻断项目创建。
+      debugPrint('[LSPosed] scope request failed: $e');
     }
-    
+
     onSelected?.call(app);
   }
 }

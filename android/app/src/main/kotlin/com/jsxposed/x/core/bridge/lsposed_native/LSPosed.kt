@@ -70,6 +70,20 @@ class LSPosed(private val context: Context) {
 
         fun isServiceConnected(): Boolean = xposedService != null
 
+        fun getFrameworkName(): String = try {
+            xposedService?.getFrameworkName() ?: ""
+        } catch (e: Exception) {
+            LogX.e(TAG, "getFrameworkName failed: ${e.message}")
+            ""
+        }
+
+        fun getFrameworkVersion(): String = try {
+            xposedService?.getFrameworkVersion() ?: ""
+        } catch (e: Exception) {
+            LogX.e(TAG, "getFrameworkVersion failed: ${e.message}")
+            ""
+        }
+
         fun getRemotePreferences(group: String): android.content.SharedPreferences? {
             return try {
                 xposedService?.getRemotePreferences(group)

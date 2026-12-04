@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:JsxposedX/common/widgets/loading.dart';
 import 'package:JsxposedX/common/widgets/ref_error.dart';
 import 'package:JsxposedX/core/extensions/context_extensions.dart';
+import 'package:JsxposedX/core/models/hook_environment.dart';
 import 'package:JsxposedX/core/providers/status_management_provider.dart';
 import 'package:JsxposedX/core/transport/android_desktop_bridge_server.dart';
 import 'package:JsxposedX/core/utils/url_helper.dart';
+import 'package:JsxposedX/features/ai/presentation/pages/ai_config_page.dart';
 import 'package:JsxposedX/features/ai/presentation/providers/runtime/ai_chat_runtime_provider.dart';
 import 'package:JsxposedX/features/frida/presentation/providers/frida_query_provider.dart';
 import 'package:JsxposedX/features/home/presentation/widgets/activation_card.dart';
+import 'package:JsxposedX/features/home/presentation/widgets/hook_engine_sheet.dart';
 import 'package:JsxposedX/features/home/presentation/widgets/info_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,26 +26,26 @@ class HomeTab extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isRootAsync = ref.watch(isRootProvider);
-    final isHookAsync = ref.watch(isHookProvider);
+    final hookEnvironmentAsync = ref.watch(hookEnvironmentStatusProvider);
     final isFridaAsync = ref.watch(isFridaProvider);
     final aiStatusAsync = ref.watch(aiChatRuntimeStatusProvider);
     final isZygiskModuleInstalledAsync = ref.watch(
       isZygiskModuleInstalledProvider,
     );
     // LSPosed service is sometimes bound a bit later than app startup.
-    // Keep refreshing hook status for a short window until it turns true.
+    // Keep refreshing the environment for a short window until a channel appears.
     useEffect(() {
       Timer? timer;
       var attempts = 0;
       timer = Timer.periodic(const Duration(seconds: 2), (_) {
-        final current = ref.read(isHookProvider);
-        if (current.value == true || attempts >= 6) {
+        final current = ref.read(hookEnvironmentStatusProvider);
+        if ((current.value?.hasAnyHook ?? false) || attempts >= 6) {
           timer?.cancel();
           return;
         }
         attempts += 1;
         if (!current.isLoading) {
-          ref.invalidate(isHookProvider);
+          ref.invalidate(hookEnvironmentStatusProvider);
         }
       });
       return () => timer?.cancel();
@@ -56,12 +59,17 @@ class HomeTab extends HookConsumerWidget {
             delegate: SliverChildListDelegate([
               _titleArea(context, hasAi: aiStatusAsync.value ?? false),
               SizedBox(height: 8.h),
-              aiStatusAsync.when(
-                data: (isOnline) =>
-                    ActivationCard.ai(isActivated: isOnline, title: 'AI'),
-                error: (e, s) =>
-                    ActivationCard.ai(isActivated: false, title: 'AI'),
-                loading: () => const Loading(),
+              // 点 AI 卡片直接进入配置页：这里是添加 API / 切换模型的最短路径。
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => AiConfigPage.show(context),
+                child: aiStatusAsync.when(
+                  data: (isOnline) =>
+                      ActivationCard.ai(isActivated: isOnline, title: 'AI'),
+                  error: (e, s) =>
+                      ActivationCard.ai(isActivated: false, title: 'AI'),
+                  loading: () => const Loading(),
+                ),
               ),
               SizedBox(height: 8.h),
               isRootAsync.when(
@@ -72,11 +80,20 @@ class HomeTab extends HookConsumerWidget {
                 loading: () => const Loading(),
               ),
               SizedBox(height: 8.h),
-              isHookAsync.when(
-                data: (isHook) =>
-                    ActivationCard(isActivated: isHook, title: 'Xposed'),
-                error: (error, stack) =>
-                    RefError(onRetry: () => ref.invalidate(isHookProvider)),
+              hookEnvironmentAsync.when(
+                data: (environment) => GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => HookEngineSheet.show(context),
+                  child: ActivationCard(
+                    isActivated: environment.hasAnyHook,
+                    title: 'Hook',
+                    subTitle: _hookChannelLabel(environment),
+                  ),
+                ),
+                error: (error, stack) => RefError(
+                  onRetry: () =>
+                      ref.invalidate(hookEnvironmentStatusProvider),
+                ),
                 loading: () => const Loading(),
               ),
               SizedBox(height: 8.h),
@@ -191,4 +208,16 @@ class HomeTab extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// 首页 Hook 卡片副标题：显示实际生效的通道与框架，而不是固定写死 Xposed。
+String? _hookChannelLabel(HookEnvironment environment) {
+  if (environment.hasXposedHooks) {
+    return environment.frameworkLabel;
+  }
+  if (environment.hasFridaHooks) {
+    final zygisk = environment.zygiskProviderName.trim();
+    return zygisk.isEmpty ? 'Frida (Zygisk)' : 'Frida ($zygisk)';
+  }
+  return null;
 }
