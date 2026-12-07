@@ -78,6 +78,13 @@ The author has always advocated for the use of AI technology in legal, legitimat
 - Pigeon code generation via `.buildScript/pigen_watch.ps1` on Windows or `.buildScript/pigen_watch.sh` on macOS/Linux
 - Debug install flow via `.buildScript/run_install_debug.ps1` on Windows or `.buildScript/run_install_debug.sh` on macOS/Linux
 - Shared run configurations in `.idea/runConfigurations/`: `watch_pigeons` and `build_for_xposed_type`
+## AI memory analysis toolkit
+
+The Memory Tool AI chat can dump modules/regions to real files, pull them to
+`/sdcard/Download/JsxposedX`, analyse ELF symbols and IL2CPP `global-metadata.dat`
+(dump.cs / classes.csv / string literals), and edit C#/C++/Java/Rust sources through the
+code workspace. See [`docs/ai-memory-tools.md`](AI_MEMORY_TOOLS.md).
+
 ## Build Note
 
 This repository is not a normal Flutter-only app. Device-side verification also involves the Android/Xposed side, so the repository includes shared PowerShell scripts and shared IDE run configurations.

@@ -1,4 +1,5 @@
 import 'package:JsxposedX/features/ai/domain/models/ai_tool_definition.dart';
+import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/memory_analysis_tool_definitions.dart';
 
 class MemoryAiOverlayToolDefinitions {
   MemoryAiOverlayToolDefinitions._();
@@ -639,5 +640,6 @@ class MemoryAiOverlayToolDefinitions {
     startPointerAutoChase,
     cancelPointerAutoChase,
     resetPointerAutoChase,
+    ...MemoryAnalysisToolDefinitions.all,
   ];
 }

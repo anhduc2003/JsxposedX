@@ -86,6 +86,9 @@ Tác giả luôn ủng hộ việc sử dụng công nghệ AI trong các tình 
 - Quick Functions cho các công tắc thường dùng liên quan đến hook
 - Nhật ký kiểm tra mã hóa và trình soạn thảo JS
 - Các trang phân tích SO với `ELF Info`, `Exports`, `Imports`, `JNI`, `Strings` và `Sections`
+- AI Memory Tool: dump module/ELF ra file, `pull_file_to_host`, phân tích IL2CPP metadata
+  (dump.cs / classes.csv / string literals) và trình sửa code C#/C++/Java/Rust — xem
+  [`docs/ai-memory-tools.md`](AI_MEMORY_TOOLS.md)
 - Tài liệu hướng dẫn tích hợp sẵn trong `assets/raws/JsxposedX_API.md`, `assets/raws/JsxposedX_API_en.md`,
   `assets/raws/Frida_API.md` và `assets/raws/Frida_API_en.md`
 - Tab `Repository` hiện chỉ là trang giữ chỗ

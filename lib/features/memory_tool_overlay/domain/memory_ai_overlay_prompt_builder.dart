@@ -3,7 +3,7 @@ import 'package:JsxposedX/l10n/app_text.dart';
 import 'package:JsxposedX/features/ai/data/prompts/system_prompts.dart';
 
 class MemoryAiOverlayPromptBuilder {
-  static const String promptVersion = 'memory_overlay_prompt_v3';
+  static const String promptVersion = 'memory_overlay_prompt_v4';
 
   MemoryAiOverlayPromptBuilder({bool isZh = true})
     : _isZh = isZh,
@@ -44,14 +44,22 @@ class MemoryAiOverlayPromptBuilder {
         ..writeln()
         ..writeln(sessionText(_isZh, '【当前目标进程】', '[Current Target Process]'))
         ..writeln(
-          sessionText(_isZh, '进程名: ${processInfo.name}', 'Process Name: ${processInfo.name}', vi: 'Tên tiến trình: ${processInfo.name}'),
+          sessionText(
+            _isZh,
+            '进程名: ${processInfo.name}',
+            'Process Name: ${processInfo.name}',
+            vi: 'Tên tiến trình: ${processInfo.name}',
+          ),
         )
         ..writeln(
-          sessionText(_isZh, '包名: ${processInfo.packageName}', 'Package: ${processInfo.packageName}', vi: 'Tên gói: ${processInfo.packageName}'),
+          sessionText(
+            _isZh,
+            '包名: ${processInfo.packageName}',
+            'Package: ${processInfo.packageName}',
+            vi: 'Tên gói: ${processInfo.packageName}',
+          ),
         )
-        ..writeln(
-          'PID: ${processInfo.pid}',
-        );
+        ..writeln('PID: ${processInfo.pid}');
     }
 
     if (_runtimeSummary != null && _runtimeSummary!.trim().isNotEmpty) {
@@ -120,6 +128,16 @@ Rules:
 - `start_pointer_scan` / `cancel_pointer_scan` / `reset_pointer_scan_session`：扫基址 / 基址扫描
 - `start_pointer_auto_chase` / `cancel_pointer_auto_chase` / `reset_pointer_auto_chase`
 
+转储 / 文件 / ELF / IL2CPP 类：
+- `get_modules` / `read_proc_maps` 先确认模块基址、映射与 inode，不要凭 `list_memory_regions` 猜基址
+- `dump_module_to_file` 按 ELF 布局重建后落盘；`dump_memory_region_to_file` 转储任意区间；两者都会跳过并报告不可读页
+- `pull_file_to_host` 把设备文件复制到 /sdcard/Download/JsxposedX 并返回 sha256
+- `read_file` / `write_file` / `list_dir` / `list_open_files` / `list_threads` 读写设备文件与查看进程 fd/线程
+- `get_elf_header` / `get_elf_segments` / `get_elf_sections` / `list_exports` / `list_imports` / `resolve_symbol` / `rva_to_address` / `address_to_rva` 解析 ELF 与符号
+- `parse_global_metadata` / `dump_il2cpp` / `list_il2cpp_classes` / `list_il2cpp_methods` / `scan_string_literals` 分析 IL2CPP metadata；metadata 本身不含方法 RVA
+- `hex_dump` / `get_memory_region_perms` / `search_string_pattern` / `search_pointer_to` / `scan_unicode_strings` / `snapshot_region` / `diff_snapshot` / `get_breakpoint_hit_context`
+- 代码工作区：`code_workspace_list` / `code_workspace_read` / `code_workspace_write` / `code_workspace_patch` / `code_workspace_delete` / `code_workspace_export`，用于 C#/C++/Java/Rust 源码
+
 关键约束：
 - 地址参数允许十六进制字符串（如 `0x7FF12340`）或十进制字符串。
 - 搜索值类型支持：`i8/i16/i32/i64/f32/f64/bytes/text/xor/auto/group`。`group` 用于同一结构窗口内多个字段共同定位，语法如 `i32:100;i32:200::32` 或 `i32:100;i32:200@8::32`，结果地址是第一个条件的 anchor 地址。
@@ -127,6 +145,8 @@ Rules:
 - `read_memory` 读取 `bytes` 时如果没有显式长度，会使用默认长度。
 - 对当前状态不确定时，先调用查询工具，再决定是否执行破坏性或状态变更操作。
 - 当 `get_search_overview`、`get_pointer_scan_overview`、`get_pointer_auto_chase_overview` 显示任务仍在运行、进度未满、或 message 明确提示仍在处理中时，优先继续查询状态，必要时再补查 results，不要直接把中间态说成最终结果。
+- 需要导出几十 MB 以上的内容（如 libil2cpp.so、global-metadata.dat）时，必须先 `dump_*_to_file` 或 `copy`，再用 `pull_file_to_host`；禁止用 `read_memory` / `read_file` 把大块字节拉进上下文。
+- 修改文件或代码前先用 `read_file` / `code_workspace_read` 确认原文；`code_workspace_patch` 要求 oldText 精确匹配且默认只允许唯一匹配。
 - “保存到暂存区 / 加到暂存区 / 收藏地址”是显式动作，必须调用 `save_search_results_to_saved` 或 `save_memory_addresses_to_saved`；单纯 `write_memory_value` / `set_memory_freeze` / `patch_memory_instruction` 不等于已保存。''';
 
   static const String _toolGuideEn = '''
@@ -154,6 +174,16 @@ Mutation tools:
 - `start_pointer_scan` / `cancel_pointer_scan` / `reset_pointer_scan_session`
 - `start_pointer_auto_chase` / `cancel_pointer_auto_chase` / `reset_pointer_auto_chase`
 
+Dump / file / ELF / IL2CPP tools:
+- `get_modules` / `read_proc_maps` first: never infer a module base from `list_memory_regions`
+- `dump_module_to_file` rebuilds the ELF layout on disk; `dump_memory_region_to_file` dumps any range. Both zero-fill and report unreadable pages
+- `pull_file_to_host` copies a device file to /sdcard/Download/JsxposedX and returns sha256
+- `read_file` / `write_file` / `list_dir` / `list_open_files` / `list_threads` for device files, fds and threads
+- `get_elf_header` / `get_elf_segments` / `get_elf_sections` / `list_exports` / `list_imports` / `resolve_symbol` / `rva_to_address` / `address_to_rva` for ELF and symbol analysis
+- `parse_global_metadata` / `dump_il2cpp` / `list_il2cpp_classes` / `list_il2cpp_methods` / `scan_string_literals` for IL2CPP metadata; metadata has no method RVAs
+- `hex_dump` / `get_memory_region_perms` / `search_string_pattern` / `search_pointer_to` / `scan_unicode_strings` / `snapshot_region` / `diff_snapshot` / `get_breakpoint_hit_context`
+- Code workspace: `code_workspace_list` / `code_workspace_read` / `code_workspace_write` / `code_workspace_patch` / `code_workspace_delete` / `code_workspace_export` for C#/C++/Java/Rust sources
+
 Key constraints:
 - Address parameters accept hex strings like `0x7FF12340` or decimal strings.
 - Search value modes support `i8/i16/i32/i64/f32/f64/bytes/text/xor/auto/group`. Use `group` for locating several fields in one structure window, for example `i32:100;i32:200::32` or `i32:100;i32:200@8::32`; result addresses are the first condition anchor addresses.
@@ -161,6 +191,8 @@ Key constraints:
 - `read_memory` uses a default byte length if the type is `bytes` and no explicit length is provided.
 - If state is uncertain, query first, then decide whether a state-changing operation is necessary.
 - When `get_search_overview`, `get_pointer_scan_overview`, or `get_pointer_auto_chase_overview` shows that a task is still running, progress is incomplete, or the message indicates ongoing work, keep querying status and then results as needed instead of treating the intermediate state as final.
+- For exports above a few MB (libil2cpp.so, global-metadata.dat), use `dump_*_to_file` then `pull_file_to_host`; never pull large byte blobs into context with `read_memory` / `read_file`.
+- Read before you write: confirm current content with `read_file` / `code_workspace_read`; `code_workspace_patch` needs an exact oldText that matches once by default.
 - “Save to saved list / stash / collection” is an explicit action. You must call `save_search_results_to_saved` or `save_memory_addresses_to_saved`; a successful write/freeze/patch alone does not mean it has been saved.''';
 
   static const String _outputGuideZh = '''
