@@ -9,6 +9,7 @@ import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/code_work
 import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/device_io.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/elf_image.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/il2cpp_metadata.dart';
+import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/il2cpp_runtime.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/memory_analysis.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/memory_analysis_tool_definitions.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/proc_maps.dart';
@@ -33,7 +34,9 @@ const Map<String, Duration> memoryAnalysisToolTimeouts = {
   'list_exports': Duration(minutes: 2),
   'list_imports': Duration(minutes: 2),
   'parse_global_metadata': Duration(minutes: 8),
-  'dump_il2cpp': Duration(minutes: 15),
+  'dump_il2cpp': Duration(minutes: 30),
+  'find_il2cpp_api': Duration(minutes: 20),
+  'get_il2cpp_method_address': Duration(minutes: 20),
   'list_il2cpp_classes': Duration(minutes: 5),
   'list_il2cpp_methods': Duration(minutes: 5),
   'scan_string_literals': Duration(minutes: 5),
@@ -112,6 +115,7 @@ class MemoryAnalysisToolkit {
   late final CodeWorkspace workspace = CodeWorkspace(storage: storage, fs: fs);
 
   final Map<String, Il2CppMetadata> _metadataCache = {};
+  final Map<String, Il2CppRuntime?> _runtimeCache = {};
   final Map<String, _MemorySnapshot> _snapshots = {};
   int _snapshotBytes = 0;
 
@@ -163,6 +167,10 @@ class MemoryAnalysisToolkit {
         return _parseGlobalMetadata(call);
       case 'dump_il2cpp':
         return _dumpIl2Cpp(call, onProgress: onProgress);
+      case 'find_il2cpp_api':
+        return _findIl2CppApi(call, onProgress: onProgress);
+      case 'get_il2cpp_method_address':
+        return _getIl2CppMethodAddress(call, onProgress: onProgress);
       case 'list_il2cpp_classes':
         return _listIl2CppClasses(call);
       case 'list_il2cpp_methods':
@@ -839,12 +847,31 @@ class MemoryAnalysisToolkit {
     final metadata = await _metadata(call);
     final includeMethods = _bool(call, 'includeMethods', true);
     final includeLiterals = _bool(call, 'includeStringLiterals', true);
+    final resolveAddresses = _bool(call, 'resolveAddresses', true);
     final outputDir = call.getString('outputDir').trim().isEmpty
         ? '${AnalysisStorage.androidExportDir}/il2cpp'
         : call.getString('outputDir').trim();
     await fs.makeDirs(outputDir);
+
+    Map<Il2CppMethodDefinition, int> methodRvas = const {};
+    Il2CppRuntime? runtime;
+    ModuleInfo? il2cppModule;
+    if (resolveAddresses) {
+      runtime = await _il2cppRuntime(call, metadata, onProgress: onProgress);
+      if (runtime != null) {
+        il2cppModule = await inspector.findModule(_il2cppModuleQuery(call));
+        onProgress?.call('解析方法地址…');
+        methodRvas = await _collectMethodRvas(runtime, metadata);
+      }
+    }
+
     onProgress?.call('生成 dump.cs…');
-    final dumpCs = metadata.dumpCSharp(includeProperties: includeMethods);
+    final dumpCs = metadata.dumpCSharp(
+      includeProperties: includeMethods,
+      methodRva: runtime == null
+          ? null
+          : (_, method) => methodRvas[method] ?? -1,
+    );
     final classesCsv = metadata.buildClassesCsv();
     final summaryJson = const JsonEncoder.withIndent(
       '  ',
@@ -864,14 +891,285 @@ class MemoryAnalysisToolkit {
       await fs.writeBytes(path, bytes);
       written.add('$path (${_humanBytes(bytes.length)})');
     }
+    final addressLines = <String>[];
+    if (runtime == null) {
+      addressLines.add(
+        resolveAddresses
+            ? '未能自动定位 Il2CppCodeRegistration，dump.cs 的方法 RVA 标记为 -1；'
+                  '可先用 find_il2cpp_api 看失败原因。'
+            : '已跳过地址解析（resolveAddresses=false），方法 RVA 标记为 -1。',
+      );
+    } else {
+      final base = il2cppModule?.base;
+      addressLines
+        ..add(
+          '已从 Il2CppCodeRegistration@0x'
+          '${runtime.codeRegistrationVa.toRadixString(16)} 解析方法地址：'
+          '${methodRvas.length} 个方法，'
+          '${runtime.modules.length} 个 codeGenModules。',
+        )
+        ..add(
+          base == null
+              ? '运行时地址 = 模块加载基址 + RVA。'
+              : '模块加载基址 0x${base.toRadixString(16)}；'
+                    '运行时地址 = 0x${base.toRadixString(16)} + RVA。',
+        );
+    }
     return [
       'IL2CPP 导出完成（metadata version ${metadata.version}）',
       ...written.map((line) => '- $line'),
       '',
-      '说明: metadata 不含方法 RVA，dump.cs 里方法地址统一标记为 -1；'
-          '需要真实地址时结合 ELF 导出符号和断点工具。',
+      ...addressLines,
       '取回文件: pull_file_to_host 或直接在文件管理器打开上述路径。',
     ].join('\n');
+  }
+
+  String _il2cppModuleQuery(AiToolCall call) {
+    final query = call.getString('module').trim();
+    return query.isEmpty ? 'libil2cpp.so' : query;
+  }
+
+  Future<Il2CppRuntime?> _il2cppRuntime(
+    AiToolCall call,
+    Il2CppMetadata metadata, {
+    AiToolProgressCallback? onProgress,
+  }) async {
+    final module = await inspector.findModule(_il2cppModuleQuery(call));
+    if (module == null) return null;
+    final elf = module.elf;
+    if (elf == null || module.deleted) return null;
+    final key =
+        '${module.path}|${module.base}|${metadata.version}|'
+        '${metadata.methodDefs.length}|${metadata.imageDefs.length}';
+    if (_runtimeCache.containsKey(key)) {
+      return _runtimeCache[key];
+    }
+    final file = await _localModuleFile(module);
+    if (file == null) {
+      _runtimeCache[key] = null;
+      return null;
+    }
+    onProgress?.call('在 ${module.name} 中扫描 Il2CppCodeRegistration…');
+    final runtime = await Il2CppRuntime.locate(
+      elf: elf,
+      metadata: metadata,
+      file: file,
+      onProgress: onProgress == null ? null : (message) => onProgress(message),
+    );
+    _runtimeCache[key] = runtime;
+    return runtime;
+  }
+
+  Future<File?> _localModuleFile(ModuleInfo module) async {
+    if (module.deleted) return null;
+    try {
+      final file = File(module.path);
+      if (await file.exists()) {
+        final handle = await file.open(mode: FileMode.read);
+        final probe = await handle.read(4);
+        await handle.close();
+        if (probe.length == 4) return file;
+      }
+    } on FileSystemException {
+      // 其它应用目录需要 root：退回 cp 到缓存。
+    }
+    final local = await fs.copyToCache(
+      module.path,
+      fileName: 'il2cpp_scan_${module.name}',
+    );
+    return local == null ? null : File(local);
+  }
+
+  Future<Map<Il2CppMethodDefinition, int>> _collectMethodRvas(
+    Il2CppRuntime runtime,
+    Il2CppMetadata metadata,
+  ) async {
+    final result = Map<Il2CppMethodDefinition, int>.identity();
+    for (final image in metadata.imageDefs) {
+      final imageName = metadata.stringAt(image.nameIndex);
+      final module = runtime.moduleForImage(imageName);
+      if (module == null || module.methodPointerCount <= 0) continue;
+      await runtime.preloadTable(module);
+      final end = (image.typeStart + image.typeCount).clamp(
+        0,
+        metadata.typeDefs.length,
+      );
+      for (var index = image.typeStart.clamp(0, end); index < end; index++) {
+        for (final method in metadata.methodsOf(metadata.typeDefs[index])) {
+          final rva = runtime.rvaAtIndex(module, method);
+          if (rva != null) result[method] = rva;
+        }
+      }
+    }
+    return result;
+  }
+
+  Future<String> _findIl2CppApi(
+    AiToolCall call, {
+    AiToolProgressCallback? onProgress,
+  }) async {
+    final metadata = await _metadata(call);
+    final module = await _moduleOrThrow(_il2cppModuleQuery(call));
+    _elfOrThrow(module);
+    final runtime = await _il2cppRuntime(
+      call,
+      metadata,
+      onProgress: onProgress,
+    );
+    if (runtime == null) {
+      return [
+        '未能在 ${module.name} 中自动定位 Il2CppCodeRegistration。',
+        '已尝试: 在可执行段找 mscorlib.dll 字符串 → 数据段逐层回溯指针 → '
+            '校验 codeGenModules 结构。',
+        '',
+        '常见原因:',
+        '- metadata 与 so 不是同一次构建（image 数量对不上）；',
+        '- so 文件不可读（(deleted) 模块或被拆分到 split APK）；',
+        '- Unity 版本过新/过旧，CodeRegistration 布局与已知结构差异过大。',
+        '',
+        '可以继续用 list_exports / get_elf_sections 手动分析，'
+            '或在 IDA/Ghidra 里按 Il2CppDumper 的方式定位。',
+      ].join('\n');
+    }
+    final base = module.base;
+    final buffer = StringBuffer()
+      ..writeln('在 ${module.name} 中定位到 IL2CPP 运行时结构：')
+      ..writeln(
+        '  Il2CppCodeRegistration: RVA 0x'
+        '${runtime.codeRegistrationVa.toRadixString(16)}  '
+        '(address 0x${(base + runtime.codeRegistrationVa).toRadixString(16)})',
+      )
+      ..writeln(
+        '  模块基址: 0x${base.toRadixString(16)}  '
+        '指针宽度: ${runtime.pointerSize * 8}-bit  '
+        'codeGenModules: ${runtime.modules.length} 个',
+      )
+      ..writeln('  metadata image 数: ${metadata.imageDefs.length}');
+    final missing = <String>[];
+    for (final image in metadata.imageDefs) {
+      final imageName = metadata.stringAt(image.nameIndex);
+      if (runtime.moduleForImage(imageName) == null) missing.add(imageName);
+    }
+    final orderedModules = [...runtime.modules]
+      ..sort((a, b) => b.methodPointerCount.compareTo(a.methodPointerCount));
+    buffer.writeln();
+    buffer.writeln('方法最多的 codeGenModules：');
+    for (final codeGenModule in orderedModules.take(20)) {
+      buffer.writeln(
+        '  ${codeGenModule.name}  methods=${codeGenModule.methodPointerCount}  '
+        'pointers RVA=0x${codeGenModule.methodPointersVa.toRadixString(16)}',
+      );
+    }
+    if (missing.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln(
+          '注意: metadata 里有 ${missing.length} 个 image 在 so 中没有对应模块'
+          '（${missing.take(5).join(', ')}…），'
+          '这些程序集的方法地址无法解析。',
+        );
+    }
+    buffer
+      ..writeln()
+      ..writeln(
+        '下一步: get_il2cpp_method_address className=<类名> 查具体方法地址；'
+        'dump_il2cpp 会在 dump.cs 里写入 RVA。',
+      );
+    return buffer.toString().trim();
+  }
+
+  Future<String> _getIl2CppMethodAddress(
+    AiToolCall call, {
+    AiToolProgressCallback? onProgress,
+  }) async {
+    final metadata = await _metadata(call);
+    final className = _requiredString(call, 'className').trim();
+    final methodFilter = call.getString('methodName').trim().toLowerCase();
+    final limit = _int(call, 'limit', 30, min: 1, max: 200);
+    final module = await _moduleOrThrow(_il2cppModuleQuery(call));
+    final runtime = await _il2cppRuntime(
+      call,
+      metadata,
+      onProgress: onProgress,
+    );
+    if (runtime == null) {
+      throw AnalysisException(
+        '未能定位 Il2CppCodeRegistration，无法解析方法地址；'
+        '先运行 find_il2cpp_api 查看原因。',
+      );
+    }
+    final base = module.base;
+    final lines = <String>[];
+    var matchedClasses = 0;
+    var skipped = 0;
+    for (
+      var typeIndex = 0;
+      typeIndex < metadata.typeDefs.length && lines.length < limit;
+      typeIndex++
+    ) {
+      final type = metadata.typeDefs[typeIndex];
+      final typeName = metadata.fullTypeName(type);
+      if (typeName != className &&
+          !typeName.endsWith('.$className') &&
+          !typeName.contains(className)) {
+        continue;
+      }
+      final imageName = metadata.imageNameForTypeIndex(typeIndex);
+      final codeGenModule = imageName == null
+          ? null
+          : runtime.moduleForImage(imageName);
+      final methods = metadata
+          .methodsOf(type)
+          .where(
+            (method) =>
+                methodFilter.isEmpty ||
+                metadata
+                    .methodName(method)
+                    .toLowerCase()
+                    .contains(methodFilter),
+          )
+          .toList(growable: false);
+      if (methods.isEmpty) continue;
+      matchedClasses++;
+      lines.add('$typeName  (image=${imageName ?? '?'})');
+      for (final method in methods) {
+        if (lines.length >= limit) break;
+        final name = metadata.methodName(method);
+        final token = '0x${method.token.toRadixString(16).padLeft(8, '0')}';
+        if (codeGenModule == null) {
+          lines.add(
+            '  $name  token=$token  RVA=?  (image 不在 codeGenModules 中)',
+          );
+          continue;
+        }
+        final rva = await runtime.methodRva(codeGenModule, method);
+        if (rva == null) {
+          skipped++;
+          lines.add(
+            '  $name  token=$token  RVA=?  '
+            '(token index 超出 ${codeGenModule.methodPointerCount} 个方法)',
+          );
+          continue;
+        }
+        lines.add(
+          '  $name  token=$token  RVA=0x${rva.toRadixString(16)}  '
+          'address=0x${(base + rva).toRadixString(16)}  '
+          'module=${codeGenModule.name}',
+        );
+      }
+    }
+    if (lines.isEmpty) return '没有匹配的方法。';
+    final buffer = StringBuffer()
+      ..writeln(
+        '方法地址（模块 ${module.name} base=0x${base.toRadixString(16)}，'
+        '来自 Il2CppCodeRegistration）：',
+      )
+      ..writeAll(lines.map((line) => line), '\n')
+      ..writeln(
+        '（匹配类 $matchedClasses 个；RVA 未解析 $skipped 个。'
+        '断点用 address 一列。）',
+      );
+    return buffer.toString().trim();
   }
 
   Future<String> _listIl2CppClasses(AiToolCall call) async {

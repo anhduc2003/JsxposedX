@@ -288,10 +288,11 @@ class MemoryAnalysisToolDefinitions {
   static final dumpIl2Cpp = AiToolDefinition(
     name: 'dump_il2cpp',
     description:
-        'Il2CppDumper-style export: writes dump.cs, metadata.json, string_literals.json and classes.csv from global-metadata.dat. Method RVAs are not available in metadata (reported as -1).',
+        'Il2CppDumper-style export: writes dump.cs, metadata.json, string_literals.json and classes.csv from global-metadata.dat. Finds Il2CppCodeRegistration in libil2cpp.so to fill real method RVAs (address = module base + RVA); pass resolveAddresses=false for metadata-only output.',
     parameters:
         (ToolParametersBuilder()
               ..addString('path', 'global-metadata.dat path (optional)')
+              ..addString('module', 'IL2CPP module, default libil2cpp.so')
               ..addString(
                 'outputDir',
                 'Output directory; empty = /sdcard/Download/JsxposedX/il2cpp',
@@ -303,7 +304,40 @@ class MemoryAnalysisToolDefinitions {
               ..addBoolean(
                 'includeStringLiterals',
                 'Export string_literals.json (default true)',
+              )
+              ..addBoolean(
+                'resolveAddresses',
+                'Locate Il2CppCodeRegistration for real method RVAs (default true)',
               ))
+            .build(),
+  );
+
+  static final findIl2CppApi = AiToolDefinition(
+    name: 'find_il2cpp_api',
+    description:
+        'Locate Il2CppCodeRegistration in libil2cpp.so automatically (Il2CppDumper algorithm: mscorlib.dll string → pointer chain → codeGenModules self-check) and report registration RVA, image count and per-module method counts.',
+    parameters:
+        (ToolParametersBuilder()
+              ..addString('path', 'global-metadata.dat path (optional)')
+              ..addString('module', 'IL2CPP module, default libil2cpp.so'))
+            .build(),
+  );
+
+  static final getIl2CppMethodAddress = AiToolDefinition(
+    name: 'get_il2cpp_method_address',
+    description:
+        'Resolve a method token to its real address using Il2CppCodeRegistration → codeGenModules → methodPointers. Returns RVA, absolute address (module base + RVA) and module name for each match.',
+    parameters:
+        (ToolParametersBuilder()
+              ..addString(
+                'className',
+                'Class name (full or partial)',
+                required: true,
+              )
+              ..addString('methodName', 'Method name filter (optional)')
+              ..addString('path', 'global-metadata.dat path (optional)')
+              ..addString('module', 'IL2CPP module, default libil2cpp.so')
+              ..addInteger('limit', 'Max output lines, default 30'))
             .build(),
   );
 
@@ -571,6 +605,8 @@ class MemoryAnalysisToolDefinitions {
     addressToRva,
     parseGlobalMetadata,
     dumpIl2Cpp,
+    findIl2CppApi,
+    getIl2CppMethodAddress,
     listIl2CppClasses,
     listIl2CppMethods,
     scanStringLiterals,

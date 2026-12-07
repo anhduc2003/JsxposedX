@@ -1,7 +1,10 @@
 import 'dart:typed_data';
 
 /// 构造一个 metadata v29 测试样本（结构与 Il2CppDumper 的 v29 布局一致）。
-Uint8List buildTestMetadataV29({int version = 29}) {
+Uint8List buildTestMetadataV29({
+  int version = 29,
+  bool includeMscorlibImage = false,
+}) {
   final strings = _StringPool();
   strings.add('');
   final nsGame = strings.add('Game');
@@ -11,6 +14,7 @@ Uint8List buildTestMetadataV29({int version = 29}) {
   final hp = strings.add('hp');
   final inner = strings.add('Inner');
   final assemblyName = strings.add('Assembly-CSharp');
+  final mscorlibName = strings.add('mscorlib');
 
   const typeDefinitionSize = 88;
   final methodSize = version >= 31 ? 36 : 32;
@@ -54,6 +58,15 @@ Uint8List buildTestMetadataV29({int version = 29}) {
       typeCount: 2,
       token: 1,
     );
+  if (includeMscorlibImage) {
+    images.add(
+      nameIndex: mscorlibName,
+      assemblyIndex: 0,
+      typeStart: 0,
+      typeCount: 0,
+      token: 2,
+    );
+  }
 
   final assemblies = _AssemblyDefinitionBuilder()..add(nameIndex: assemblyName);
 
@@ -113,7 +126,10 @@ Uint8List buildTestMetadataV29({int version = 29}) {
     ),
     'methods': builder.append(methods.bytes, expectedCount: 2 * methodSize),
     'fields': builder.append(fields.bytes, expectedCount: fieldSize),
-    'images': builder.append(images.bytes, expectedCount: imageSize),
+    'images': builder.append(
+      images.bytes,
+      expectedCount: (includeMscorlibImage ? 2 : 1) * imageSize,
+    ),
     'assemblies': builder.append(assemblies.bytes, expectedCount: assemblySize),
   };
 
