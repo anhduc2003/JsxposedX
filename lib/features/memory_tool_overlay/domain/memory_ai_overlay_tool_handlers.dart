@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:JsxposedX/features/ai/domain/contracts/ai_chat_tool_handler.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_tool_call.dart';
+import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/memory_analysis_tool_handlers.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/repositories/memory_action_repository.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/repositories/memory_pointer_action_repository.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/repositories/memory_pointer_auto_chase_action_repository.dart';
@@ -129,6 +130,7 @@ class MemoryAiOverlayToolRuntimeContext {
 Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
   required MemoryAiOverlayToolRuntimeContext context,
 }) sync* {
+  yield* buildMemoryAnalysisToolHandlers(context: context);
   yield _MemoryAiOverlayCallbackToolHandler(
     toolName: 'get_process_summary',
     onHandle: (call) async => _buildProcessSummary(context),
@@ -266,13 +268,30 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'reset_search_session',
         title: sessionText(context.isZh, '确认重置搜索会话', 'Confirm search reset'),
-        description: sessionText(context.isZh, '当前搜索会话有 ${session.resultCount} 条结果，重置后会直接清空当前搜索现场。', 'The current search session contains ${session.resultCount} results. Resetting it will clear the active search state.', vi: 'Phiên tìm kiếm hiện tại có ${session.resultCount} kết quả, đặt lại sẽ xóa ngay trạng thái tìm kiếm hiện tại.'),
-        confirmLabel: sessionText(context.isZh, '重置搜索会话', 'Reset search session'),
-        cancelLabel: sessionText(context.isZh, '保留当前搜索会话', 'Keep current search session'),
+        description: sessionText(
+          context.isZh,
+          '当前搜索会话有 ${session.resultCount} 条结果，重置后会直接清空当前搜索现场。',
+          'The current search session contains ${session.resultCount} results. Resetting it will clear the active search state.',
+          vi: 'Phiên tìm kiếm hiện tại có ${session.resultCount} kết quả, đặt lại sẽ xóa ngay trạng thái tìm kiếm hiện tại.',
+        ),
+        confirmLabel: sessionText(
+          context.isZh,
+          '重置搜索会话',
+          'Reset search session',
+        ),
+        cancelLabel: sessionText(
+          context.isZh,
+          '保留当前搜索会话',
+          'Keep current search session',
+        ),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消重置搜索会话。', 'Search session reset cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消重置搜索会话。',
+          'Search session reset cancelled.',
+        );
       }
       await context.memoryActionRepository.resetSearchSession();
       return '搜索会话已重置。';
@@ -446,8 +465,16 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
           await _resolveAddressesFromChoices(
             context,
             toolName: 'remove_saved_items',
-            title: sessionText(context.isZh, '选择要移除的暂存条目', 'Choose saved items to remove'),
-            description: sessionText(context.isZh, '当前没有明确指定 addresses，需要你决定移除哪个暂存地址，或一次移除全部。', 'No explicit addresses were provided. Choose which saved address to remove, or remove them all.'),
+            title: sessionText(
+              context.isZh,
+              '选择要移除的暂存条目',
+              'Choose saved items to remove',
+            ),
+            description: sessionText(
+              context.isZh,
+              '当前没有明确指定 addresses，需要你决定移除哪个暂存地址，或一次移除全部。',
+              'No explicit addresses were provided. Choose which saved address to remove, or remove them all.',
+            ),
             availableAddresses: savedItems
                 .map((item) => item.address)
                 .toList(growable: false),
@@ -470,14 +497,31 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
       final confirmed = await _confirmDangerousAction(
         context,
         toolName: 'remove_saved_items',
-        title: sessionText(context.isZh, '确认移除暂存条目', 'Confirm saved item removal'),
-        description: sessionText(context.isZh, '即将从暂存区移除 ${addresses.length} 个地址：${_formatAddressPreview(addresses)}', 'About to remove ${addresses.length} saved addresses: ${_formatAddressPreview(addresses)}', vi: 'Sắp xóa ${addresses.length} địa chỉ khỏi vùng lưu tạm: ${_formatAddressPreview(addresses)}'),
-        confirmLabel: sessionText(context.isZh, '移除这些条目', 'Remove selected items'),
+        title: sessionText(
+          context.isZh,
+          '确认移除暂存条目',
+          'Confirm saved item removal',
+        ),
+        description: sessionText(
+          context.isZh,
+          '即将从暂存区移除 ${addresses.length} 个地址：${_formatAddressPreview(addresses)}',
+          'About to remove ${addresses.length} saved addresses: ${_formatAddressPreview(addresses)}',
+          vi: 'Sắp xóa ${addresses.length} địa chỉ khỏi vùng lưu tạm: ${_formatAddressPreview(addresses)}',
+        ),
+        confirmLabel: sessionText(
+          context.isZh,
+          '移除这些条目',
+          'Remove selected items',
+        ),
         cancelLabel: sessionText(context.isZh, '保留暂存条目', 'Keep saved items'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消移除暂存条目。', 'Saved item removal cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消移除暂存条目。',
+          'Saved item removal cancelled.',
+        );
       }
       context.removeSavedItems(pid: context.pid, addresses: addresses);
       return '已从暂存区移除 ${addresses.length} 个地址。';
@@ -493,14 +537,27 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
       final confirmed = await _confirmDangerousAction(
         context,
         toolName: 'clear_saved_items',
-        title: sessionText(context.isZh, '确认清空暂存区', 'Confirm clearing saved items'),
-        description: sessionText(context.isZh, '当前进程暂存区共有 ${savedItems.length} 条条目，清空后会删除当前暂存现场。', 'The current process has ${savedItems.length} saved items. Clearing them will remove the saved working set.', vi: 'Vùng lưu tạm của tiến trình hiện có ${savedItems.length} mục, sau khi xóa sẽ mất dữ liệu lưu tạm hiện tại.'),
+        title: sessionText(
+          context.isZh,
+          '确认清空暂存区',
+          'Confirm clearing saved items',
+        ),
+        description: sessionText(
+          context.isZh,
+          '当前进程暂存区共有 ${savedItems.length} 条条目，清空后会删除当前暂存现场。',
+          'The current process has ${savedItems.length} saved items. Clearing them will remove the saved working set.',
+          vi: 'Vùng lưu tạm của tiến trình hiện có ${savedItems.length} mục, sau khi xóa sẽ mất dữ liệu lưu tạm hiện tại.',
+        ),
         confirmLabel: sessionText(context.isZh, '清空暂存区', 'Clear saved items'),
         cancelLabel: sessionText(context.isZh, '保留暂存区', 'Keep saved items'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消清空暂存区。', 'Clearing saved items cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消清空暂存区。',
+          'Clearing saved items cancelled.',
+        );
       }
       context.clearSavedItems(context.pid);
       return '当前进程暂存区已清空。';
@@ -579,7 +636,12 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'write_memory_value',
         title: sessionText(context.isZh, '确认写入', 'Confirm write'),
-        description: sessionText(context.isZh, '地址: ${_formatAddress(address)}\n当前: ${preview?.displayValue ?? "未知"}\n写入: ${_formatPendingValuePreview(rawValue)} (${value.type.name})', 'Address: ${_formatAddress(address)}\nCurrent: ${preview?.displayValue ?? "unknown"}\nWrite: ${_formatPendingValuePreview(rawValue)} (${value.type.name})', vi: 'Địa chỉ: ${_formatAddress(address)}\nHiện tại: ${preview?.displayValue ?? "không rõ"}\nGhi: ${_formatPendingValuePreview(rawValue)} (${value.type.name})'),
+        description: sessionText(
+          context.isZh,
+          '地址: ${_formatAddress(address)}\n当前: ${preview?.displayValue ?? "未知"}\n写入: ${_formatPendingValuePreview(rawValue)} (${value.type.name})',
+          'Address: ${_formatAddress(address)}\nCurrent: ${preview?.displayValue ?? "unknown"}\nWrite: ${_formatPendingValuePreview(rawValue)} (${value.type.name})',
+          vi: 'Địa chỉ: ${_formatAddress(address)}\nHiện tại: ${preview?.displayValue ?? "không rõ"}\nGhi: ${_formatPendingValuePreview(rawValue)} (${value.type.name})',
+        ),
         confirmLabel: sessionText(context.isZh, '写入', 'Write'),
         cancelLabel: sessionText(context.isZh, '取消', 'Cancel'),
         onProgress: onProgress,
@@ -653,13 +715,22 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'write_memory_values',
         title: sessionText(context.isZh, '确认批量写入', 'Confirm batch write'),
-        description: sessionText(context.isZh, '数量: ${requests.length}\n写入: $batchValuePreview (${requests.first.value.type.name})\n地址: ${_formatAddressPreview(addresses)}', 'Count: ${requests.length}\nWrite: $batchValuePreview (${requests.first.value.type.name})\nAddresses: ${_formatAddressPreview(addresses)}', vi: 'Số lượng: ${requests.length}\nGhi: $batchValuePreview (${requests.first.value.type.name})\nĐịa chỉ: ${_formatAddressPreview(addresses)}'),
+        description: sessionText(
+          context.isZh,
+          '数量: ${requests.length}\n写入: $batchValuePreview (${requests.first.value.type.name})\n地址: ${_formatAddressPreview(addresses)}',
+          'Count: ${requests.length}\nWrite: $batchValuePreview (${requests.first.value.type.name})\nAddresses: ${_formatAddressPreview(addresses)}',
+          vi: 'Số lượng: ${requests.length}\nGhi: $batchValuePreview (${requests.first.value.type.name})\nĐịa chỉ: ${_formatAddressPreview(addresses)}',
+        ),
         confirmLabel: sessionText(context.isZh, '写入', 'Write'),
         cancelLabel: sessionText(context.isZh, '取消', 'Cancel'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消批量内存写入。', 'Batch memory write cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消批量内存写入。',
+          'Batch memory write cancelled.',
+        );
       }
       await context.writeMemoryValuesAction(
         requests: requests,
@@ -692,13 +763,22 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'patch_memory_instruction',
         title: sessionText(context.isZh, '确认修改指令', 'Confirm instruction patch'),
-        description: sessionText(context.isZh, '即将修改地址 ${_formatAddress(address)} 的机器指令。\n当前指令: ${previousInstruction?.instructionText ?? "未知"}\n新指令: $instruction', 'About to patch the instruction at ${_formatAddress(address)}.\nCurrent instruction: ${previousInstruction?.instructionText ?? "unknown"}\nNew instruction: $instruction', vi: 'Sắp sửa lệnh máy tại địa chỉ ${_formatAddress(address)}.\nLệnh hiện tại: ${previousInstruction?.instructionText ?? "không rõ"}\nLệnh mới: $instruction'),
+        description: sessionText(
+          context.isZh,
+          '即将修改地址 ${_formatAddress(address)} 的机器指令。\n当前指令: ${previousInstruction?.instructionText ?? "未知"}\n新指令: $instruction',
+          'About to patch the instruction at ${_formatAddress(address)}.\nCurrent instruction: ${previousInstruction?.instructionText ?? "unknown"}\nNew instruction: $instruction',
+          vi: 'Sắp sửa lệnh máy tại địa chỉ ${_formatAddress(address)}.\nLệnh hiện tại: ${previousInstruction?.instructionText ?? "không rõ"}\nLệnh mới: $instruction',
+        ),
         confirmLabel: sessionText(context.isZh, '执行补丁', 'Patch instruction'),
         cancelLabel: sessionText(context.isZh, '取消补丁', 'Cancel patch'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消指令补丁。', 'Instruction patch cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消指令补丁。',
+          'Instruction patch cancelled.',
+        );
       }
       final result = await context.patchMemoryInstructionAction(
         request: MemoryInstructionPatchRequest(
@@ -762,8 +842,16 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
           await _resolveAddressesFromChoices(
             context,
             toolName: 'restore_previous_values',
-            title: sessionText(context.isZh, '选择要恢复旧值的地址', 'Choose addresses to restore'),
-            description: sessionText(context.isZh, '当前没有明确指定 addresses，需要你决定恢复哪个地址的旧值，或一次恢复全部。', 'No explicit addresses were provided. Choose which address to restore, or restore them all.'),
+            title: sessionText(
+              context.isZh,
+              '选择要恢复旧值的地址',
+              'Choose addresses to restore',
+            ),
+            description: sessionText(
+              context.isZh,
+              '当前没有明确指定 addresses，需要你决定恢复哪个地址的旧值，或一次恢复全部。',
+              'No explicit addresses were provided. Choose which address to restore, or restore them all.',
+            ),
             availableAddresses: historyByAddress.keys.toList(growable: false)
               ..sort(),
             labelBuilder: _formatAddress,
@@ -783,13 +871,26 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'restore_previous_values',
         title: sessionText(context.isZh, '确认恢复旧值', 'Confirm value restore'),
-        description: sessionText(context.isZh, '即将恢复 ${addresses.length} 个地址的旧值：${_formatAddressPreview(addresses)}', 'About to restore previous values for ${addresses.length} addresses: ${_formatAddressPreview(addresses)}', vi: 'Sắp khôi phục giá trị cũ của ${addresses.length} địa chỉ: ${_formatAddressPreview(addresses)}'),
-        confirmLabel: sessionText(context.isZh, '恢复这些旧值', 'Restore previous values'),
+        description: sessionText(
+          context.isZh,
+          '即将恢复 ${addresses.length} 个地址的旧值：${_formatAddressPreview(addresses)}',
+          'About to restore previous values for ${addresses.length} addresses: ${_formatAddressPreview(addresses)}',
+          vi: 'Sắp khôi phục giá trị cũ của ${addresses.length} địa chỉ: ${_formatAddressPreview(addresses)}',
+        ),
+        confirmLabel: sessionText(
+          context.isZh,
+          '恢复这些旧值',
+          'Restore previous values',
+        ),
         cancelLabel: sessionText(context.isZh, '取消恢复', 'Cancel restore'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消旧值恢复。', 'Previous value restore cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消旧值恢复。',
+          'Previous value restore cancelled.',
+        );
       }
       final restoredCount = await context.restorePreviousValuesAction(
         addresses: addresses,
@@ -824,7 +925,12 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         title: enabled
             ? (sessionText(context.isZh, '确认启用冻结', 'Confirm enabling freeze'))
             : (sessionText(context.isZh, '确认关闭冻结', 'Confirm disabling freeze')),
-        description: sessionText(context.isZh, '即将对地址 ${_formatAddress(address)}${enabled ? "启用" : "关闭"}冻结。', 'About to ${enabled ? "enable" : "disable"} freeze at ${_formatAddress(address)}.', vi: 'Sắp ${enabled ? "bật" : "tắt"} đóng băng tại địa chỉ ${_formatAddress(address)}.'),
+        description: sessionText(
+          context.isZh,
+          '即将对地址 ${_formatAddress(address)}${enabled ? "启用" : "关闭"}冻结。',
+          'About to ${enabled ? "enable" : "disable"} freeze at ${_formatAddress(address)}.',
+          vi: 'Sắp ${enabled ? "bật" : "tắt"} đóng băng tại địa chỉ ${_formatAddress(address)}.',
+        ),
         confirmLabel: enabled
             ? (sessionText(context.isZh, '启用冻结', 'Enable freeze'))
             : (sessionText(context.isZh, '关闭冻结', 'Disable freeze')),
@@ -832,7 +938,11 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消冻结操作。', 'Freeze operation cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消冻结操作。',
+          'Freeze operation cancelled.',
+        );
       }
       await context.setMemoryFreezeAction(
         request: MemoryFreezeRequest(
@@ -893,9 +1003,22 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'set_memory_freezes',
         title: enabled
-            ? (sessionText(context.isZh, '确认批量启用冻结', 'Confirm batch freeze enable'))
-            : (sessionText(context.isZh, '确认批量关闭冻结', 'Confirm batch freeze disable')),
-        description: sessionText(context.isZh, '即将对 ${requests.length} 个地址${enabled ? "启用" : "关闭"}冻结：${_formatAddressPreview(addresses)}', 'About to ${enabled ? "enable" : "disable"} freeze for ${requests.length} addresses: ${_formatAddressPreview(addresses)}', vi: 'Sắp ${enabled ? "bật" : "tắt"} đóng băng cho ${requests.length} địa chỉ: ${_formatAddressPreview(addresses)}'),
+            ? (sessionText(
+                context.isZh,
+                '确认批量启用冻结',
+                'Confirm batch freeze enable',
+              ))
+            : (sessionText(
+                context.isZh,
+                '确认批量关闭冻结',
+                'Confirm batch freeze disable',
+              )),
+        description: sessionText(
+          context.isZh,
+          '即将对 ${requests.length} 个地址${enabled ? "启用" : "关闭"}冻结：${_formatAddressPreview(addresses)}',
+          'About to ${enabled ? "enable" : "disable"} freeze for ${requests.length} addresses: ${_formatAddressPreview(addresses)}',
+          vi: 'Sắp ${enabled ? "bật" : "tắt"} đóng băng cho ${requests.length} địa chỉ: ${_formatAddressPreview(addresses)}',
+        ),
         confirmLabel: enabled
             ? (sessionText(context.isZh, '批量启用冻结', 'Enable freezes'))
             : (sessionText(context.isZh, '批量关闭冻结', 'Disable freezes')),
@@ -903,7 +1026,11 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消批量冻结操作。', 'Batch freeze operation cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消批量冻结操作。',
+          'Batch freeze operation cancelled.',
+        );
       }
 
       await context.setMemoryFreezesAction(requests: requests);
@@ -979,8 +1106,16 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
           await _resolveAddressesFromChoices(
             context,
             toolName: 'restore_instruction_patches',
-            title: sessionText(context.isZh, '选择要恢复补丁的地址', 'Choose patches to restore'),
-            description: sessionText(context.isZh, '当前没有明确指定 addresses，需要你决定恢复哪个地址的指令补丁，或一次恢复全部。', 'No explicit addresses were provided. Choose which patched address to restore, or restore them all.'),
+            title: sessionText(
+              context.isZh,
+              '选择要恢复补丁的地址',
+              'Choose patches to restore',
+            ),
+            description: sessionText(
+              context.isZh,
+              '当前没有明确指定 addresses，需要你决定恢复哪个地址的指令补丁，或一次恢复全部。',
+              'No explicit addresses were provided. Choose which patched address to restore, or restore them all.',
+            ),
             availableAddresses: historyByAddress.keys.toList(growable: false)
               ..sort(),
             labelBuilder: _formatAddress,
@@ -996,13 +1131,22 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'restore_instruction_patches',
         title: sessionText(context.isZh, '确认恢复指令补丁', 'Confirm patch restore'),
-        description: sessionText(context.isZh, '即将恢复 ${addresses.length} 个地址的指令补丁：${_formatAddressPreview(addresses)}', 'About to restore instruction patches for ${addresses.length} addresses: ${_formatAddressPreview(addresses)}', vi: 'Sắp khôi phục bản vá lệnh của ${addresses.length} địa chỉ: ${_formatAddressPreview(addresses)}'),
+        description: sessionText(
+          context.isZh,
+          '即将恢复 ${addresses.length} 个地址的指令补丁：${_formatAddressPreview(addresses)}',
+          'About to restore instruction patches for ${addresses.length} addresses: ${_formatAddressPreview(addresses)}',
+          vi: 'Sắp khôi phục bản vá lệnh của ${addresses.length} địa chỉ: ${_formatAddressPreview(addresses)}',
+        ),
         confirmLabel: sessionText(context.isZh, '恢复这些补丁', 'Restore patches'),
         cancelLabel: sessionText(context.isZh, '取消恢复', 'Cancel restore'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消指令补丁恢复。', 'Instruction patch restore cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消指令补丁恢复。',
+          'Instruction patch restore cancelled.',
+        );
       }
       var restoredCount = 0;
       for (final address in addresses) {
@@ -1056,7 +1200,12 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         title: paused
             ? (sessionText(context.isZh, '确认暂停进程', 'Confirm pausing process'))
             : (sessionText(context.isZh, '确认恢复进程', 'Confirm resuming process')),
-        description: sessionText(context.isZh, '当前进程${isCurrentlyPaused ? "已暂停" : "正在运行"}，即将切换为${paused ? "暂停" : "运行"}状态。', 'The process is currently ${isCurrentlyPaused ? "paused" : "running"} and will be switched to ${paused ? "paused" : "running"}.', vi: 'Tiến trình hiện ${isCurrentlyPaused ? "đã tạm dừng" : "đang chạy"}, sắp chuyển sang trạng thái ${paused ? "tạm dừng" : "chạy"}.'),
+        description: sessionText(
+          context.isZh,
+          '当前进程${isCurrentlyPaused ? "已暂停" : "正在运行"}，即将切换为${paused ? "暂停" : "运行"}状态。',
+          'The process is currently ${isCurrentlyPaused ? "paused" : "running"} and will be switched to ${paused ? "paused" : "running"}.',
+          vi: 'Tiến trình hiện ${isCurrentlyPaused ? "đã tạm dừng" : "đang chạy"}, sắp chuyển sang trạng thái ${paused ? "tạm dừng" : "chạy"}.',
+        ),
         confirmLabel: paused
             ? (sessionText(context.isZh, '暂停进程', 'Pause process'))
             : (sessionText(context.isZh, '恢复进程', 'Resume process')),
@@ -1064,7 +1213,11 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消进程状态切换。', 'Process state change cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消进程状态切换。',
+          'Process state change cancelled.',
+        );
       }
       await context.memoryActionRepository.setProcessPaused(
         pid: context.pid,
@@ -1162,22 +1315,43 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'remove_memory_breakpoint',
         argumentName: 'breakpointId',
-        title: sessionText(context.isZh, '选择要删除的断点', 'Choose breakpoint to remove'),
-        description: sessionText(context.isZh, '当前没有明确指定 breakpointId，需要你决定删除哪个断点。', 'No explicit breakpointId was provided. Choose which breakpoint to remove.'),
+        title: sessionText(
+          context.isZh,
+          '选择要删除的断点',
+          'Choose breakpoint to remove',
+        ),
+        description: sessionText(
+          context.isZh,
+          '当前没有明确指定 breakpointId，需要你决定删除哪个断点。',
+          'No explicit breakpointId was provided. Choose which breakpoint to remove.',
+        ),
         call: call,
         onProgress: onProgress,
       );
       final confirmed = await _confirmDangerousAction(
         context,
         toolName: 'remove_memory_breakpoint',
-        title: sessionText(context.isZh, '确认删除断点', 'Confirm breakpoint removal'),
-        description: sessionText(context.isZh, '即将删除断点 $breakpointId。', 'About to remove breakpoint $breakpointId.', vi: 'Sắp xóa điểm dừng $breakpointId.'),
+        title: sessionText(
+          context.isZh,
+          '确认删除断点',
+          'Confirm breakpoint removal',
+        ),
+        description: sessionText(
+          context.isZh,
+          '即将删除断点 $breakpointId。',
+          'About to remove breakpoint $breakpointId.',
+          vi: 'Sắp xóa điểm dừng $breakpointId.',
+        ),
         confirmLabel: sessionText(context.isZh, '删除断点', 'Remove breakpoint'),
         cancelLabel: sessionText(context.isZh, '保留断点', 'Keep breakpoint'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消删除断点。', 'Breakpoint removal cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消删除断点。',
+          'Breakpoint removal cancelled.',
+        );
       }
       await context.memoryActionRepository.removeMemoryBreakpoint(
         breakpointId: breakpointId,
@@ -1192,8 +1366,16 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
         context,
         toolName: 'set_memory_breakpoint_enabled',
         argumentName: 'breakpointId',
-        title: sessionText(context.isZh, '选择要修改的断点', 'Choose breakpoint to update'),
-        description: sessionText(context.isZh, '当前没有明确指定 breakpointId，需要你决定修改哪个断点。', 'No explicit breakpointId was provided. Choose which breakpoint to update.'),
+        title: sessionText(
+          context.isZh,
+          '选择要修改的断点',
+          'Choose breakpoint to update',
+        ),
+        description: sessionText(
+          context.isZh,
+          '当前没有明确指定 breakpointId，需要你决定修改哪个断点。',
+          'No explicit breakpointId was provided. Choose which breakpoint to update.',
+        ),
         call: call,
         onProgress: onProgress,
       );
@@ -1202,19 +1384,39 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
           await _requestUserChoiceForTool(
                 context,
                 toolName: 'set_memory_breakpoint_enabled',
-                title: sessionText(context.isZh, '选择断点状态', 'Choose breakpoint state'),
-                description: sessionText(context.isZh, '当前没有明确指定 enabled，需要决定该断点是启用还是禁用。', 'No explicit enabled flag was provided. Choose whether the breakpoint should be enabled or disabled.'),
+                title: sessionText(
+                  context.isZh,
+                  '选择断点状态',
+                  'Choose breakpoint state',
+                ),
+                description: sessionText(
+                  context.isZh,
+                  '当前没有明确指定 enabled，需要决定该断点是启用还是禁用。',
+                  'No explicit enabled flag was provided. Choose whether the breakpoint should be enabled or disabled.',
+                ),
                 options: <MemoryAiPendingInteractionOption>[
                   MemoryAiPendingInteractionOption(
                     id: _breakpointEnabledOptionId,
-                    label: sessionText(context.isZh, '启用断点', 'Enable breakpoint'),
+                    label: sessionText(
+                      context.isZh,
+                      '启用断点',
+                      'Enable breakpoint',
+                    ),
                   ),
                   MemoryAiPendingInteractionOption(
                     id: _breakpointDisabledOptionId,
-                    label: sessionText(context.isZh, '禁用断点', 'Disable breakpoint'),
+                    label: sessionText(
+                      context.isZh,
+                      '禁用断点',
+                      'Disable breakpoint',
+                    ),
                   ),
                 ],
-                cancelLabel: sessionText(context.isZh, '取消本次操作', 'Cancel this action'),
+                cancelLabel: sessionText(
+                  context.isZh,
+                  '取消本次操作',
+                  'Cancel this action',
+                ),
                 onProgress: onProgress,
               ) ==
               _breakpointEnabledOptionId;
@@ -1236,14 +1438,27 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
       final confirmed = await _confirmDangerousAction(
         context,
         toolName: 'clear_memory_breakpoint_hits',
-        title: sessionText(context.isZh, '确认清空断点命中', 'Confirm clearing breakpoint hits'),
-        description: sessionText(context.isZh, '当前有 ${breakpointState.pendingHitCount} 条待处理断点命中记录，清空后无法直接回看。', 'There are ${breakpointState.pendingHitCount} pending breakpoint hits. Clearing them removes the current hit history.', vi: 'Hiện có ${breakpointState.pendingHitCount} lượt chạm điểm dừng đang chờ xử lý, sau khi xóa sẽ không thể xem lại.'),
+        title: sessionText(
+          context.isZh,
+          '确认清空断点命中',
+          'Confirm clearing breakpoint hits',
+        ),
+        description: sessionText(
+          context.isZh,
+          '当前有 ${breakpointState.pendingHitCount} 条待处理断点命中记录，清空后无法直接回看。',
+          'There are ${breakpointState.pendingHitCount} pending breakpoint hits. Clearing them removes the current hit history.',
+          vi: 'Hiện có ${breakpointState.pendingHitCount} lượt chạm điểm dừng đang chờ xử lý, sau khi xóa sẽ không thể xem lại.',
+        ),
         confirmLabel: sessionText(context.isZh, '清空命中记录', 'Clear hit records'),
         cancelLabel: sessionText(context.isZh, '保留命中记录', 'Keep hit records'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消清空断点命中记录。', 'Clearing breakpoint hits cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消清空断点命中记录。',
+          'Clearing breakpoint hits cancelled.',
+        );
       }
       await context.memoryActionRepository.clearMemoryBreakpointHits(
         pid: context.pid,
@@ -1257,19 +1472,35 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
       final breakpointState = await context.memoryQueryRepository
           .getMemoryBreakpointState(pid: context.pid);
       if (!breakpointState.isProcessPaused) {
-        return sessionText(context.isZh, '当前进程没有处于断点暂停状态。', 'The process is not currently paused by a breakpoint.');
+        return sessionText(
+          context.isZh,
+          '当前进程没有处于断点暂停状态。',
+          'The process is not currently paused by a breakpoint.',
+        );
       }
       final confirmed = await _confirmDangerousAction(
         context,
         toolName: 'resume_after_breakpoint',
-        title: sessionText(context.isZh, '确认恢复进程执行', 'Confirm resume after breakpoint'),
-        description: sessionText(context.isZh, '当前进程正处于断点暂停状态，继续执行后会恢复目标进程运行。', 'The process is currently paused at a breakpoint. Resuming will let the target process continue.'),
+        title: sessionText(
+          context.isZh,
+          '确认恢复进程执行',
+          'Confirm resume after breakpoint',
+        ),
+        description: sessionText(
+          context.isZh,
+          '当前进程正处于断点暂停状态，继续执行后会恢复目标进程运行。',
+          'The process is currently paused at a breakpoint. Resuming will let the target process continue.',
+        ),
         confirmLabel: sessionText(context.isZh, '恢复执行', 'Resume execution'),
         cancelLabel: sessionText(context.isZh, '保持暂停', 'Keep paused'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消恢复进程执行。', 'Resume after breakpoint cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消恢复进程执行。',
+          'Resume after breakpoint cancelled.',
+        );
       }
       await context.memoryActionRepository.resumeAfterBreakpoint(
         pid: context.pid,
@@ -1361,14 +1592,31 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
       final confirmed = await _confirmDangerousAction(
         context,
         toolName: 'reset_pointer_scan_session',
-        title: sessionText(context.isZh, '确认重置指针扫描会话', 'Confirm pointer scan reset'),
-        description: sessionText(context.isZh, '当前指针扫描已有 ${session.resultCount} 条结果，重置后会清空当前指针扫描现场。', 'The current pointer scan contains ${session.resultCount} results. Resetting it will clear the current pointer scan state.', vi: 'Quét con trỏ hiện tại có ${session.resultCount} kết quả, đặt lại sẽ xóa toàn bộ trạng thái quét con trỏ hiện tại.'),
+        title: sessionText(
+          context.isZh,
+          '确认重置指针扫描会话',
+          'Confirm pointer scan reset',
+        ),
+        description: sessionText(
+          context.isZh,
+          '当前指针扫描已有 ${session.resultCount} 条结果，重置后会清空当前指针扫描现场。',
+          'The current pointer scan contains ${session.resultCount} results. Resetting it will clear the current pointer scan state.',
+          vi: 'Quét con trỏ hiện tại có ${session.resultCount} kết quả, đặt lại sẽ xóa toàn bộ trạng thái quét con trỏ hiện tại.',
+        ),
         confirmLabel: sessionText(context.isZh, '重置指针扫描', 'Reset pointer scan'),
-        cancelLabel: sessionText(context.isZh, '保留当前会话', 'Keep current session'),
+        cancelLabel: sessionText(
+          context.isZh,
+          '保留当前会话',
+          'Keep current session',
+        ),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消重置指针扫描会话。', 'Pointer scan reset cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消重置指针扫描会话。',
+          'Pointer scan reset cancelled.',
+        );
       }
       await context.memoryPointerActionRepository.resetPointerScanSession();
       return '指针扫描会话已重置。';
@@ -1456,14 +1704,27 @@ Iterable<AiChatToolHandler> buildMemoryAiOverlayToolHandlers({
       final confirmed = await _confirmDangerousAction(
         context,
         toolName: 'reset_pointer_auto_chase',
-        title: sessionText(context.isZh, '确认重置自动追链', 'Confirm auto chase reset'),
-        description: sessionText(context.isZh, '当前自动追链共有 ${state.layers.length} 层结果，重置后会清空追链状态与结果。', 'The current auto chase has ${state.layers.length} result layers. Resetting it will clear the chase state and results.', vi: 'Truy vết chuỗi tự động hiện có ${state.layers.length} tầng kết quả, đặt lại sẽ xóa trạng thái và kết quả truy vết.'),
+        title: sessionText(
+          context.isZh,
+          '确认重置自动追链',
+          'Confirm auto chase reset',
+        ),
+        description: sessionText(
+          context.isZh,
+          '当前自动追链共有 ${state.layers.length} 层结果，重置后会清空追链状态与结果。',
+          'The current auto chase has ${state.layers.length} result layers. Resetting it will clear the chase state and results.',
+          vi: 'Truy vết chuỗi tự động hiện có ${state.layers.length} tầng kết quả, đặt lại sẽ xóa trạng thái và kết quả truy vết.',
+        ),
         confirmLabel: sessionText(context.isZh, '重置自动追链', 'Reset auto chase'),
         cancelLabel: sessionText(context.isZh, '保留当前状态', 'Keep current state'),
         onProgress: onProgress,
       );
       if (!confirmed) {
-        return sessionText(context.isZh, '已取消重置自动追链。', 'Auto chase reset cancelled.');
+        return sessionText(
+          context.isZh,
+          '已取消重置自动追链。',
+          'Auto chase reset cancelled.',
+        );
       }
       await context.memoryPointerAutoChaseActionRepository
           .resetPointerAutoChase();
@@ -1545,18 +1806,34 @@ Future<bool> _resolveBreakpointPauseProcessOnHit(
   if (explicitChoice != null) {
     return explicitChoice;
   }
-  final title = sessionText(context.isZh, '等待用户确认', 'Awaiting user confirmation');
-  final description = sessionText(context.isZh, '断点命中后，是否立即暂停目标应用进程？', 'Should the target process pause immediately when this breakpoint hits?');
+  final title = sessionText(
+    context.isZh,
+    '等待用户确认',
+    'Awaiting user confirmation',
+  );
+  final description = sessionText(
+    context.isZh,
+    '断点命中后，是否立即暂停目标应用进程？',
+    'Should the target process pause immediately when this breakpoint hits?',
+  );
   final options = <MemoryAiPendingInteractionOption>[
     MemoryAiPendingInteractionOption(
       id: _breakpointPauseOnHitOptionId,
       label: sessionText(context.isZh, '命中就暂停', 'Pause on hit'),
-      description: sessionText(context.isZh, '每次命中断点都暂停目标进程，便于立即检查寄存器和上下文。', 'Pause the target process on every hit so you can inspect context immediately.'),
+      description: sessionText(
+        context.isZh,
+        '每次命中断点都暂停目标进程，便于立即检查寄存器和上下文。',
+        'Pause the target process on every hit so you can inspect context immediately.',
+      ),
     ),
     MemoryAiPendingInteractionOption(
       id: _breakpointContinueOnHitOptionId,
       label: sessionText(context.isZh, '只记录不暂停', 'Log only'),
-      description: sessionText(context.isZh, '断点继续记录命中，但不打断目标进程运行。', 'Keep recording hits without interrupting the target process.'),
+      description: sessionText(
+        context.isZh,
+        '断点继续记录命中，但不打断目标进程运行。',
+        'Keep recording hits without interrupting the target process.',
+      ),
     ),
   ];
 
@@ -1566,7 +1843,11 @@ Future<bool> _resolveBreakpointPauseProcessOnHit(
     title: title,
     description: description,
     options: options,
-    cancelLabel: sessionText(context.isZh, '取消本次创建', 'Cancel breakpoint creation'),
+    cancelLabel: sessionText(
+      context.isZh,
+      '取消本次创建',
+      'Cancel breakpoint creation',
+    ),
     onProgress: onProgress,
   );
 
@@ -1619,7 +1900,9 @@ Future<bool> _confirmDangerousAction(
       ),
       MemoryAiPendingInteractionOption(
         id: _confirmCancelOptionId,
-        label: cancelLabel ?? (sessionText(context.isZh, '取消本次操作', 'Cancel action')),
+        label:
+            cancelLabel ??
+            (sessionText(context.isZh, '取消本次操作', 'Cancel action')),
       ),
     ],
     onProgress: onProgress,
@@ -2372,26 +2655,50 @@ Future<MemoryBreakpointAccessType> _resolveBreakpointAccessType(
   final selected = await _requestUserChoiceForTool(
     context,
     toolName: 'add_memory_breakpoint',
-    title: sessionText(context.isZh, '选择断点触发方式', 'Choose breakpoint access type'),
-    description: sessionText(context.isZh, '当前没有明确指定 accessType，需要你决定断点监听读、写，还是读写都监听。', 'No explicit accessType was provided. Choose whether the breakpoint should watch reads, writes, or both.'),
+    title: sessionText(
+      context.isZh,
+      '选择断点触发方式',
+      'Choose breakpoint access type',
+    ),
+    description: sessionText(
+      context.isZh,
+      '当前没有明确指定 accessType，需要你决定断点监听读、写，还是读写都监听。',
+      'No explicit accessType was provided. Choose whether the breakpoint should watch reads, writes, or both.',
+    ),
     options: <MemoryAiPendingInteractionOption>[
       MemoryAiPendingInteractionOption(
         id: _breakpointAccessReadOptionId,
         label: 'read',
-        description: sessionText(context.isZh, '仅在读取该地址时触发。', 'Trigger only when this address is read.'),
+        description: sessionText(
+          context.isZh,
+          '仅在读取该地址时触发。',
+          'Trigger only when this address is read.',
+        ),
       ),
       MemoryAiPendingInteractionOption(
         id: _breakpointAccessWriteOptionId,
         label: 'write',
-        description: sessionText(context.isZh, '仅在写入该地址时触发。', 'Trigger only when this address is written.'),
+        description: sessionText(
+          context.isZh,
+          '仅在写入该地址时触发。',
+          'Trigger only when this address is written.',
+        ),
       ),
       MemoryAiPendingInteractionOption(
         id: _breakpointAccessReadWriteOptionId,
         label: 'readWrite',
-        description: sessionText(context.isZh, '读写该地址时都触发。', 'Trigger on both reads and writes.'),
+        description: sessionText(
+          context.isZh,
+          '读写该地址时都触发。',
+          'Trigger on both reads and writes.',
+        ),
       ),
     ],
-    cancelLabel: sessionText(context.isZh, '取消本次创建', 'Cancel breakpoint creation'),
+    cancelLabel: sessionText(
+      context.isZh,
+      '取消本次创建',
+      'Cancel breakpoint creation',
+    ),
     onProgress: onProgress,
   );
 
@@ -2416,21 +2723,41 @@ Future<bool> _resolveBreakpointEnabled(
   final selected = await _requestUserChoiceForTool(
     context,
     toolName: 'add_memory_breakpoint',
-    title: sessionText(context.isZh, '选择断点初始状态', 'Choose initial breakpoint state'),
-    description: sessionText(context.isZh, '当前没有明确指定 enabled，需要决定断点创建后是立即启用，还是先保留为禁用状态。', 'No explicit enabled flag was provided. Choose whether the breakpoint should start enabled or disabled.'),
+    title: sessionText(
+      context.isZh,
+      '选择断点初始状态',
+      'Choose initial breakpoint state',
+    ),
+    description: sessionText(
+      context.isZh,
+      '当前没有明确指定 enabled，需要决定断点创建后是立即启用，还是先保留为禁用状态。',
+      'No explicit enabled flag was provided. Choose whether the breakpoint should start enabled or disabled.',
+    ),
     options: <MemoryAiPendingInteractionOption>[
       MemoryAiPendingInteractionOption(
         id: _breakpointEnabledOptionId,
         label: sessionText(context.isZh, '创建后立即启用', 'Enable immediately'),
-        description: sessionText(context.isZh, '断点创建成功后立刻开始生效。', 'The breakpoint becomes active immediately after creation.'),
+        description: sessionText(
+          context.isZh,
+          '断点创建成功后立刻开始生效。',
+          'The breakpoint becomes active immediately after creation.',
+        ),
       ),
       MemoryAiPendingInteractionOption(
         id: _breakpointDisabledOptionId,
         label: sessionText(context.isZh, '先创建为禁用', 'Create disabled'),
-        description: sessionText(context.isZh, '先保存断点配置，但暂时不生效。', 'Create the breakpoint but keep it inactive for now.'),
+        description: sessionText(
+          context.isZh,
+          '先保存断点配置，但暂时不生效。',
+          'Create the breakpoint but keep it inactive for now.',
+        ),
       ),
     ],
-    cancelLabel: sessionText(context.isZh, '取消本次创建', 'Cancel breakpoint creation'),
+    cancelLabel: sessionText(
+      context.isZh,
+      '取消本次创建',
+      'Cancel breakpoint creation',
+    ),
     onProgress: onProgress,
   );
 
@@ -2508,7 +2835,11 @@ Future<List<int>> _resolveAddressesFromChoices(
       MemoryAiPendingInteractionOption(
         id: _selectAllOptionId,
         label: sessionText(context.isZh, '对全部地址执行', 'Apply to all addresses'),
-        description: sessionText(context.isZh, '一次性对当前可用的全部地址执行此操作。', 'Apply this action to all currently available addresses.'),
+        description: sessionText(
+          context.isZh,
+          '一次性对当前可用的全部地址执行此操作。',
+          'Apply this action to all currently available addresses.',
+        ),
       ),
     ...availableAddresses.map(
       (address) => MemoryAiPendingInteractionOption(
@@ -2553,17 +2884,29 @@ Future<bool> _resolvePausedTargetChoice(
     context,
     toolName: 'set_process_paused',
     title: sessionText(context.isZh, '选择进程状态', 'Choose process state'),
-    description: sessionText(context.isZh, '当前没有明确指定 paused，需要决定是暂停进程，还是恢复进程运行。', 'No explicit paused flag was provided. Choose whether to pause the process or resume it.'),
+    description: sessionText(
+      context.isZh,
+      '当前没有明确指定 paused，需要决定是暂停进程，还是恢复进程运行。',
+      'No explicit paused flag was provided. Choose whether to pause the process or resume it.',
+    ),
     options: <MemoryAiPendingInteractionOption>[
       MemoryAiPendingInteractionOption(
         id: _processPauseOptionId,
         label: sessionText(context.isZh, '暂停进程', 'Pause process'),
-        description: sessionText(context.isZh, '立即挂起当前目标进程。', 'Suspend the current target process immediately.'),
+        description: sessionText(
+          context.isZh,
+          '立即挂起当前目标进程。',
+          'Suspend the current target process immediately.',
+        ),
       ),
       MemoryAiPendingInteractionOption(
         id: _processResumeOptionId,
         label: sessionText(context.isZh, '恢复运行', 'Resume process'),
-        description: sessionText(context.isZh, '让当前目标进程继续执行。', 'Allow the current target process to continue running.'),
+        description: sessionText(
+          context.isZh,
+          '让当前目标进程继续执行。',
+          'Allow the current target process to continue running.',
+        ),
       ),
     ],
     cancelLabel: sessionText(context.isZh, '取消本次操作', 'Cancel this action'),

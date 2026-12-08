@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:JsxposedX/features/ai/domain/contracts/ai_chat_environment_adapter.dart';
 import 'package:JsxposedX/features/ai/domain/models/ai_chat_environment_snapshot.dart';
 import 'package:JsxposedX/features/ai/domain/services/tool_executor.dart';
+import 'package:JsxposedX/features/memory_tool_overlay/domain/analysis/memory_analysis_tool_handlers.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/memory_ai_overlay_chat_tools_spec.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/memory_ai_overlay_prompt_builder.dart';
 import 'package:JsxposedX/features/memory_tool_overlay/domain/memory_ai_overlay_tool_handlers.dart';
@@ -22,7 +23,7 @@ import 'package:JsxposedX/l10n/app_text.dart';
 import 'package:JsxposedX/l10n/app_locale.dart';
 
 class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
-  static const String implementationVersion = 'memory_overlay_runtime_v4';
+  static const String implementationVersion = 'memory_overlay_runtime_v5';
 
   const MemoryAiOverlayEnvironmentAdapter({
     required this.processInfo,
@@ -110,13 +111,9 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
     required MemoryInstructionPatchRequest request,
   })
   patchMemoryInstructionAction;
-  final Future<void> Function({
-    required MemoryFreezeRequest request,
-  })
+  final Future<void> Function({required MemoryFreezeRequest request})
   setMemoryFreezeAction;
-  final Future<void> Function({
-    required List<MemoryFreezeRequest> requests,
-  })
+  final Future<void> Function({required List<MemoryFreezeRequest> requests})
   setMemoryFreezesAction;
   final Future<int> Function({
     required List<int> addresses,
@@ -196,9 +193,12 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       toolDefinitions: toolsSpec.toolDefinitions,
       toolExecutor: ToolExecutor(
         handlers: {
-          for (final h in buildMemoryAiOverlayToolHandlers(context: toolContext))
+          for (final h in buildMemoryAiOverlayToolHandlers(
+            context: toolContext,
+          ))
             h.toolName: h,
         },
+        timeouts: memoryAnalysisToolTimeouts,
       ),
     );
   }
@@ -210,9 +210,23 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       final paused = await _memoryActionRepository.isProcessPaused(
         pid: processInfo.pid,
       );
-      lines.add(sessionText(isZh, '当前暂停状态: ${paused ? "已暂停" : "运行中"}', 'Paused: $paused', vi: 'Trạng thái tạm dừng: ${paused ? "đã tạm dừng" : "đang chạy"}'));
+      lines.add(
+        sessionText(
+          isZh,
+          '当前暂停状态: ${paused ? "已暂停" : "运行中"}',
+          'Paused: $paused',
+          vi: 'Trạng thái tạm dừng: ${paused ? "đã tạm dừng" : "đang chạy"}',
+        ),
+      );
     } catch (error) {
-      lines.add(sessionText(isZh, '暂停状态读取失败: $error', 'Pause state failed: $error', vi: 'Đọc trạng thái tạm dừng thất bại: $error'));
+      lines.add(
+        sessionText(
+          isZh,
+          '暂停状态读取失败: $error',
+          'Pause state failed: $error',
+          vi: 'Đọc trạng thái tạm dừng thất bại: $error',
+        ),
+      );
     }
 
     try {
@@ -221,32 +235,70 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
       final frozenCount = frozenValues
           .where((value) => value.pid == processInfo.pid)
           .length;
-      lines.add(sessionText(isZh, '冻结值数量: $frozenCount', 'Frozen values: $frozenCount', vi: 'Số giá trị đóng băng: $frozenCount'));
+      lines.add(
+        sessionText(
+          isZh,
+          '冻结值数量: $frozenCount',
+          'Frozen values: $frozenCount',
+          vi: 'Số giá trị đóng băng: $frozenCount',
+        ),
+      );
     } catch (error) {
-      lines.add(sessionText(isZh, '冻结值读取失败: $error', 'Frozen values failed: $error', vi: 'Đọc giá trị đóng băng thất bại: $error'));
+      lines.add(
+        sessionText(
+          isZh,
+          '冻结值读取失败: $error',
+          'Frozen values failed: $error',
+          vi: 'Đọc giá trị đóng băng thất bại: $error',
+        ),
+      );
     }
 
     try {
       final session = await _memoryQueryRepository.getSearchSessionState();
       if (session.hasActiveSession) {
         lines.add(
-          sessionText(isZh, '搜索会话: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}', 'Search session: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}', vi: 'Phiên tìm kiếm: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}'),
+          sessionText(
+            isZh,
+            '搜索会话: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}',
+            'Search session: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}',
+            vi: 'Phiên tìm kiếm: pid=${session.pid}, resultCount=${session.resultCount}, littleEndian=${session.littleEndian}',
+          ),
         );
       } else {
         lines.add(sessionText(isZh, '搜索会话: 无活动会话', 'Search session: none'));
       }
     } catch (error) {
-      lines.add(sessionText(isZh, '搜索会话读取失败: $error', 'Search session failed: $error', vi: 'Đọc phiên tìm kiếm thất bại: $error'));
+      lines.add(
+        sessionText(
+          isZh,
+          '搜索会话读取失败: $error',
+          'Search session failed: $error',
+          vi: 'Đọc phiên tìm kiếm thất bại: $error',
+        ),
+      );
     }
 
     try {
       final breakpointState = await _memoryQueryRepository
           .getMemoryBreakpointState(pid: processInfo.pid);
       lines.add(
-        sessionText(isZh, '断点状态: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}', 'Breakpoints: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}', vi: 'Điểm dừng: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}'),
+        sessionText(
+          isZh,
+          '断点状态: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}',
+          'Breakpoints: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}',
+          vi: 'Điểm dừng: active=${breakpointState.activeBreakpointCount}, pendingHits=${breakpointState.pendingHitCount}, arch=${breakpointState.architecture}',
+        ),
       );
     } catch (error) {
-      lines.add(sessionText(isZh, '断点状态读取失败: $error', 'Breakpoint state failed: $error', vi: 'Đọc trạng thái điểm dừng thất bại: $error'));
+      lines.add(
+        sessionText(
+          isZh,
+          '断点状态读取失败: $error',
+          'Breakpoint state failed: $error',
+          vi: 'Đọc trạng thái điểm dừng thất bại: $error',
+        ),
+      );
     }
 
     try {
@@ -254,23 +306,47 @@ class MemoryAiOverlayEnvironmentAdapter implements AiChatEnvironmentAdapter {
           .getPointerScanSessionState();
       if (pointerSession.hasActiveSession) {
         lines.add(
-          sessionText(isZh, '指针扫描: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}', 'Pointer scan: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}', vi: 'Quét con trỏ: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}'),
+          sessionText(
+            isZh,
+            '指针扫描: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}',
+            'Pointer scan: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}',
+            vi: 'Quét con trỏ: pid=${pointerSession.pid}, target=${pointerSession.targetAddress}, resultCount=${pointerSession.resultCount}',
+          ),
         );
       } else {
         lines.add(sessionText(isZh, '指针扫描: 无活动会话', 'Pointer scan: none'));
       }
     } catch (error) {
-      lines.add(sessionText(isZh, '指针扫描读取失败: $error', 'Pointer scan failed: $error', vi: 'Đọc quét con trỏ thất bại: $error'));
+      lines.add(
+        sessionText(
+          isZh,
+          '指针扫描读取失败: $error',
+          'Pointer scan failed: $error',
+          vi: 'Đọc quét con trỏ thất bại: $error',
+        ),
+      );
     }
 
     try {
       final autoChase = await _memoryPointerAutoChaseQueryRepository
           .getPointerAutoChaseState();
       lines.add(
-        sessionText(isZh, '自动追链: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}', 'Auto chase: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}', vi: 'Tự động truy vết chuỗi: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}'),
+        sessionText(
+          isZh,
+          '自动追链: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}',
+          'Auto chase: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}',
+          vi: 'Tự động truy vết chuỗi: running=${autoChase.isRunning}, depth=${autoChase.currentDepth}/${autoChase.maxDepth}, layers=${autoChase.layers.length}',
+        ),
       );
     } catch (error) {
-      lines.add(sessionText(isZh, '自动追链读取失败: $error', 'Auto chase failed: $error', vi: 'Đọc tự động truy vết thất bại: $error'));
+      lines.add(
+        sessionText(
+          isZh,
+          '自动追链读取失败: $error',
+          'Auto chase failed: $error',
+          vi: 'Đọc tự động truy vết thất bại: $error',
+        ),
+      );
     }
 
     return lines.join('\n').trim();

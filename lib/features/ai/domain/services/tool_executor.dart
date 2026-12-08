@@ -13,11 +13,14 @@ class ToolExecutor implements AiChatToolExecutorContract {
   ToolExecutor({
     required Map<String, AiChatToolHandler> handlers,
     Map<String, AiToolRegistration>? registrations,
+    Map<String, Duration>? timeouts,
   }) : _handlers = handlers,
-       _registrations = registrations ?? const {};
+       _registrations = registrations ?? const {},
+       _timeouts = timeouts ?? const {};
 
   final Map<String, AiChatToolHandler> _handlers;
   final Map<String, AiToolRegistration> _registrations;
+  final Map<String, Duration> _timeouts;
 
   /// 单工具输出文本硬上限（封装标准 §1.3）
   static const int _maxOutputChars = 24000;
@@ -38,7 +41,8 @@ class ToolExecutor implements AiChatToolExecutorContract {
     }
 
     final reg = _registrations[call.name];
-    final timeout = reg?.timeout ?? const Duration(seconds: 30);
+    final timeout =
+        _timeouts[call.name] ?? reg?.timeout ?? const Duration(seconds: 30);
     final retryable = reg?.retryable ?? false;
 
     final sw = Stopwatch()..start();
@@ -62,20 +66,34 @@ class ToolExecutor implements AiChatToolExecutorContract {
         );
       } on ArgumentError catch (e) {
         sw.stop();
-        return _error(call, AiToolErrorCode.eParam, _truncateMsg(e.toString()),
-            durationMs: sw.elapsedMilliseconds, retryCount: retryCount);
+        return _error(
+          call,
+          AiToolErrorCode.eParam,
+          _truncateMsg(e.toString()),
+          durationMs: sw.elapsedMilliseconds,
+          retryCount: retryCount,
+        );
       } on RangeError catch (e) {
         sw.stop();
-        return _error(call, AiToolErrorCode.eParam, _truncateMsg(e.toString()),
-            durationMs: sw.elapsedMilliseconds, retryCount: retryCount);
+        return _error(
+          call,
+          AiToolErrorCode.eParam,
+          _truncateMsg(e.toString()),
+          durationMs: sw.elapsedMilliseconds,
+          retryCount: retryCount,
+        );
       } on FormatException catch (e) {
         sw.stop();
-        return _error(call, AiToolErrorCode.eParam, _truncateMsg(e.toString()),
-            durationMs: sw.elapsedMilliseconds, retryCount: retryCount);
+        return _error(
+          call,
+          AiToolErrorCode.eParam,
+          _truncateMsg(e.toString()),
+          durationMs: sw.elapsedMilliseconds,
+          retryCount: retryCount,
+        );
       } catch (e, st) {
         // 非超时/非参数异常：判断是否可重试
-        final isNativeError =
-            _isNativeError(e); // E_NATIVE = native 层原始异常
+        final isNativeError = _isNativeError(e); // E_NATIVE = native 层原始异常
         if (retryable && retryCount == 0 && isNativeError) {
           retryCount++;
           await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -103,8 +121,9 @@ class ToolExecutor implements AiChatToolExecutorContract {
       final totalSize = content.length;
       final truncated = content.substring(0, _maxOutputChars);
       final pct = ((totalSize - _maxOutputChars) / totalSize * 100).round();
-      final nextPageToken =
-          base64Encode(utf8.encode('{"offset":$_maxOutputChars}'));
+      final nextPageToken = base64Encode(
+        utf8.encode('{"offset":$_maxOutputChars}'),
+      );
       final tailNote =
           '\n\n[已截断 $pct%，共 $totalSize 字符。带 cursor:"$nextPageToken" 重新调用本工具可继续读取]';
       return AiToolResult.partial(
@@ -113,14 +132,15 @@ class ToolExecutor implements AiChatToolExecutorContract {
         truncatedContent: '$truncated$tailNote',
         totalSize: totalSize,
         nextPageToken: nextPageToken,
-      )._withMeta(
-        durationMs: sw.elapsedMilliseconds,
-        retryCount: retryCount,
-      );
+      )._withMeta(durationMs: sw.elapsedMilliseconds, retryCount: retryCount);
     }
 
-    return _ok(call, content,
-        durationMs: sw.elapsedMilliseconds, retryCount: retryCount);
+    return _ok(
+      call,
+      content,
+      durationMs: sw.elapsedMilliseconds,
+      retryCount: retryCount,
+    );
   }
 
   Future<List<AiToolResult>> executeAll(List<AiToolCall> calls) async {
@@ -133,15 +153,29 @@ class ToolExecutor implements AiChatToolExecutorContract {
 
   // ---- 内部工厂 ----
 
-  AiToolResult _ok(AiToolCall call, String content,
-          {required int durationMs, required int retryCount}) =>
-      AiToolResult.ok(call.id, call.name, content)
-          ._withMeta(durationMs: durationMs, retryCount: retryCount);
+  AiToolResult _ok(
+    AiToolCall call,
+    String content, {
+    required int durationMs,
+    required int retryCount,
+  }) => AiToolResult.ok(
+    call.id,
+    call.name,
+    content,
+  )._withMeta(durationMs: durationMs, retryCount: retryCount);
 
-  AiToolResult _error(AiToolCall call, String errorCode, String message,
-          {required int durationMs, required int retryCount}) =>
-      AiToolResult.error(call.id, call.name, message, errorCode: errorCode)
-          ._withMeta(durationMs: durationMs, retryCount: retryCount);
+  AiToolResult _error(
+    AiToolCall call,
+    String errorCode,
+    String message, {
+    required int durationMs,
+    required int retryCount,
+  }) => AiToolResult.error(
+    call.id,
+    call.name,
+    message,
+    errorCode: errorCode,
+  )._withMeta(durationMs: durationMs, retryCount: retryCount);
 
   /// 错误信息截断至 500 字符（封装标准 §4.3）
   static String _truncateMsg(String msg) =>

@@ -3,8 +3,10 @@ import 'package:re_highlight/languages/javascript.dart';
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/languages/kotlin.dart';
 import 'package:re_highlight/languages/python.dart';
+import 'package:re_highlight/languages/rust.dart';
 import 'package:re_highlight/languages/c.dart';
 import 'package:re_highlight/languages/cpp.dart';
+import 'package:re_highlight/languages/csharp.dart';
 import 'package:re_highlight/languages/smali.dart';
 import 'package:re_highlight/re_highlight.dart';
 
@@ -23,6 +25,13 @@ class AppCodeEditorStyle {
         return langJavascript;
       case 'java':
         return langJava;
+      case 'c#':
+      case 'cs':
+      case 'csharp':
+        return langCsharp;
+      case 'rust':
+      case 'rs':
+        return langRust;
       case 'kotlin':
       case 'kt':
         return langKotlin;
